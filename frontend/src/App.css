@@ -1,184 +1,602 @@
-.counter {
-  font-size: 16px;
-  padding: 5px 10px;
-  border-radius: 5px;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 2px solid transparent;
-  transition: border-color 0.3s;
-  margin-bottom: 24px;
 
-  &:hover {
-    border-color: var(--accent-border);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
+.container {
+  width: min(100% - 40px, var(--container-width));
+  margin-inline: auto;
 }
 
-.hero {
-  position: relative;
-
-  .base,
-  .framework,
-  .vite {
-    inset-inline: 0;
-    margin: 0 auto;
-  }
-
-  .base {
-    width: 170px;
-    position: relative;
-    z-index: 0;
-  }
-
-  .framework,
-  .vite {
-    position: absolute;
-  }
-
-  .framework {
-    z-index: 1;
-    top: 34px;
-    height: 28px;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
-      scale(1.4);
-  }
-
-  .vite {
-    z-index: 0;
-    top: 107px;
-    height: 26px;
-    width: auto;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
-      scale(0.8);
-  }
-}
-
-#center {
+.app-layout {
   display: flex;
   flex-direction: column;
-  gap: 25px;
-  place-content: center;
-  place-items: center;
-  flex-grow: 1;
-
-  @media (max-width: 1024px) {
-    padding: 32px 20px 24px;
-    gap: 18px;
-  }
+  min-height: 100vh;
 }
 
-#next-steps {
+.main-content {
+  flex: 1;
+}
+
+.site-header {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.header-content {
   display: flex;
-  border-top: 1px solid var(--border);
-  text-align: left;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-block: 20px;
+}
 
-  & > div {
-    flex: 1 1 0;
-    padding: 32px;
-    @media (max-width: 1024px) {
-      padding: 24px 20px;
-    }
-  }
+.hospital-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
 
-  .icon {
-    margin-bottom: 16px;
-    width: 22px;
-    height: 22px;
-  }
+.hospital-name {
+  color: var(--color-primary);
+  font-size: 26px;
+  font-weight: 700;
+}
 
-  @media (max-width: 1024px) {
+.hospital-subtitle {
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.main-nav a {
+  padding-block: 8px;
+  font-weight: 500;
+}
+
+.main-nav a.active {
+  color: var(--color-primary);
+  border-bottom: 2px solid var(--color-primary);
+}
+
+.home-hero {
+  padding-block: 100px;
+  text-align: center;
+}
+
+.hero-label {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.home-hero h1 {
+  margin: 16px auto;
+  max-width: 800px;
+  font-size: clamp(32px, 5vw, 52px);
+  line-height: 1.2;
+  color: var(--color-primary);
+}
+
+.hero-description {
+  max-width: 600px;
+  margin: 20px auto 32px;
+  color: var(--color-text-muted);
+  line-height: 1.7;
+}
+
+.primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 24px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  color: white;
+  font-weight: 600;
+  transition: background 0.2s ease;
+}
+
+.primary-button:hover {
+  background: var(--color-primary-hover);
+}
+
+.appointment-section {
+  padding-block: 48px;
+}
+
+.appointment-card {
+  max-width: 720px;
+  margin-inline: auto;
+  padding: 32px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 4px 20px rgb(0 0 0 / 5%);
+}
+
+.appointment-card h1 {
+  margin-top: 0;
+  color: var(--color-primary);
+}
+
+.appointment-card p {
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.not-found {
+  padding-block: 64px;
+  text-align: center;
+}
+
+.site-footer {
+  padding-block: 20px;
+  background: var(--color-primary);
+  color: white;
+  text-align: center;
+  font-size: 14px;
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .header-content {
     flex-direction: column;
     text-align: center;
+    gap: 16px;
+  }
+
+  .site-header .container {
+    width: calc(100% - 48px);
+    max-width: 1600px;
+}
+
+  .main-nav {
+    gap: 20px;
+  }
+
+  .home-hero {
+    padding-block: 64px;
+  }
+
+  .appointment-section {
+    padding-block: 24px;
+  }
+
+  .appointment-card {
+    padding: 20px;
   }
 }
 
-#docs {
-  border-right: 1px solid var(--border);
 
-  @media (max-width: 1024px) {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
-}
+/* Appointment form */
 
-#next-steps ul {
-  list-style: none;
-  padding: 0;
+.appointment-form {
   display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 28px;
+}
+
+.form-section {
+  min-width: 0;
+  margin: 0;
+  padding: 20px 0 0;
+  border: none;
+  border-top: 1px solid var(--color-border);
+}
+
+.form-section legend {
+  padding-right: 12px;
+  color: var(--color-primary);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   gap: 8px;
-  margin: 32px 0 0;
-
-  .logo {
-    height: 18px;
-  }
-
-  a {
-    color: var(--text-h);
-    font-size: 16px;
-    border-radius: 6px;
-    background: var(--social-bg);
-    display: flex;
-    padding: 6px 12px;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    transition: box-shadow 0.3s;
-
-    &:hover {
-      box-shadow: var(--shadow);
-    }
-    .button-icon {
-      height: 18px;
-      width: 18px;
-    }
-  }
-
-  @media (max-width: 1024px) {
-    margin-top: 20px;
-    flex-wrap: wrap;
-    justify-content: center;
-
-    li {
-      flex: 1 1 calc(50% - 8px);
-    }
-
-    a {
-      width: 100%;
-      justify-content: center;
-      box-sizing: border-box;
-    }
-  }
 }
 
-#spacer {
-  height: 88px;
-  border-top: 1px solid var(--border);
-  @media (max-width: 1024px) {
-    height: 48px;
-  }
+.form-field.full-width {
+  grid-column: 1 / -1;
 }
 
-.ticks {
-  position: relative;
+.form-field label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.form-field input,
+.form-field select {
   width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 16px;
+}
 
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    top: -4.5px;
-    border: 5px solid transparent;
+.form-field input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.form-field input:focus,
+.form-field select:focus {
+  border-color: var(--color-primary);
+}
+
+.appointment-notice {
+  padding: 14px 16px;
+  border-left: 4px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-background);
+  color: var(--color-primary);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.submit-button {
+  width: 100%;
+  min-height: 48px;
+}
+
+.submit-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.appointment-form .form-note {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
   }
 
-  &::before {
-    left: 0;
-    border-left-color: var(--border);
+  .appointment-form {
+    gap: 20px;
   }
-  &::after {
-    right: 0;
-    border-right-color: var(--border);
+
+  .appointment-card h1 {
+    font-size: 26px;
   }
+}
+
+
+/* Appointment time slot selection */
+
+.time-selection {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  grid-column: 1 / -1;
+}
+
+.time-selection legend {
+  margin-bottom: 12px;
+  padding: 0;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.session-selector {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+}
+
+.session-button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 4px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.session-button:hover:not(:disabled):not(.active) {
+  background: var(--color-surface);
+}
+
+.session-button.active {
+  background: var(--color-primary);
+  color: white;
+}
+
+.session-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.time-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.time-slot-option {
+  position: relative;
+  display: block;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.time-slot-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.time-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 4px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+  white-space: nowrap;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.time-slot-option:hover .time-slot {
+  border-color: var(--color-primary);
+  background: var(--color-background);
+}
+
+.time-slot-option input:checked + .time-slot {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: white;
+}
+
+.time-slot-option input:focus-visible + .time-slot {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.appointment-card .time-placeholder {
+  margin: 0;
+  padding: 16px;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-background);
+  text-align: center;
+  font-size: 14px;
+}
+
+.appointment-card .selected-time {
+  margin: 12px 0 0;
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+@media (max-width: 600px) {
+  .time-slot-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+@media (max-width: 380px) {
+  .time-slot-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .session-button {
+    font-size: 12px;
+  }
+}
+
+
+/* Appointment form validation */
+
+.form-field input[aria-invalid='true'],
+.form-field select[aria-invalid='true'] {
+  border-color: var(--color-error);
+}
+
+.form-field input[aria-invalid='true']:focus,
+.form-field select[aria-invalid='true']:focus {
+  border-color: var(--color-error);
+  outline-color: var(--color-error);
+}
+
+.field-error {
+  display: block;
+  color: var(--color-error);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.time-selection .field-error {
+  margin-top: 8px;
+}
+
+.time-selection[aria-invalid='true'] .time-slot {
+  border-color: var(--color-error);
+}
+
+.validation-error,
+.validation-success {
+  padding: 14px 16px;
+  border: 1px solid;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.validation-error {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: var(--color-error);
+}
+
+.validation-success {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: var(--color-success);
+}
+
+
+/* Responsive doctor selection */
+
+.doctor-select {
+  width: 100%;
+  min-width: 0;
+}
+
+.doctor-select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-align: left;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.doctor-select-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.doctor-name {
+  display: block;
+  color: var(--color-primary);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.doctor-specialization {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.doctor-chevron {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-right: 2px solid var(--color-primary);
+  border-bottom: 2px solid var(--color-primary);
+  transform: rotate(45deg);
+  transition: transform 0.15s ease;
+}
+
+.doctor-chevron.open {
+  transform: rotate(225deg);
+}
+
+.doctor-options {
+  width: 100%;
+  min-width: 0;
+  max-height: 280px;
+  margin-top: 6px;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.doctor-options[hidden] {
+  display: none;
+}
+
+.doctor-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: none;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+  text-align: left;
+  cursor: pointer;
+}
+
+.doctor-option:last-child {
+  border-bottom: none;
+}
+
+.doctor-option:hover,
+.doctor-option.selected {
+  background: var(--color-background);
+}
+
+.doctor-option.selected {
+  box-shadow: inset 3px 0 0 var(--color-primary);
+}
+
+.doctor-option:focus-visible {
+  outline-offset: -3px;
+}
+
+.doctor-select-trigger[aria-invalid='true'] {
+  border-color: var(--color-error);
+}
+
+.doctor-select-trigger[aria-invalid='true']:focus-visible {
+  outline-color: var(--color-error);
 }
