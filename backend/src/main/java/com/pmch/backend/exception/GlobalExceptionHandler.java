@@ -21,11 +21,11 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(InvalidAppointmentRequestException.class)
-    public ResponseEntity<Map<String, String>> handleInvalidInput() {
+    public ResponseEntity<Map<String, String>> handleInvalidInput(
+            InvalidAppointmentRequestException exception) {
 
         return ResponseEntity.badRequest().body(
-                Map.of("message",
-                        "Invalid patient name or mobile number.")
+                Map.of("message", exception.getMessage())
         );
     }
 

@@ -1,8 +1,10 @@
 package com.pmch.backend.controller;
 
+import com.pmch.backend.config.AppointmentProperties;
 import com.pmch.backend.repository.AppointmentRepository;
 import com.pmch.backend.service.PatientIdGenerator;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +14,9 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -32,18 +37,68 @@ class AppointmentControllerTest {
     @Autowired
     private PatientIdGenerator generator;
 
+    @Autowired
+    private AppointmentProperties properties;
+
     private static final String ENDPOINT =
             "/api/appointments";
 
-    private static final String VALID_REQUEST = """
-            {
-                "firstName": "Dummy",
-                "lastName": "Patient",
-                "mobileNumber": "9876543210",
-                "appointmentTime": "2027-01-15T10:30:00+05:30",
-                "doctorId": "DOC001"
-            }
-            """;
+    private String validRequest;
+    private String validAppointmentTime;
+
+    @BeforeEach
+    void setUp() {
+
+        LocalDate appointmentDate =
+                LocalDate.now(properties.timezone())
+                        .plusDays(1);
+
+        validAppointmentTime = appointmentDate
+                .atTime(properties.consultationStart())
+                .atZone(properties.timezone())
+                .toOffsetDateTime()
+                .toString();
+
+        validRequest = """
+                {
+                    "firstName": "Dummy",
+                    "lastName": "Patient",
+                    "mobileNumber": "9876543210",
+                    "appointmentTime": "%s",
+                    "doctorId": "DOC001"
+                }
+                """.formatted(validAppointmentTime);
+    }
+
+    private String withAppointmentTime(
+            String appointmentTime) {
+
+        return validRequest.replace(
+                validAppointmentTime,
+                appointmentTime
+        );
+    }
+
+    private void assertRejectedWithoutInsert(
+            String request,
+            String expectedMessage) throws Exception {
+
+        long initialCount = repository.count();
+
+        var result = mockMvc.perform(post(ENDPOINT)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isBadRequest());
+
+        if (expectedMessage != null) {
+            result.andExpect(
+                    jsonPath("$.message")
+                            .value(expectedMessage)
+            );
+        }
+
+        assertEquals(initialCount, repository.count());
+    }
 
     @Test
     void shouldSubmitAndPersistAppointment() throws Exception {
@@ -52,7 +107,7 @@ class AppointmentControllerTest {
 
         mockMvc.perform(post(ENDPOINT)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(VALID_REQUEST))
+                        .content(validRequest))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.appointmentId").isNotEmpty())
                 .andExpect(jsonPath("$.message").value(
@@ -74,110 +129,82 @@ class AppointmentControllerTest {
 
         assertTrue(repository.findAll().stream().anyMatch(
                 appointment ->
-                        expectedPatientId.equals(appointment.getPatientId())
-                        && "Dummy".equals(appointment.getFirstName())
-                        && "Patient".equals(appointment.getLastName())
-                        && "DOC001".equals(appointment.getDoctorId())
+                        expectedPatientId.equals(
+                                appointment.getPatientId()
+                        )
+                        && "Dummy".equals(
+                                appointment.getFirstName()
+                        )
+                        && "Patient".equals(
+                                appointment.getLastName()
+                        )
+                        && "DOC001".equals(
+                                appointment.getDoctorId()
+                        )
         ));
     }
 
     @Test
     void shouldRejectInvalidMobileNumber() throws Exception {
 
-        long initialCount = repository.count();
-
-        mockMvc.perform(post(ENDPOINT)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(VALID_REQUEST.replace(
-                                "9876543210", "123"
-                        )))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value(
-                        "Invalid patient name or mobile number."
-                ));
-
-        assertEquals(initialCount, repository.count());
+        assertRejectedWithoutInsert(
+                validRequest.replace(
+                        "9876543210", "123"
+                ),
+                "Invalid patient name or mobile number."
+        );
     }
 
     @Test
     void shouldRejectBlankFirstName() throws Exception {
 
-        long initialCount = repository.count();
-
-        mockMvc.perform(post(ENDPOINT)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(VALID_REQUEST.replace(
-                                "\"Dummy\"", "\"\""
-                        )))
-                .andExpect(status().isBadRequest());
-
-        assertEquals(initialCount, repository.count());
+        assertRejectedWithoutInsert(
+                validRequest.replace(
+                        "\"Dummy\"", "\"\""
+                ),
+                null
+        );
     }
 
     @Test
     void shouldRejectMissingAppointmentTime() throws Exception {
 
-        long initialCount = repository.count();
-
-        mockMvc.perform(post(ENDPOINT)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(VALID_REQUEST.replace(
-                                "\"2027-01-15T10:30:00+05:30\"",
-                                "null"
-                        )))
-                .andExpect(status().isBadRequest());
-
-        assertEquals(initialCount, repository.count());
+        assertRejectedWithoutInsert(
+                validRequest.replace(
+                        "\"" + validAppointmentTime + "\"",
+                        "null"
+                ),
+                null
+        );
     }
 
     @Test
     void shouldRejectInvalidAppointmentTime() throws Exception {
 
-        long initialCount = repository.count();
-
-        mockMvc.perform(post(ENDPOINT)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(VALID_REQUEST.replace(
-                                "2027-01-15T10:30:00+05:30",
-                                "invalid-date"
-                        )))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value(
-                        "Invalid request format."
-                ));
-
-        assertEquals(initialCount, repository.count());
+        assertRejectedWithoutInsert(
+                withAppointmentTime("invalid-date"),
+                "Invalid request format."
+        );
     }
 
     @Test
     void shouldRejectBlankDoctorId() throws Exception {
 
-        long initialCount = repository.count();
-
-        mockMvc.perform(post(ENDPOINT)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(VALID_REQUEST.replace(
-                                "\"DOC001\"", "\"\""
-                        )))
-                .andExpect(status().isBadRequest());
-
-        assertEquals(initialCount, repository.count());
+        assertRejectedWithoutInsert(
+                validRequest.replace(
+                        "\"DOC001\"", "\"\""
+                ),
+                null
+        );
     }
 
     @Test
     void shouldRejectMalformedJson() throws Exception {
 
-        long initialCount = repository.count();
-
-        mockMvc.perform(post(ENDPOINT)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{invalid-json"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value(
-                        "Invalid request format."
-                ));
-
-        assertEquals(initialCount, repository.count());
+        assertRejectedWithoutInsert(
+                "{invalid-json",
+                "Invalid request format."
+        );
     }
 
     @Test
@@ -188,12 +215,12 @@ class AppointmentControllerTest {
 
         mockMvc.perform(post(ENDPOINT)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(VALID_REQUEST))
+                        .content(validRequest))
                 .andExpect(status().isCreated());
 
         mockMvc.perform(post(ENDPOINT)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(VALID_REQUEST.replace(
+                        .content(validRequest.replace(
                                 "9876543210",
                                 "+91 98765 43210"
                         )))
@@ -215,5 +242,98 @@ class AppointmentControllerTest {
                 .count();
 
         assertTrue(matchingRequests >= 2);
+    }
+
+    @Test
+    void shouldRejectUnknownDoctor() throws Exception {
+
+        assertRejectedWithoutInsert(
+                validRequest.replace(
+                        "DOC001", "UNKNOWN"
+                ),
+                "Please select a valid doctor."
+        );
+    }
+
+    @Test
+    void shouldRejectInvalidPatientName() throws Exception {
+
+        assertRejectedWithoutInsert(
+                validRequest.replace(
+                        "Dummy", "Dummy123"
+                ),
+                "Invalid patient name."
+        );
+    }
+
+    @Test
+    void shouldRejectPastAppointment() throws Exception {
+
+        String pastTime = OffsetDateTime
+                .now(properties.timezone())
+                .minusDays(1)
+                .toString();
+
+        assertRejectedWithoutInsert(
+                withAppointmentTime(pastTime),
+                "Please select a later appointment time."
+        );
+    }
+
+    @Test
+    void shouldRejectAppointmentBeyondBookingLimit()
+            throws Exception {
+
+        String futureTime = LocalDate
+                .now(properties.timezone())
+                .plusDays(
+                        properties.maximumAdvanceBookingDays() + 1L
+                )
+                .atTime(properties.consultationStart())
+                .atZone(properties.timezone())
+                .toOffsetDateTime()
+                .toString();
+
+        assertRejectedWithoutInsert(
+                withAppointmentTime(futureTime),
+                "Appointment date is outside the permitted booking period."
+        );
+    }
+
+    @Test
+    void shouldRejectAppointmentAtConsultationEnd()
+            throws Exception {
+
+        String invalidTime = LocalDate
+                .now(properties.timezone())
+                .plusDays(1)
+                .atTime(properties.consultationEnd())
+                .atZone(properties.timezone())
+                .toOffsetDateTime()
+                .toString();
+
+        assertRejectedWithoutInsert(
+                withAppointmentTime(invalidTime),
+                "Please select a valid consultation time slot."
+        );
+    }
+
+    @Test
+    void shouldRejectAppointmentOutsideSlotInterval()
+            throws Exception {
+
+        String invalidTime = LocalDate
+                .now(properties.timezone())
+                .plusDays(1)
+                .atTime(properties.consultationStart())
+                .plusSeconds(30)
+                .atZone(properties.timezone())
+                .toOffsetDateTime()
+                .toString();
+
+        assertRejectedWithoutInsert(
+                withAppointmentTime(invalidTime),
+                "Please select a valid consultation time slot."
+        );
     }
 }

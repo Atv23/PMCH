@@ -6,4 +6,8 @@ public class InvalidAppointmentRequestException
     public InvalidAppointmentRequestException() {
         super("Invalid patient name or mobile number.");
     }
+
+    public InvalidAppointmentRequestException(String message) {
+        super(message);
+    }
 }

@@ -13,18 +13,23 @@ public class AppointmentService {
 
     private final AppointmentRepository appointmentRepository;
     private final PatientIdGenerator patientIdGenerator;
+    private final AppointmentValidator appointmentValidator;
 
     public AppointmentService(
             AppointmentRepository appointmentRepository,
-            PatientIdGenerator patientIdGenerator) {
+            PatientIdGenerator patientIdGenerator,
+            AppointmentValidator appointmentValidator) {
 
         this.appointmentRepository = appointmentRepository;
         this.patientIdGenerator = patientIdGenerator;
+        this.appointmentValidator = appointmentValidator;
     }
 
     @Transactional
     public Appointment submitAppointment(
             AppointmentRequest request) {
+
+        appointmentValidator.validate(request);
 
         String patientId;
 
@@ -32,8 +37,7 @@ public class AppointmentService {
             patientId = patientIdGenerator.generate(
                     request.firstName(),
                     request.lastName(),
-                    request.mobileNumber()
-            );
+                    request.mobileNumber());
         } catch (IllegalArgumentException exception) {
             throw new InvalidAppointmentRequestException();
         }
@@ -43,8 +47,7 @@ public class AppointmentService {
                 request.firstName(),
                 request.lastName(),
                 request.appointmentTime(),
-                request.doctorId()
-        );
+                request.doctorId());
 
         return appointmentRepository.save(appointment);
     }
