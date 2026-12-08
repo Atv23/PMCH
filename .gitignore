@@ -19,3 +19,9 @@
 # OS
 .DS_Store
 Thumbs.db
+
+# Vim temporary and undo files
+*.un~
+*.swp
+*.swo
+*~
