@@ -1,7 +1,7 @@
 # Hospital Appointment Application --- Requirements
 
 > **Document:** `Requirement.md`\
-> **Document version:** 0.2\
+> **Document version:** 0.3\
 > **Last updated:** 8 December 2026\
 > **Status:** Revised local development requirements\
 > **Purpose:** Portable project context for future ChatGPT sessions and
@@ -105,35 +105,70 @@ at the hospital are not yet known.
 - Same normalized inputs and key yield the same ID, even after deletion. Changed name or mobile number may yield a new ID; this is accepted.
 - Different names sharing a phone number yield different IDs except for possible hash collisions. Identical normalized names and phone numbers cannot distinguish different people. The identifier is not proof of medical identity.
 
-### Proposed technical encoding (not yet approved)
+### Technical encoding
 
-Use the first 80 bits of HMAC-SHA256 encoded as 16 uppercase Base32 characters; optional display grouping in fours. Store the ungrouped value. Full hexadecimal output would be 64 characters. Truncation introduces a small nonzero collision risk. Use a fixed alphabet, versioned normalization and unambiguous input encoding. Normalize phone numbers to a canonical international format, names for case and whitespace consistently; preserve meaningful spelling differences. Keep the secret stable across deployments and securely backed up; never commit it. HMAC is pseudonymization, not anonymization.
+Use the first 80 bits of HMAC-SHA256 encoded as 16 uppercase Crockford Base32 characters.
 
-## 6. Proposed Data Model
+Alphabet: 0123456789ABCDEFGHJKMNPQRSTVWXYZ
 
-Use one temporary `appointment_requests` table, replacing the permanent patient registry. This is a target design, not the current V1 schema.
+Store the ungrouped value. Optional display grouping may be introduced later.
 
-| Column | Proposed type | Purpose |
+Normalize names using Unicode NFC, case normalization and whitespace normalization. Preserve meaningful spelling differences.
+
+The initial implementation supports Indian mobile numbers normalized to canonical +91 format.
+
+Use versioned normalization and length-prefixed input encoding to prevent ambiguity.
+
+Use a persistent private server-side secret containing at least 32 bytes. Keep the secret stable across deployments and securely backed up.
+
+Changing the secret or normalization algorithm may change generated Patient IDs.
+
+Truncation introduces a small nonzero collision risk. HMAC provides pseudonymization, not anonymization.
+
+## 6. Data Model
+
+Use one temporary appointment_requests table instead of a permanent patient registry.
+
+| Column | Type | Purpose |
 |---|---|---|
 | appointment_id | UUID primary key | Unique request identifier |
-| patient_id | VARCHAR(16) | Proposed compact deterministic ID; not unique across requests |
+| patient_id | VARCHAR(16) | Deterministic Patient ID; not unique across requests |
 | first_name | VARCHAR(100) | Required patient name |
 | last_name | VARCHAR(100) | Required patient name |
 | appointment_time | TIMESTAMPTZ | Requested appointment time |
 | doctor_id | VARCHAR(100) | Required doctor identifier |
 | read_status | BOOLEAN NOT NULL DEFAULT FALSE | Vendor read flag |
-| created_at | TIMESTAMPTZ | Proposed operational submission timestamp |
+| created_at | TIMESTAMPTZ | Operational submission timestamp |
 | picked_up_at | TIMESTAMPTZ nullable | First vendor read timestamp |
 
-No email, mobile, separate patient registry or general updated_at field. All fields except picked_up_at are required in the proposed schema. Vendor receives only required fields and the request key if needed. Use V2 or later; never edit applied V1.
+No email, mobile number, separate patient registry or general updated_at field.
+
+All fields except picked_up_at are required.
+
+Vendor receives only the required fields and request key where needed.
+
+Schema changes must use new versioned Flyway migrations. Never modify an already-applied migration.
 
 ## 7. Data Retention, History, and Database Growth
 
-- Working retention rule: delete each read request after a 12-hour window starting at its first transition to read. The user proposed 12 hours; treat as the development default, adjustable if needed.
-- Never delete unread requests under this rule. No permanent patient history or routine CSV archives are required.
-- Proposed implementation: database trigger records the first false-to-true transition in picked_up_at; repeated read updates must not restart the clock. Scheduled backend cleanup deletes only rows still marked read with picked_up_at at least 12 hours old. Vendor cannot directly delete rows or alter the timestamp. Index eligible rows and test boundary conditions.
-- Deletion from the live table does not instantly erase backups or database recovery logs; minimize retention and avoid patient payloads in application logs. Production backup and security arrangements remain deployment tasks.
-- Monitor unread backlog and database growth; volume is not yet quantified.
+- Delete read appointment requests after a configurable retention period starting at the first recorded vendor pickup.
+- The default retention period is 12 hours.
+- Retention must be configurable without changing Java code or database migrations.
+- The initial implementation supports positive whole-hour retention values.
+- Automatic cleanup execution interval must also be configurable, with a default of 5 minutes.
+- Automatic cleanup scheduling must be independently configurable for development and testing.
+- Never automatically delete unread requests under this retention rule.
+- Repeated vendor read updates must not restart the retention clock.
+- A database trigger records and preserves the first pickup timestamp.
+- Scheduled backend cleanup deletes only requests still marked read whose pickup timestamp is at least the configured retention period old.
+- Vendor must not have permission to delete requests directly or alter pickup timestamps.
+- Configuration changes require a backend restart.
+- Reducing retention may make existing read requests immediately eligible for deletion.
+- No permanent patient history or routine CSV archives are required.
+- Deletion from the live table does not instantly erase backups or database recovery logs.
+- Avoid patient payloads in application logs.
+- Monitor unread backlog and database growth.
+- Production backup, security and retention arrangements remain deployment tasks.
 
 ## 8. Proposed Technology Stack
 
@@ -148,8 +183,10 @@ the vendor or hospital has compatibility requirements.
                                                   static pages later
 
   Backend                 Java + Spring Boot      Form handling,
-                                                  validation, patient
-                                                  lookup/creation,
+                                                  validation, deterministic 
+                                                  Patient ID generation and
+                                                  temporary appointment 
+                                                  request creation,
                                                   appointment creation
 
   Database                PostgreSQL              Relational database
@@ -272,13 +309,17 @@ information.
 
 ## 12. Development Approach
 
-1. Update project documentation and review local Git state.
-2. Create a new Flyway migration for the revised temporary request schema; verify old tables contain no data needing preservation before removing them.
-3. Revise entities, repositories and persistence tests.
-4. Implement deterministic Patient ID generation and normalization tests.
-5. Implement request service, validation and APIs, then React form.
-6. Implement restricted vendor read/status access, timestamp trigger and scheduled cleanup; test using dummy data.
-7. Complete local end-to-end testing before hosting and production setup.
+1. Establish local backend and database infrastructure.
+2. Implement the temporary appointment request schema and persistence layer.
+3. Implement deterministic Patient ID generation and normalization.
+4. Implement first-read timestamp handling and configurable scheduled cleanup.
+5. Implement appointment submission service, backend validation, DTOs and patient-facing REST API.
+6. Implement the React appointment form.
+7. Implement and verify restricted vendor database access.
+8. Complete local end-to-end testing.
+9. Address production security, connectivity, hosting, backups and hospital approval.
+
+Refer to CHECKPOINT.md for actual implementation progress.
 
 ## 13. Confirmed Decisions and Working Assumptions
 
@@ -286,7 +327,17 @@ Sections 4–7 define the current identity, vendor and retention requirements an
 
 ## 14. Remaining Decisions
 
-No further business discovery questions are required to continue local development. The compact 16-character Base32 encoding and operational timestamp/trigger design are proposed technical choices, not yet implemented. The 12-hour window is the working default. Production security, connectivity, backup handling, doctor configuration and hosting are deferred implementation/deployment tasks, not blockers. Do not reopen settled identity, email or mobile-storage decisions.
+No further business discovery questions are required to continue local development.
+
+The current technical design uses a 16-character Crockford Base32 HMAC Patient ID, a temporary appointment request table, first-read timestamp handling and configurable scheduled cleanup.
+
+The retention period defaults to 12 hours and the cleanup execution interval defaults to 5 minutes.
+
+Production security, restricted database permissions, connectivity, backup handling, doctor configuration and hosting remain outstanding implementation or deployment tasks.
+
+International mobile number support may be considered later if required.
+
+Do not reopen settled identity, email or mobile-storage decisions.
 
 ## 15. Change Log
 
@@ -310,6 +361,8 @@ No further business discovery questions are required to continue local developme
   -----------------------------------------------------------------------
 
 **0.2 — 8 December 2026:** Adopt deterministic HMAC identity, remove email and mobile storage, replace permanent registry with temporary requests, define read status and proposed 12-hour cleanup, and retire prior discovery questions.
+
+**0.3 — 8 December 2026:** Make appointment retention configurable with a default of 12 hours; define configurable cleanup scheduling with a default 5-minute interval; document Crockford Base32 encoding, Indian mobile normalization and the temporary appointment request data model.
 
 **Document maintenance:** Update the version, date, confirmed decisions,
 and change log whenever requirements or design decisions change. Keep

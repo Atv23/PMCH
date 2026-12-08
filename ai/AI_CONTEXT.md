@@ -10,8 +10,10 @@
 - Default branch: `main`
 - Local Windows project root: `A:\Projects\PMCH_web`
 - Project: appointment-request website for PMCH hospital.
-- The developer works primarily in Windows PowerShell and VS Code.
-- The developer prefers concise, practical, one-step-at-a-time guidance. Avoid asking multiple questions or repeating settled decisions.
+- The developer works primarily in Windows PowerShell and VS Code, and also uses Vim. Keep editor-generated undo, swap and backup files out of Git.
+- Prefer concise, practical, one-step-at-a-time guidance. Avoid asking multiple questions or repeating settled decisions.
+- Provide each PowerShell and SQL command on a single line.
+- When updating documentation, provide complete replacement Markdown files, preferably downloadable, rather than partial edits or appends.
 
 ## 2. Read these project documents
 
@@ -28,7 +30,9 @@ The checkpoint is the source of truth for **what has actually been implemented**
 
 PMCH is a temporary appointment-request collection and forwarding website, not a permanent patient registry. UI inputs: first name, last name, mobile number, doctor and requested appointment time. No email. Generate a deterministic HMAC-SHA256 Patient ID from normalized name and mobile; never persist mobile or a permanent mapping. Changed name/mobile may generate a new ID. Identical inputs are not proof of unique medical identity.
 
-Vendor reads PostgreSQL directly and requires Patient ID, first/last name, appointment time, doctor ID and ReadStatus. ReadStatus is per request and authorizes deletion after a working 12-hour window from first read. Unread requests remain. Read is not appointment confirmation. Target design is a single temporary request table; compact 16-character Base32 ID and timestamp trigger are proposed, not implemented.
+Vendor reads PostgreSQL directly and requires Patient ID, first/last name, appointment time, doctor ID and ReadStatus. ReadStatus is per request and authorizes deletion after a configurable retention period, defaulting to 12 hours from first read. Unread requests remain. Read is not appointment confirmation.
+
+The implemented design uses a single temporary appointment_requests table, a 16-character Crockford Base32 HMAC-based Patient ID, a database-managed first-read timestamp and scheduled backend cleanup.
 
 ## 4. Technology and current implementation
 
@@ -42,16 +46,23 @@ Vendor reads PostgreSQL directly and requires Patient ID, first/last name, appoi
 | Schema migrations | Flyway |
 | Source control | GitHub |
 
-Current repository state, as last inspected:
+Current implementation status as of 8 December 2026:
 
-- Spring Boot backend project exists under `backend/`.
-- PostgreSQL datasource is configured in `backend/src/main/resources/application.properties`.
-- Database password is read from `DB_PASSWORD`; never hardcode or request the password.
-- Flyway migration `V1__create_initial_schema.sql` creates `patients` and `appointments`, with UUID primary keys and a `vendor_picked_up` boolean.
-- The local database `pmch_db` was created and V1 was successfully applied.
-- The initial Maven test and application startup passed. On 8 December the developer reported two passing tests, including persistence integration testing against V1.
-- Patient/Appointment entities and repositories were added locally and tested against V1; their design is now superseded. Revised schema, HMAC generator, cleanup, service, APIs and frontend are not implemented. Local changes have not been independently reviewed or verified on GitHub.
-- `README.md` was empty at the time this context file was created.
+- Spring Boot backend exists under backend/.
+- PostgreSQL datasource uses the DB_PASSWORD environment variable.
+- Patient ID generation uses the persistent PATIENT_ID_SECRET environment variable.
+- Flyway V1 remains unchanged. V2 replaces the original patient registry with the temporary appointment_requests table.
+- Appointment entity and repository are implemented.
+- Deterministic HMAC-SHA256 Patient ID generation is implemented using 80-bit Crockford Base32 encoding.
+- PostgreSQL trigger records and preserves the first vendor pickup timestamp.
+- Scheduled cleanup uses configurable retention and execution intervals, defaulting to 12 hours and 5 minutes respectively.
+- Scheduling is enabled in the main configuration and disabled under the test profile.
+- Hibernate validates the Flyway-managed schema.
+- All 17 Maven tests passed locally after the scheduling correction on 8 December 2026.
+- Actual scheduled cleanup was verified locally with temporary runtime settings: expired read request deleted, recent read and unread requests retained.
+- Final database verification confirmed zero residual test records and an enabled pickup trigger; V1/V2 migrations previously verified successful.
+- Checkpoint 2 implementation has been reviewed on GitHub and functionally verified locally. See CHECKPOINT.md for evidence and commit hashes.
+- Appointment submission service, validation, REST API, frontend and restricted vendor permissions remain pending.
 
 Do not assume the local database is accessible from this session. Verify repository files through GitHub and ask the developer to run local commands when runtime/database state needs checking.
 
@@ -65,7 +76,7 @@ Branch: `main`
 When asked to check the latest code:
 
 1. Fetch the current files from the repository's default branch (or the explicitly named branch).
-2. Start with `ai/CHECKPOINT.md` and `ai/Requirement.md` to understand context.
+2. Read AI_CONTEXT.md, CHECKPOINT.md and Requirement.md in that order to understand context.
 3. Fetch the relevant source files, configuration, migrations, and tests. Do not rely on old chat snippets when live files are available.
 4. For a change review, inspect the current file contents and, where possible, compare the relevant commit/branch or review the user's `git diff` output.
 5. Report concrete findings with file paths and line references where available. Distinguish verified facts from assumptions.
@@ -112,12 +123,21 @@ Review all relevant additions, modifications, and deletions. Check for accidenta
 - Use deterministic HMAC identity as specified in Requirement.md; no permanent patient lookup or mobile storage. Keep the key private and stable; do not log raw mobile or request payloads.
 - Keep vendor pickup/read status separate from hospital appointment confirmation.
 - Do not modify a Flyway migration that has already been applied. Add a new versioned migration (V2, V3, etc.) for schema changes.
-- V1 updated_at columns remain in the existing schema; the revised design omits them. Cleanup must use first-read time, not submission time.
+- The current V2 schema does not contain a general updated_at column. Cleanup must use the first-read timestamp, not submission time.
+- Never regenerate PATIENT_ID_SECRET casually. Changing the secret or identity normalization algorithm changes generated Patient IDs.
+- Run integration tests only against a disposable local development database containing dummy data.
+- Reducing the configured retention period may make existing read requests immediately eligible for deletion.
 - Production deployment requires hospital approval and a review of privacy, security, backups, data location, connectivity, and uptime.
 
 ## 8. Current next step
 
-Checkpoint 2 remains open. Review local Git status/diff and untracked files; verify V1 tables contain only disposable dummy data before any destructive migration. Then implement V2 and revise the JPA model and tests, followed by HMAC generation and read/cleanup logic. Do not modify V1 or start production work. See Requirement.md for proposed encoding and retention details.
+Checkpoint 2 implementation, GitHub review and local functional verification are complete. Commit and push the final checkpoint documentation. Ensure the backend used for scheduler testing is stopped and temporary runtime overrides are removed before further development; removal has not been explicitly confirmed.
+
+Checkpoint 3 will focus on the appointment submission service, backend input validation, request/response DTOs and patient-facing REST API. Start with the request DTO and validation.
+
+The API must generate the deterministic Patient ID internally, persist only approved appointment fields and never persist or log the mobile number.
+
+Restricted vendor database permissions, frontend development and production deployment remain outstanding.
 
 ## 9. Keeping project context current
 

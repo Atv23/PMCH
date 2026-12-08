@@ -1,370 +1,337 @@
-# PMCH Hospital Appointment Website --- Checkpoint 2 (open)
+# PMCH Hospital Appointment Website — Checkpoint 2
 
-**Checkpoint date:** 8 December 2026\
-**Project:** PMCH Hospital Appointment Website\
-**Project root (local Windows machine):** `A:\Projects\PMCH_web`
+**Checkpoint date:** 8 December 2026  
+**Project:** PMCH Hospital Appointment Website  
+**Project root:** `A:\Projects\PMCH_web`  
+**Status:** Complete — source reviewed on GitHub and locally verified; final documentation commit pending.
 
 ## 1. Project objective
 
-Temporary appointment collection and forwarding to the vendor through PostgreSQL. No permanent patient registry. See Requirement.md v0.2 for current business requirements.
+Temporary appointment request collection and forwarding to a third-party vendor through PostgreSQL. The application is not a permanent patient registry. Mobile numbers are used only to generate deterministic Patient IDs and must not be persisted. See Requirement.md v0.3 for current requirements.
 
 ## 2. Confirmed vendor requirements
 
-Patient ID, first name, last name, appointment time, doctor ID and ReadStatus. Vendor reads directly and marks the individual request read. Read authorizes deletion after the working 12-hour retention window; it does not confirm an appointment. Unread requests are retained.
+- Patient ID
+- First name
+- Last name
+- Appointment time
+- Doctor ID
+- ReadStatus
 
-## 3. Agreed architecture and technology stack
+The vendor reads PostgreSQL directly and marks individual appointment requests as read. ReadStatus authorizes subsequent cleanup. It does not indicate hospital appointment confirmation. Unread requests must not be automatically deleted.
 
-Java 21, Spring Boot 4.2.0, Maven, Spring Data JPA, PostgreSQL, Flyway and planned React + Vite frontend. Local development first; production hosting deferred.
+## 3. Technology stack
 
-## 4. Revised design decisions (not yet implemented)
+| Layer | Technology |
+|---|---|
+| Backend | Java 21, Spring Boot 4.2.0 |
+| Build | Maven Wrapper |
+| Persistence | Spring Data JPA |
+| Database | PostgreSQL |
+| Schema migrations | Flyway |
+| Frontend (planned) | React + Vite |
+| Source control | GitHub |
 
-No email or stored mobile number. Deterministic HMAC-SHA256 of normalized first name, last name and mobile; changes in name/mobile may generate a new ID. No permanent ID mapping. Proposed 16-character Base32 encoding (80 bits), single temporary request table, first-read timestamp trigger and scheduled cleanup after 12 hours. These technical choices remain proposals; see Requirement.md. V1 remains applied and unchanged. Earlier UUID registry design is superseded, not yet removed. No additional business discovery is required for local development.
+## 4. Local development environment
 
-## 5. Local development environment
+| Tool | Version or configuration |
+|---|---|
+| Operating system | Windows 11 |
+| Java | 21.0.4 LTS |
+| Node.js | v20.18.0 |
+| npm | 10.8.2 |
+| Git | 2.40.1 |
+| PostgreSQL | 19.0 |
+| Maven | Maven Wrapper |
+| Editors | VS Code and Vim |
 
-The following environment has been set up on the Windows development
-machine:
+PostgreSQL service: `postgresql-x64-19`. PostgreSQL 17 is also installed. Do not uninstall it without checking existing dependencies. The PostgreSQL console code-page warning is currently non-blocking.
 
-  Tool         Installed/configured version or detail
-  ------------ -------------------------------------------
-  OS           Windows 11
-  Java         21.0.4 LTS
-  Node.js      v20.18.0
-  npm          10.8.2
-  Git          2.40.1
-  PostgreSQL   19.0
-  Maven        Maven Wrapper included in backend project
+## 5. Local database configuration
 
-PostgreSQL 19 is running as the Windows service:
+| Setting | Value |
+|---|---|
+| Database | pmch_db |
+| Host | localhost |
+| Port | 5432 |
+| Development username | postgres |
+| Encoding | UTF8 |
 
-`postgresql-x64-19`
+Connect using:
 
-The PostgreSQL 19 `bin` directory is on PATH, and `psql --version`
-works.
+`psql -U postgres -h localhost -p 5432 -d pmch_db`
 
-PostgreSQL 17 is also installed on the machine. Do not uninstall it
-without checking whether anything depends on it.
+The administrator account is currently used for local development only. Restricted application and vendor accounts remain outstanding.
 
-A Windows console code-page warning may appear when using `psql`:
+## 6. Database migration history
 
-`Console code page (437) differs from Windows code page (1252)`
+### V1 — Initial schema
 
-This is currently harmless and does not prevent database operations.
+File: `backend/src/main/resources/db/migration/V1__create_initial_schema.sql`
 
-## 6. Project structure
+Created separate patients and appointments tables using UUID identifiers. This design was superseded after the identity and retention requirements were revised. V1 remains unchanged and must not be edited.
 
-The project root is:
+### V2 — Revised temporary appointment schema
 
-``` text
-A:\Projects\PMCH_web\
-├── README.md
-├── ai\
-│   └── Requirement.md
-├── backend\
-├── database\
-├── docs\
-└── frontend\
-```
+File: `backend/src/main/resources/db/migration/V2__revise_appointment_schema.sql`
 
-The Spring Boot project is located directly inside `backend` (not in a
-nested `backend\backend` directory).
+Before applying V2, both original tables were verified to contain zero records. V2 includes a safety check that aborts migration if existing patient or appointment records are present. V2 removes the obsolete patients and appointments tables and creates appointment_requests.
 
-Backend structure at Checkpoint 1 (historical):
+V2 was successfully applied on 8 December 2026 at 14:46:44 IST. Migration execution time: 184 milliseconds.
 
-``` text
-backend/
-├── .gitattributes
-├── .gitignore
-├── HELP.md
-├── mvnw
-├── mvnw.cmd
-├── pom.xml
-├── .mvn/
-│   └── wrapper/
-│       └── maven-wrapper.properties
-└── src/
-    ├── main/
-    │   ├── java/
-    │   │   └── com/pmch/backend/
-    │   │       └── BackendApplication.java
-    │   └── resources/
-    │       ├── application.properties
-    │       └── db/
-    │           └── migration/
-    │               └── V1__create_initial_schema.sql
-    └── test/
-        └── java/
-            └── com/pmch/backend/
-                └── BackendApplicationTests.java
-```
+## 7. Current database schema
 
-The `frontend`, `database`, and `docs` directories exist but have not
-yet been developed as part of the application.
+Table: `appointment_requests`
 
-## 7. Spring Boot backend setup
+| Column | Type | Constraints/default |
+|---|---|---|
+| appointment_id | UUID | Primary key, gen_random_uuid() |
+| patient_id | VARCHAR(16) | NOT NULL |
+| first_name | VARCHAR(100) | NOT NULL |
+| last_name | VARCHAR(100) | NOT NULL |
+| appointment_time | TIMESTAMPTZ | NOT NULL |
+| doctor_id | VARCHAR(100) | NOT NULL |
+| read_status | BOOLEAN | NOT NULL, FALSE |
+| created_at | TIMESTAMPTZ | NOT NULL, CURRENT_TIMESTAMP |
+| picked_up_at | TIMESTAMPTZ | Nullable |
 
-The backend was generated using Spring Initializr with:
+No mobile number, email, permanent patient registry or general updated_at column exists in the current schema. Patient ID is not unique across requests. Each appointment request has its own UUID.
 
--   Build system: Maven
--   Language: Java
--   Spring Boot: 4.2.0
--   Group: `com.pmch`
--   Artifact: `backend`
--   Name: `pmch-backend`
--   Package: `com.pmch.backend`
--   Java: 21
+### Indexes
 
-Dependencies selected during project generation:
+- appointment_requests_pkey
+- idx_appointment_requests_unread
+- idx_appointment_requests_cleanup
 
--   Spring Web
--   Spring Data JPA
--   PostgreSQL Driver
--   Validation
--   Spring Boot DevTools
+### Check constraint
 
-Flyway was added afterwards.
+`chk_read_timestamp` requires a non-null pickup timestamp whenever read_status is true.
 
-### Flyway dependencies
+### Trigger
 
-For Spring Boot 4.2.0, the Flyway integration uses the Spring Boot
-Flyway starter, along with PostgreSQL database support:
+`trg_appointment_pickup_time`
 
-``` xml
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-flyway</artifactId>
-</dependency>
+Trigger function: `set_appointment_pickup_time()`
 
-<dependency>
-    <groupId>org.flywaydb</groupId>
-    <artifactId>flyway-database-postgresql</artifactId>
-    <scope>runtime</scope>
-</dependency>
-```
+The trigger initializes new requests as unread, records the first transition to read and preserves the original pickup timestamp during subsequent updates.
 
-The earlier `flyway-core` dependency was replaced by
-`spring-boot-starter-flyway` after discovering that the application
-started without running migrations. With the starter in place, Flyway
-successfully applied the migration.
+## 8. Implemented backend components
 
-## 8. PostgreSQL database setup
+Paths below are relative to `backend/src/main/java/com/pmch/backend/`.
 
-A local PostgreSQL database has been created with these details:
+| Component | Responsibility |
+|---|---|
+| BackendApplication.java | Spring Boot entry point |
+| entity/Appointment.java | JPA mapping for appointment_requests |
+| repository/AppointmentRepository.java | Persistence and expired-request deletion |
+| service/PatientIdGenerator.java | Deterministic HMAC Patient ID generation |
+| service/AppointmentCleanupService.java | Scheduled cleanup |
+| config/SchedulingConfig.java | Conditional scheduling configuration |
 
-  Setting              Value
-  -------------------- -------------
-  Database             `pmch_db`
-  Host                 `localhost`
-  Port                 `5432`
-  Admin username       `postgres`
-  Encoding             UTF8
-  PostgreSQL version   19.0
+Database-managed read status and timestamps are mapped as non-insertable and non-updatable in the JPA entity. The obsolete Patient entity and PatientRepository were removed from the local implementation.
 
-The database was created using:
+## 9. Deterministic Patient ID generation
 
-``` sql
-CREATE DATABASE pmch_db;
-```
+The generator uses:
 
-Connect to it with:
+- HMAC-SHA256.
+- A persistent private server-side secret of at least 32 bytes.
+- Unicode NFC name normalization.
+- Case normalization using Locale.ROOT.
+- Whitespace normalization.
+- Indian mobile number normalization to +91 format.
+- Versioned input prefix PMCH-PATIENT-V1.
+- Length-prefixed input fields.
+- First 80 bits of the HMAC output.
+- 16-character Crockford Base32 encoding.
 
-``` powershell
-psql -U postgres -h localhost -p 5432 -d pmch_db
-```
+Identical normalized inputs and the same secret produce the same ID. Changed names or mobile numbers may produce different IDs. The ID is pseudonymous, not anonymous, and is not guaranteed to be collision-free or proof of medical identity.
 
-### Backend datasource configuration
+The generator has been implemented and unit tested. Integration into the appointment submission workflow remains pending.
 
-`backend/src/main/resources/application.properties` contained at Checkpoint 1:
+## 10. Secret management
 
-``` properties
+Required environment variables:
+
+| Variable | Purpose |
+|---|---|
+| DB_PASSWORD | PostgreSQL authentication |
+| PATIENT_ID_SECRET | Deterministic Patient ID generation |
+
+DB_PASSWORD is configured per PowerShell session. PATIENT_ID_SECRET was generated using a cryptographically secure random number generator and persisted as a Windows user environment variable for local development.
+
+Verification confirmed a decoded secret length of 32 bytes and that the current terminal secret matched the persistent user-level secret.
+
+Never commit or display actual secrets. The Patient ID secret must remain stable and be securely backed up. Windows user environment variables are not an encrypted production secret vault.
+
+## 11. Application configuration
+
+Configuration file: `backend/src/main/resources/application.properties`
+
+```properties
 spring.application.name=backend
-
-# PostgreSQL Database Configuration
 spring.datasource.url=jdbc:postgresql://localhost:5432/pmch_db
 spring.datasource.username=postgres
 spring.datasource.password=${DB_PASSWORD}
 spring.datasource.driver-class-name=org.postgresql.Driver
+
+spring.jpa.hibernate.ddl-auto=validate
+spring.jpa.open-in-view=false
+
+pmch.patient-id.secret=${PATIENT_ID_SECRET}
+
+pmch.cleanup.enabled=true
+pmch.cleanup.retention-hours=12
+pmch.cleanup.interval-ms=300000
 ```
 
-The database password is not stored directly in the properties file. It
-is supplied through the `DB_PASSWORD` environment variable.
+Test configuration: `backend/src/test/resources/application-test.properties`
 
-Set it in the PowerShell session before running the backend or tests
-that need the database:
-
-``` powershell
-$env:DB_PASSWORD = Read-Host "Enter PostgreSQL password"
+```properties
+pmch.cleanup.enabled=false
 ```
 
-The environment variable is scoped to that PowerShell session. Set it
-again in a new terminal session. Never commit the password to Git or
-share it in chat/logs.
+The initial GitHub review found duplicate cleanup.enabled properties in the main file and an empty test configuration. These were corrected by rebasing the implementation commit; the corrected files and removal of an unused EnableScheduling import were verified on GitHub.
 
-## 9. Initial database migration --- V1
+## 12. Automatic appointment cleanup
 
-### Migration file
+The cleanup service deletes requests only when read_status is true and picked_up_at is at least the configured retention period old.
 
-Location:
+Default retention: 12 hours. Default cleanup execution delay: 5 minutes.
 
-`backend/src/main/resources/db/migration/V1__create_initial_schema.sql`
+Retention is configurable in positive whole hours. Configuration changes require a backend restart. The cleanup query uses PostgreSQL time and executes directly in the database. Only aggregate deletion counts are logged. Unread requests are retained regardless of age. Reducing retention can make existing read requests immediately eligible for deletion. Deletion from the live database does not guarantee immediate removal from backups or recovery logs.
 
-The migration creates the following schema:
+### Actual scheduler verification — 8 December 2026
 
-``` sql
--- Stores each unique patient.
-CREATE TABLE patients (
-    patient_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    first_name VARCHAR(100) NOT NULL,
-    last_name VARCHAR(100) NOT NULL,
-    phone VARCHAR(20),
-    email VARCHAR(255),
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
+The developer started the backend with temporary application arguments specifying one-hour retention and a five-second cleanup delay. No committed configuration or migration changes were required.
 
--- Stores every appointment. A patient can have multiple appointments.
-CREATE TABLE appointments (
-    appointment_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    patient_id UUID NOT NULL REFERENCES patients(patient_id),
-    doctor_id VARCHAR(100) NOT NULL,
-    appointment_time TIMESTAMPTZ NOT NULL,
+Three dummy requests were inserted: unread, recently read, and expired read. The expired request's pickup timestamp was backdated by two hours with the trigger temporarily disabled and re-enabled within a transaction.
 
-    -- Indicates whether the vendor has picked up this appointment.
-    vendor_picked_up BOOLEAN NOT NULL DEFAULT FALSE,
+| Request | Expected | Observed |
+|---|---|---|
+| Unread | Retained | Retained |
+| Recently read | Retained | Retained |
+| Expired read | Deleted | Deleted |
 
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
+Developer-reported backend log at 16:25:10.076 IST:
 
--- Helps retrieve appointments belonging to a patient.
-CREATE INDEX idx_appointments_patient_id
-    ON appointments(patient_id);
-
--- Helps the vendor find appointments that have not been picked up.
-CREATE INDEX idx_appointments_vendor_picked_up
-    ON appointments(vendor_picked_up);
+```text
+[scheduling-1] Appointment cleanup completed. Deleted requests: 1
 ```
 
-### Current tables
+The scheduling thread and subsequent SQL results confirm actual automatic cleanup in the local test. This verifies the shortened runtime configuration, not a full 12-hour production-duration test.
 
-The migration has been successfully applied to the `public` schema in
-`pmch_db`.
+The two remaining dummy requests were manually deleted. Final row count was zero and the trigger was enabled (O). Backend shutdown and removal of temporary environment overrides were instructed but not explicitly confirmed. Ensure these are done before further development; committed defaults remain unchanged.
 
-The following command:
+## 13. Automated testing
 
-``` sql
-\dt
-```
+Test files are located under `backend/src/test/java/com/pmch/backend/`.
 
-returned:
+| Test class | Tests passed |
+|---|---:|
+| BackendApplicationTests | 1 |
+| PersistenceTests | 2 |
+| PatientIdGeneratorTests | 11 |
+| AppointmentCleanupTests | 3 |
+| Total | 17 |
 
-``` text
-public | appointments          | table
-public | flyway_schema_history | table
-public | patients              | table
-```
+Test coverage includes:
 
-Flyway history was verified with:
+- Spring Boot application context initialization.
+- Appointment persistence and retrieval.
+- Multiple requests sharing the same Patient ID.
+- Unique appointment UUIDs.
+- Database-generated timestamps.
+- First vendor pickup timestamp preservation.
+- Deterministic HMAC generation and known Patient ID test vector.
+- Name and mobile normalization.
+- Invalid input and short secret rejection.
+- Cleanup retention boundary and unread request preservation.
+- Alternate retention value through the repository method (24 hours).
 
-``` sql
-SELECT * FROM flyway_schema_history;
-```
+Automatic scheduling is disabled under the test profile. Cleanup tests temporarily disable and re-enable the pickup trigger inside a rollback-only test transaction to create historical pickup timestamps. Run these integration tests only against a disposable local development database with dummy data.
 
-Confirmed migration record:
+## 14. Final build verification
 
-  Field            Value
-  ---------------- ---------------------------------
-  Version          `1`
-  Description      `create initial schema`
-  Script           `V1__create_initial_schema.sql`
-  Installed by     `postgres`
-  Execution time   39 ms
-  Success          `t`
+Command: `.\mvnw.cmd clean test`
 
-This confirms that Flyway successfully applied V1.
+Initial successful run on 8 December 2026 at 15:06:24 IST: 17 tests passed, total time 12.915 seconds.
 
-### Notes about the current schema
+Developer-reported post-correction result on 8 December 2026 at 16:17:58 IST:
 
--   `patient_id` and `appointment_id` are UUID primary keys generated by
-    PostgreSQL using `gen_random_uuid()`.
--   Appointment time is stored as `TIMESTAMPTZ`, which represents a
-    timestamp with timezone awareness.
--   `vendor_picked_up` defaults to `FALSE`.
--   `created_at` and `updated_at` currently have default creation
-    timestamps. Automatic updating of `updated_at` on row modifications
-    has not yet been implemented.
--   The vendor-facing schema/view and restricted database role have not
-    yet been created.
--   Appointment confirmation/cancellation status has not yet been
-    designed.
--   The current schema is an initial development schema and may need a
-    new Flyway migration when requirements are clarified. Do not edit an
-    already-applied V1 migration; add V2 or later for subsequent
-    changes.
-
-## 10. Build and migration verification (Checkpoint 1 history)
-
-The backend test command has completed successfully:
-
-``` powershell
-.\mvnw.cmd clean test
-```
-
-Observed result:
-
-``` text
-Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+```text
+Tests run: 17, Failures: 0, Errors: 0, Skipped: 0
 BUILD SUCCESS
+Total time: 14.025 s
 ```
 
-The Spring Boot application was also started successfully using:
+A previous test execution failed because DB_PASSWORD was missing in a different PowerShell session. The issue was resolved by setting the environment variable. Mockito dynamic-agent warnings and earlier Maven repository metadata HTTP 401 warnings were non-blocking.
 
-``` powershell
-.\mvnw.cmd spring-boot:run
-```
+Tests were executed by the developer locally, not independently rerun by the assistant.
 
-After setting `DB_PASSWORD`, the application remained running and logged
-a message similar to:
+## 15. Final PostgreSQL verification
 
-``` text
-Started BackendApplication in 2.946 seconds
-(process running for 3.366)
-```
+Developer-reported results following the successful tests and scheduler verification:
 
-The application staying active in that terminal is expected behaviour.
-Stop it with `Ctrl+C` when needed.
+- appointment_requests exists.
+- flyway_schema_history exists.
+- Obsolete patients and appointments tables are absent.
+- Final appointment request count: 0.
+- Pickup timestamp trigger enabled: O.
 
-### Maven repository warnings
+Previously verified Flyway migration history:
 
-During Maven execution, warnings were observed for HTTP 401 responses
-while attempting to retrieve metadata from:
+| Version | Description | Success |
+|---|---|---|
+| 1 | create initial schema | true |
+| 2 | revise appointment schema | true |
 
--   `https://maven.pkg.github.com/flyway/flyway-community-db-support`
--   `https://red-gate.pkgs.visualstudio.com/MavenFeed/`
+The final zero count and enabled trigger were confirmed after manual removal of the remaining scheduler-test records.
 
-These were metadata-transfer warnings. They did not prevent the
-successful build or the eventual Flyway migration. Revisit only if
-dependency resolution or builds actually fail.
+## 16. Git status
 
-## 11. Current completion status — 8 December 2026
+Repository: https://github.com/Atv23/PMCH — branch main.
 
-Checkpoint 1 infrastructure remains complete. Developer reported local additions:
+Both implementation and documentation commits were pushed and reviewed. The scheduling correction was incorporated by rebasing, without an additional correction commit.
 
-- `entity/Patient.java`, `entity/Appointment.java`: UUID entities mapped to V1, JPA timestamp callbacks and many-to-one relationship.
-- `repository/PatientRepository.java`, `repository/AppointmentRepository.java`: Spring Data JPA interfaces.
-- `PersistenceTests.java`: dummy patient and two appointments, flush, clear and retrieve; transactional rollback by default.
-- Configuration changes instructed: `spring.jpa.hibernate.ddl-auto=validate` and `spring.jpa.open-in-view=false`; exact local contents not independently inspected.
+| Commit | SHA |
+|---|---|
+| Implementation (rebased) | 217bc3e87616e3668c99ae85eb78d496bcdcb422 |
+| Documentation (rebased) | a8c8043520fae5286ffb6b1ffdbf14408d5591b4 |
 
-Developer's Maven output at 13:57:28 IST on 8 December 2026: `Tests run: 2, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS`. Earlier output confirms two repository interfaces discovered. Mockito dynamic-agent and JVM warnings are non-blocking. Test source and local database state have not been independently reviewed. Changes are not verified on GitHub.
+The previous hashes 5f930cf and 1e2d519 were superseded by the rebase. The corrected configuration was verified on GitHub. Vim-generated undo files are excluded from Git through the updated ignore configuration.
 
-The tested V1 implementation is technically functional but does not meet the revised identity and retention requirements. Checkpoint 2 is NOT complete. No V2 migration, HMAC generator, revised request entity, cleanup trigger/job, service, API, frontend or restricted vendor role has been implemented.
+Final checkpoint closure documentation is pending commit and push. No new implementation commit or migration is required for the scheduler verification.
 
-## 12. Next planned development step
+## 17. Outstanding work and limitations
 
-1. Replace the three project documentation files with this revision and review `git status` and `git diff HEAD` (untracked files need separate inspection).
-2. Verify V1 tables contain no records needing preservation before any destructive migration. Keep V1 unchanged; create V2 for the temporary request schema.
-3. Revise entity/repository and persistence tests; implement HMAC generation with normalization and a private stable key.
-4. Implement and test first-read timestamp and 12-hour cleanup, including unread preservation and repeated read updates.
-5. Verify local tests and update this checkpoint before closing and committing the milestone. Then proceed to service/API and frontend.
+- Restricted vendor database role and permissions are not implemented.
+- Separate least-privilege application database account is pending.
+- Appointment submission service and API are not implemented.
+- Backend request validation and DTOs are pending.
+- Doctor configuration is pending.
+- React frontend is pending.
+- Production hosting, connectivity, backup policy, security and hospital approval are deferred.
+- Local runtime shutdown and temporary override removal have not been explicitly confirmed.
 
-**Checkpoint 2 remains open.** Documentation revision does not imply implementation or a GitHub commit.
+No current functional or local build blockers for Checkpoint 2. GitHub source review and developer-reported runtime verification are complete; this is not a production security or deployment approval.
+
+## 18. Next milestone — Checkpoint 3
+
+1. Implement appointment request DTOs.
+2. Implement backend input validation.
+3. Implement the appointment submission service.
+4. Integrate PatientIdGenerator with appointment persistence.
+5. Implement the patient-facing REST API.
+6. Add service and API integration tests.
+7. Verify that mobile numbers are not persisted or logged.
+
+The vendor will continue to use direct PostgreSQL access, not the patient-facing REST API. Frontend development follows the backend appointment submission milestone.
+
+## 19. Checkpoint conclusion
+
+Checkpoint 1: Complete — backend infrastructure and initial database setup.
+
+Checkpoint 2: Complete — revised persistence, deterministic Patient ID generation, configurable cleanup, GitHub source review, 17 passing tests and actual local scheduled cleanup verification.
+
+Checkpoint 3: Not started — appointment submission service and API.
