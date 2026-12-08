@@ -22,7 +22,8 @@ Read these in order before making substantial changes:
 1. `ai/AI_CONTEXT.md` — session entry point, repository workflow, and working rules.
 2. `ai/CHECKPOINT.md` — latest verified implementation status, completed work, open work, and next step.
 3. `ai/Requirement.md` — functional/business requirements, confirmed decisions, assumptions, and unresolved questions.
-4. `docs/psql_cmd.md` — local PostgreSQL, backend, Flyway, and Git commands.
+4. `docs/psql_cmd.md` — local PostgreSQL, backend, Flyway, and Git commands (some historical SQL examples are obsolete).
+5. Relevant `ai/checkpoints/CHECKPOINT-N.md` files — detailed milestone history; read only those needed for the task.
 
 The checkpoint is the source of truth for **what has actually been implemented**. The requirements document is the source of truth for **what the application is expected to do**. Do not treat a proposed requirement as an implemented feature.
 
@@ -46,23 +47,7 @@ The implemented design uses a single temporary appointment_requests table, a 16-
 | Schema migrations | Flyway |
 | Source control | GitHub |
 
-Current implementation status as of 8 December 2026:
-
-- Spring Boot backend exists under backend/.
-- PostgreSQL datasource uses the DB_PASSWORD environment variable.
-- Patient ID generation uses the persistent PATIENT_ID_SECRET environment variable.
-- Flyway V1 remains unchanged. V2 replaces the original patient registry with the temporary appointment_requests table.
-- Appointment entity and repository are implemented.
-- Deterministic HMAC-SHA256 Patient ID generation is implemented using 80-bit Crockford Base32 encoding.
-- PostgreSQL trigger records and preserves the first vendor pickup timestamp.
-- Scheduled cleanup uses configurable retention and execution intervals, defaulting to 12 hours and 5 minutes respectively.
-- Scheduling is enabled in the main configuration and disabled under the test profile.
-- Hibernate validates the Flyway-managed schema.
-- All 17 Maven tests passed locally after the scheduling correction on 8 December 2026.
-- Actual scheduled cleanup was verified locally with temporary runtime settings: expired read request deleted, recent read and unread requests retained.
-- Final database verification confirmed zero residual test records and an enabled pickup trigger; V1/V2 migrations previously verified successful.
-- Checkpoint 2 implementation has been reviewed on GitHub and functionally verified locally. See CHECKPOINT.md for evidence and commit hashes.
-- Appointment submission service, validation, REST API, frontend and restricted vendor permissions remain pending.
+Current implementation status is maintained in [CHECKPOINT.md](CHECKPOINT.md). Detailed historical evidence is in `checkpoints/CHECKPOINT-N.md`.
 
 Do not assume the local database is accessible from this session. Verify repository files through GitHub and ask the developer to run local commands when runtime/database state needs checking.
 
@@ -131,19 +116,14 @@ Review all relevant additions, modifications, and deletions. Check for accidenta
 
 ## 8. Current next step
 
-Checkpoint 2 implementation, GitHub review and local functional verification are complete. Commit and push the final checkpoint documentation. Ensure the backend used for scheduler testing is stopped and temporary runtime overrides are removed before further development; removal has not been explicitly confirmed.
-
-Checkpoint 3 will focus on the appointment submission service, backend input validation, request/response DTOs and patient-facing REST API. Start with the request DTO and validation.
-
-The API must generate the deterministic Patient ID internally, persist only approved appointment fields and never persist or log the mobile number.
-
-Restricted vendor database permissions, frontend development and production deployment remain outstanding.
+Follow the current tracker in `ai/CHECKPOINT.md`; do not duplicate its changing milestone status here.
 
 ## 9. Keeping project context current
 
 At each meaningful milestone:
 
-- Update `ai/CHECKPOINT.md` with completed work, verification evidence, current status, open issues, and the next step.
+- Keep `ai/CHECKPOINT.md` concise: roadmap, current implementation, verification summary, outstanding issues and next step.
+- Create `ai/checkpoints/CHECKPOINT-N.md` when a milestone begins; record objective, scope, implementation, files, decisions, verification, commits and limitations there. Preserve completed milestone records; do not append all history to the central tracker.
 - Update `ai/Requirement.md` only when a business requirement, confirmed decision, assumption, or open question changes. Do not use it as a running code-progress log.
 - Update this `ai/AI_CONTEXT.md` only when repository workflow, project-wide working rules, architecture pointers, or other session-entry information changes.
 - Commit and push the documentation updates along with the relevant project changes.
