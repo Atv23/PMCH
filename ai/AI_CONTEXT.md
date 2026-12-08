@@ -2,7 +2,7 @@
 
 > Read this file first when continuing work on this repository in a new ChatGPT session.
 >
-> Last reviewed: 6 December 2026
+> Last reviewed: 8 December 2026
 
 ## 1. Repository and project
 
@@ -26,19 +26,9 @@ The checkpoint is the source of truth for **what has actually been implemented**
 
 ## 3. Project summary
 
-The application will let patients submit appointment requests. Patient and appointment records are stored in PostgreSQL.
+PMCH is a temporary appointment-request collection and forwarding website, not a permanent patient registry. UI inputs: first name, last name, mobile number, doctor and requested appointment time. No email. Generate a deterministic HMAC-SHA256 Patient ID from normalized name and mobile; never persist mobile or a permanent mapping. Changed name/mobile may generate a new ID. Identical inputs are not proof of unique medical identity.
 
-The third-party appointment vendor has requested direct database access rather than receiving appointment data through REST APIs. The vendor's mandatory fields are:
-
-- Patient ID
-- Patient first name
-- Patient last name
-- Appointment time
-- Doctor ID
-
-The vendor also needs to mark an appointment/request as read or picked up. This must not be confused with appointment confirmation.
-
-A returning patient must retain the same Patient ID. Patients and appointments are separate records; one patient can have multiple appointments.
+Vendor reads PostgreSQL directly and requires Patient ID, first/last name, appointment time, doctor ID and ReadStatus. ReadStatus is per request and authorizes deletion after a working 12-hour window from first read. Unread requests remain. Read is not appointment confirmation. Target design is a single temporary request table; compact 16-character Base32 ID and timestamp trigger are proposed, not implemented.
 
 ## 4. Technology and current implementation
 
@@ -59,8 +49,8 @@ Current repository state, as last inspected:
 - Database password is read from `DB_PASSWORD`; never hardcode or request the password.
 - Flyway migration `V1__create_initial_schema.sql` creates `patients` and `appointments`, with UUID primary keys and a `vendor_picked_up` boolean.
 - The local database `pmch_db` was created and V1 was successfully applied.
-- The Maven test build passed (one test) and the Spring Boot application started successfully.
-- Patient/Appointment Java entities, repositories, service logic, APIs, and frontend have not yet been implemented according to Checkpoint 1.
+- The initial Maven test and application startup passed. On 8 December the developer reported two passing tests, including persistence integration testing against V1.
+- Patient/Appointment entities and repositories were added locally and tested against V1; their design is now superseded. Revised schema, HMAC generator, cleanup, service, APIs and frontend are not implemented. Local changes have not been independently reviewed or verified on GitHub.
 - `README.md` was empty at the time this context file was created.
 
 Do not assume the local database is accessible from this session. Verify repository files through GitHub and ask the developer to run local commands when runtime/database state needs checking.
@@ -118,24 +108,16 @@ Review all relevant additions, modifications, and deletions. Check for accidenta
 - Never commit database passwords, credentials, API keys, or real patient data.
 - Keep backend secrets out of frontend code.
 - Use least-privilege database access. The vendor must not receive administrator credentials or unrestricted database permissions.
-- Vendor PostgreSQL compatibility and its exact SQL/data contract are still unconfirmed. Do not implement the production vendor interface based on guesses.
-- Patient matching must not use phone number alone as proof of identity. Phone numbers can change or be shared. Prefer a hospital MRN if the hospital confirms one; otherwise use a stable generated identifier and an approved identity-resolution process.
+- Use the agreed local PostgreSQL read/status contract; defer production connectivity and permissions setup.
+- Use deterministic HMAC identity as specified in Requirement.md; no permanent patient lookup or mobile storage. Keep the key private and stable; do not log raw mobile or request payloads.
 - Keep vendor pickup/read status separate from hospital appointment confirmation.
 - Do not modify a Flyway migration that has already been applied. Add a new versioned migration (V2, V3, etc.) for schema changes.
-- The current `updated_at` columns have insert defaults only; automatic update behaviour has not yet been implemented.
+- V1 updated_at columns remain in the existing schema; the revised design omits them. Cleanup must use first-read time, not submission time.
 - Production deployment requires hospital approval and a review of privacy, security, backups, data location, connectivity, and uptime.
 
 ## 8. Current next step
 
-According to Checkpoint 1, the next planned development work is backend domain modelling:
-
-1. Create the `Patient` JPA entity mapped to `patients`.
-2. Create the `Appointment` JPA entity mapped to `appointments`.
-3. Create Spring Data repositories.
-4. Implement patient matching/registration and appointment creation service logic.
-5. Add backend APIs and tests.
-
-Before starting, re-read the latest `ai/CHECKPOINT.md` and inspect the live repository so this plan is not followed blindly if the code has since changed.
+Checkpoint 2 remains open. Review local Git status/diff and untracked files; verify V1 tables contain only disposable dummy data before any destructive migration. Then implement V2 and revise the JPA model and tests, followed by HMAC generation and read/cleanup logic. Do not modify V1 or start production work. See Requirement.md for proposed encoding and retention details.
 
 ## 9. Keeping project context current
 

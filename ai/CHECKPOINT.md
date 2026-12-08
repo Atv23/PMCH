@@ -1,123 +1,24 @@
-# PMCH Hospital Appointment Website --- Checkpoint 1
+# PMCH Hospital Appointment Website --- Checkpoint 2 (open)
 
-**Checkpoint date:** 6 December 2026\
+**Checkpoint date:** 8 December 2026\
 **Project:** PMCH Hospital Appointment Website\
 **Project root (local Windows machine):** `A:\Projects\PMCH_web`
 
 ## 1. Project objective
 
-Build a hospital appointment website for PMCH that allows patients to
-submit appointment requests. The application stores patient and
-appointment information in PostgreSQL.
-
-A third-party vendor will read appointment information directly from the
-database. The vendor has explicitly indicated that it does not want
-appointment data delivered through a REST API.
-
-The application is being developed locally first. Domain registration,
-hosting, and production deployment are intentionally deferred until the
-application code and core requirements are established.
+Temporary appointment collection and forwarding to the vendor through PostgreSQL. No permanent patient registry. See Requirement.md v0.2 for current business requirements.
 
 ## 2. Confirmed vendor requirements
 
-The vendor requires the following information for each appointment:
-
-1.  Patient ID
-2.  Patient first name
-3.  Patient last name
-4.  Appointment time
-5.  Doctor ID
-
-Additional integration behaviour established so far:
-
--   The vendor will read appointment records directly from the database.
--   The vendor will update a database field to indicate that it has read
-    or picked up an appointment.
--   A returning patient must retain the same Patient ID across visits.
--   The vendor has not yet confirmed PostgreSQL compatibility or
-    supplied its final SQL/integration specification.
-
-### Vendor clarification still required
-
-Obtain the vendor's sample SQL query or integration specification,
-including:
-
--   Confirmation that it supports direct connections to PostgreSQL.
--   Expected table/view and column names.
--   Expected data types.
--   Appointment timestamp format and timezone expectations.
--   The exact field and semantics used to mark an appointment as
-    read/picked up.
-
-Do not assume that vendor pickup means the appointment is confirmed.
-Pickup/read status and hospital appointment-confirmation status are
-separate concepts.
+Patient ID, first name, last name, appointment time, doctor ID and ReadStatus. Vendor reads directly and marks the individual request read. Read authorizes deletion after the working 12-hour retention window; it does not confirm an appointment. Unread requests are retained.
 
 ## 3. Agreed architecture and technology stack
 
-  Component           Technology           Purpose
-  ------------------- -------------------- -----------------------------------------
-  Frontend            React + Vite         Patient-facing website
-  Backend             Java + Spring Boot   Application logic and APIs
-  Database            PostgreSQL           Patient and appointment records
-  ORM/data access     Spring Data JPA      Java-to-database mapping
-  Schema migrations   Flyway               Version-controlled database changes
-  Build               Maven                Backend dependency management and build
-  Version control     Git                  Source control
+Java 21, Spring Boot 4.2.0, Maven, Spring Data JPA, PostgreSQL, Flyway and planned React + Vite frontend. Local development first; production hosting deferred.
 
-The backend and frontend will communicate through the application's
-APIs. The vendor's integration is separate: it will access the database
-directly, subject to appropriately restricted permissions.
+## 4. Revised design decisions (not yet implemented)
 
-## 4. Important design decisions
-
-### Patient identity
-
--   A patient must have one stable Patient ID, reused for repeat
-    appointments.
--   The initial schema uses a UUID as the Patient ID.
--   If the hospital already has an authoritative Medical Record Number
-    (MRN), confirm whether that should become the canonical patient
-    identifier before production.
--   Phone number is contact/lookup information, not a permanent patient
-    identity.
--   Do not derive permanent Patient IDs from names or phone numbers.
--   A phone-number change must not create a new patient record. Identity
-    verification and patient matching need to be handled carefully,
-    especially where family members share a phone number.
-
-### Patient and appointment separation
-
--   Patient details and appointment details are stored in separate
-    tables.
--   One patient can have multiple appointments.
--   Every appointment has its own unique Appointment ID.
--   Each appointment references its patient through Patient ID.
-
-### Vendor database access and security
-
--   The vendor should not receive unrestricted database access or
-    administrator credentials.
--   Before production integration, create a dedicated vendor database
-    role with only the permissions it needs.
--   Prefer a restricted database view exposing only the vendor-required
-    fields.
--   Restrict vendor updates to the agreed pickup/read-status field.
--   Confirm network access, TLS, IP allowlisting or private connectivity
-    as part of deployment planning.
--   Never expose the database publicly with unrestricted credentials.
-
-### Hosting and cost
-
--   Development is local; no hosting or domain purchase is required to
-    continue writing the application.
--   PostgreSQL itself is free/open-source; hosting, compute, storage,
-    backups, and operational support may have costs.
--   Production hosting and vendor connectivity will be decided later.
--   Do not use real patient data during development. Use dummy/test
-    records.
--   Production deployment requires hospital approval and appropriate
-    review of privacy, security, backups, data location, and uptime.
+No email or stored mobile number. Deterministic HMAC-SHA256 of normalized first name, last name and mobile; changes in name/mobile may generate a new ID. No permanent ID mapping. Proposed 16-character Base32 encoding (80 bits), single temporary request table, first-read timestamp trigger and scheduled cleanup after 12 hours. These technical choices remain proposals; see Requirement.md. V1 remains applied and unchanged. Earlier UUID registry design is superseded, not yet removed. No additional business discovery is required for local development.
 
 ## 5. Local development environment
 
@@ -168,7 +69,7 @@ A:\Projects\PMCH_web\
 The Spring Boot project is located directly inside `backend` (not in a
 nested `backend\backend` directory).
 
-Current backend structure:
+Backend structure at Checkpoint 1 (historical):
 
 ``` text
 backend/
@@ -273,7 +174,7 @@ psql -U postgres -h localhost -p 5432 -d pmch_db
 
 ### Backend datasource configuration
 
-`backend/src/main/resources/application.properties` currently contains:
+`backend/src/main/resources/application.properties` contained at Checkpoint 1:
 
 ``` properties
 spring.application.name=backend
@@ -401,7 +302,7 @@ This confirms that Flyway successfully applied V1.
     already-applied V1 migration; add V2 or later for subsequent
     changes.
 
-## 10. Build and migration verification
+## 10. Build and migration verification (Checkpoint 1 history)
 
 The backend test command has completed successfully:
 
@@ -445,69 +346,25 @@ These were metadata-transfer warnings. They did not prevent the
 successful build or the eventual Flyway migration. Revisit only if
 dependency resolution or builds actually fail.
 
-## 11. Current completion status
+## 11. Current completion status — 8 December 2026
 
-### Completed
+Checkpoint 1 infrastructure remains complete. Developer reported local additions:
 
--   [x] Defined the initial project objective and vendor's mandatory
-    appointment fields.
--   [x] Established the high-level application architecture and
-    technology stack.
--   [x] Created the local project directory structure.
--   [x] Installed/configured Java, Node.js, Git, and PostgreSQL.
--   [x] Created the local PostgreSQL database `pmch_db`.
--   [x] Generated the Spring Boot 4.2.0 Maven backend.
--   [x] Configured the PostgreSQL JDBC datasource.
--   [x] Configured the database password through `DB_PASSWORD`.
--   [x] Added Spring Boot Flyway integration and PostgreSQL Flyway
-    support.
--   [x] Created the initial Flyway migration V1.
--   [x] Successfully applied V1 to PostgreSQL.
--   [x] Verified `patients`, `appointments`, and `flyway_schema_history`
-    exist.
--   [x] Verified Flyway recorded V1 as successful.
--   [x] Verified the Maven test build succeeds.
+- `entity/Patient.java`, `entity/Appointment.java`: UUID entities mapped to V1, JPA timestamp callbacks and many-to-one relationship.
+- `repository/PatientRepository.java`, `repository/AppointmentRepository.java`: Spring Data JPA interfaces.
+- `PersistenceTests.java`: dummy patient and two appointments, flush, clear and retrieve; transactional rollback by default.
+- Configuration changes instructed: `spring.jpa.hibernate.ddl-auto=validate` and `spring.jpa.open-in-view=false`; exact local contents not independently inspected.
 
-### Not yet started
+Developer's Maven output at 13:57:28 IST on 8 December 2026: `Tests run: 2, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS`. Earlier output confirms two repository interfaces discovered. Mockito dynamic-agent and JVM warnings are non-blocking. Test source and local database state have not been independently reviewed. Changes are not verified on GitHub.
 
--   [ ] Implement Java Patient and Appointment entities.
--   [ ] Implement Spring Data JPA repositories.
--   [ ] Implement service/business logic for patient matching and
-    appointment creation.
--   [ ] Implement backend REST APIs and validation.
--   [ ] Build the React + Vite frontend.
--   [ ] Connect frontend forms to backend APIs.
--   [ ] Add tests for patient identity, repeat visits, and appointment
-    creation.
--   [ ] Confirm vendor PostgreSQL compatibility and final SQL
-    integration contract.
--   [ ] Create a restricted vendor-facing database view and database
-    role.
--   [ ] Define appointment confirmation/cancellation workflow.
--   [ ] Review production privacy, security, backup, and retention
-    requirements.
--   [ ] Decide hosting, networking, and domain when the application is
-    ready.
+The tested V1 implementation is technically functional but does not meet the revised identity and retention requirements. Checkpoint 2 is NOT complete. No V2 migration, HMAC generator, revised request entity, cleanup trigger/job, service, API, frontend or restricted vendor role has been implemented.
 
 ## 12. Next planned development step
 
-Start backend domain modelling, one step at a time:
+1. Replace the three project documentation files with this revision and review `git status` and `git diff HEAD` (untracked files need separate inspection).
+2. Verify V1 tables contain no records needing preservation before any destructive migration. Keep V1 unchanged; create V2 for the temporary request schema.
+3. Revise entity/repository and persistence tests; implement HMAC generation with normalization and a private stable key.
+4. Implement and test first-read timestamp and 12-hour cleanup, including unread preservation and repeated read updates.
+5. Verify local tests and update this checkpoint before closing and committing the milestone. Then proceed to service/API and frontend.
 
-1.  Create the `Patient` JPA entity mapped to `patients`.
-2.  Create the `Appointment` JPA entity mapped to `appointments`.
-3.  Create their Spring Data repositories.
-4.  Add service logic that reuses an existing patient record for a
-    returning patient rather than creating a duplicate.
-5.  Add appointment creation and retrieval APIs.
-
-Do not begin production hosting or vendor database access yet. First
-establish and test the local application flow using dummy data.
-
-------------------------------------------------------------------------
-
-**Checkpoint 1 ends here.**
-
-Update this document at each major milestone. Keep completed work,
-important decisions, outstanding questions, and the next planned step so
-that development can resume from this checkpoint without repeating
-earlier setup.
+**Checkpoint 2 remains open.** Documentation revision does not imply implementation or a GitHub commit.

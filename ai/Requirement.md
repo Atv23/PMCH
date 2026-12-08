@@ -1,10 +1,9 @@
 # Hospital Appointment Application --- Requirements
 
 > **Document:** `Requirement.md`\
-> **Document version:** 0.1\
-> **Last updated:** 5 December 2026\
-> **Status:** Initial requirements baseline --- discovery and design
-> still in progress\
+> **Document version:** 0.2\
+> **Last updated:** 8 December 2026\
+> **Status:** Revised local development requirements\
 > **Purpose:** Portable project context for future ChatGPT sessions and
 > ongoing requirements updates.
 
@@ -34,21 +33,19 @@ constraint.
 ### 2.1 Primary goals
 
 1.  Allow patients to submit appointment requests through a web form.
-2.  Store patient and appointment information reliably.
+2.  Store appointment requests temporarily and reliably.
 3.  Give the appointment vendor **direct database access** so it can
     query the required data. The vendor has explicitly said it does not
     want to receive the data through REST APIs.
 4.  Allow the vendor to indicate when it has read or picked up a
     request.
-5.  Reuse the same patient ID when the same patient returns for another
-    appointment.
+5.  Reproduce the same Patient ID for identical normalized name and mobile inputs.
 6.  Keep the database and application design simple enough to develop
     and maintain independently.
 
 ### 2.2 Scope priority
 
-**Initial development priority:** - Patient registration /
-identification - Appointment request form - Backend validation and
+**Initial development priority:** - Deterministic patient identifier generation - Appointment request form - Backend validation and
 processing - PostgreSQL database - Restricted direct database
 integration for the vendor
 
@@ -92,221 +89,51 @@ at the hospital are not yet known.
 
 ## 4. Vendor Integration Requirements
 
-### 4.1 Integration method
-
--   The vendor requires **direct access to the database**.
--   The vendor intends to execute database queries to retrieve
-    appointment information.
--   The vendor has said it does not want the data delivered through REST
-    APIs.
--   The database engine and connection requirements supported by the
-    vendor have not yet been confirmed.
-
-### 4.2 Mandatory fields required by the vendor
-
-The vendor has identified these fields as mandatory:
-
-  Required field       Meaning
-  -------------------- -------------------------------------------
-  Patient ID           Stable identifier for the patient
-  Patient first name   Patient's first name
-  Patient last name    Patient's last name
-  Appointment time     Date and time of the appointment request
-  Doctor ID            Hospital/vendor identifier for the doctor
-
-Additional fields may be included based on the hospital's requirements
-and the vendor's confirmation.
-
-### 4.3 Vendor request pickup / read status
-
-The vendor needs a way to indicate that it has read or picked up a
-patient request.
-
-A database field such as `vendor_status` or an equivalent integration
-status is being considered. The exact values and transition rules have
-not been confirmed.
-
-A possible status workflow for discussion is:
-
--   `PENDING` --- request is available for the vendor to retrieve.
--   `PROCESSING` --- vendor has picked up the request.
--   `COMPLETED` --- vendor has completed its work, if this status is in
-    scope.
--   `FAILED` --- vendor could not process the request, if this status is
-    in scope.
-
-The distinction between "read/picked up" and "appointment
-confirmed/booked" must be preserved. Reading a request does not
-necessarily mean that an appointment has been successfully booked.
-
-### 4.4 Database permissions and isolation
-
-The intended approach is to give the vendor a dedicated database account
-with only the permissions required for the integration.
-
-Proposed approach: - Allow the vendor to read only the required patient
-and appointment fields. - Allow updates only to explicitly approved
-integration/status fields. - Do not give the vendor administrator
-credentials. - Do not allow unrestricted access to unrelated hospital
-data. - Do not allow deletion of patient or appointment records unless
-explicitly approved and justified.
-
-A database view can expose the mandatory fields without exposing every
-column in the underlying tables. PostgreSQL permissions can be used to
-restrict which fields/tables the vendor can update.
-
-Direct database access must still be secured. The database should not be
-exposed openly to the internet. The connection method may involve a
-private network/VPN or firewall allowlisting of the vendor's fixed IP,
-together with encrypted database connections. The actual method depends
-on the vendor's infrastructure and the hospital's IT/security approval.
-
-------------------------------------------------------------------------
+- Vendor reads PostgreSQL directly, not through REST APIs.
+- Required fields: PatientId, first name, last name, AppointmentTime, DoctorId, ReadStatus.
+- ReadStatus is a per-request boolean, initially false. Vendor marks it true after reading the request; this authorizes subsequent cleanup, not appointment confirmation.
+- Use a restricted database account/view and allow only approved status updates. A unique appointment ID is an internal request key and may be exposed for precise row updates.
+- Production connectivity and permissions are deployment tasks, not local development blockers.
 
 ## 5. Patient Identity and Patient ID
 
-### 5.1 Requirement
+### Confirmed requirements
 
-If the same patient visits again, the vendor should receive the **same
-patient ID** for that patient.
+- UI collects first name, last name and mobile number, plus doctor and requested appointment date/time. Email is excluded entirely.
+- Generate a deterministic HMAC-SHA256 from normalized first name, last name and mobile number using a persistent private server-side key.
+- Do not store mobile numbers or permanent patient-to-ID mappings. Exclude mobile numbers from logs, traces and persisted request payloads.
+- Same normalized inputs and key yield the same ID, even after deletion. Changed name or mobile number may yield a new ID; this is accepted.
+- Different names sharing a phone number yield different IDs except for possible hash collisions. Identical normalized names and phone numbers cannot distinguish different people. The identifier is not proof of medical identity.
 
-A new appointment should not create a new patient identity when the
-patient is already known to the hospital.
+### Proposed technical encoding (not yet approved)
 
-### 5.2 Phone number considerations
-
-Phone number was considered as a way to identify returning patients.
-However, a phone number is not a permanent or unique identity because:
-
--   A patient may change their phone number.
--   A phone number may later be reassigned to another person.
--   Multiple family members may share one phone number.
--   A phone number alone does not prove the identity of the person
-    submitting the form.
-
-A hash of the phone number, or a hash of phone number plus patient name,
-is **not selected as the permanent patient ID**. Such a hash changes
-when the input changes and does not reliably resolve shared or
-reassigned phone numbers. Hashing a phone number also does not make it
-anonymous.
-
-### 5.3 Proposed patient identification approach
-
-Preferred order:
-
-1.  If the hospital already has an established Medical Record Number
-    (MRN) or patient identifier, confirm whether that should be the
-    authoritative patient ID.
-2.  Otherwise, generate a random, non-meaningful, stable patient ID when
-    a patient is first registered.
-3.  Store that ID in the database and reuse it for subsequent
-    appointments.
-4.  Treat phone number as changeable contact information and one
-    possible lookup field, not as the permanent identity.
-5.  When a phone number changes, verify the patient's identity using a
-    hospital-approved process before updating the existing patient
-    record.
-6.  Keep appropriate audit/history information for changes where
-    required.
-7.  Provide a process for resolving duplicate patient registrations.
-
-Example only: `PAT-8F31A92`. The final format and whether the ID is
-generated by this application or supplied by the hospital are open
-decisions.
-
-Phone-number verification alone may not distinguish family members
-sharing a number. The hospital must decide what identity verification is
-appropriate before automatically linking a submission to an existing
-patient.
-
-------------------------------------------------------------------------
+Use the first 80 bits of HMAC-SHA256 encoded as 16 uppercase Base32 characters; optional display grouping in fours. Store the ungrouped value. Full hexadecimal output would be 64 characters. Truncation introduces a small nonzero collision risk. Use a fixed alphabet, versioned normalization and unambiguous input encoding. Normalize phone numbers to a canonical international format, names for case and whitespace consistently; preserve meaningful spelling differences. Keep the secret stable across deployments and securely backed up; never commit it. HMAC is pseudonymization, not anonymization.
 
 ## 6. Proposed Data Model
 
-The following is an initial design proposal, not a final schema.
+Use one temporary `appointment_requests` table, replacing the permanent patient registry. This is a target design, not the current V1 schema.
 
-### 6.1 `patients`
+| Column | Proposed type | Purpose |
+|---|---|---|
+| appointment_id | UUID primary key | Unique request identifier |
+| patient_id | VARCHAR(16) | Proposed compact deterministic ID; not unique across requests |
+| first_name | VARCHAR(100) | Required patient name |
+| last_name | VARCHAR(100) | Required patient name |
+| appointment_time | TIMESTAMPTZ | Requested appointment time |
+| doctor_id | VARCHAR(100) | Required doctor identifier |
+| read_status | BOOLEAN NOT NULL DEFAULT FALSE | Vendor read flag |
+| created_at | TIMESTAMPTZ | Proposed operational submission timestamp |
+| picked_up_at | TIMESTAMPTZ nullable | First vendor read timestamp |
 
-  Proposed column   Purpose
-  ----------------- -----------------------------------
-  `patient_id`      Stable unique patient identifier
-  `first_name`      Patient's first name
-  `last_name`       Patient's last name
-  `phone_number`    Current contact number
-  `created_at`      Patient record creation timestamp
-  `updated_at`      Last update timestamp
-
-Additional fields may be added after the hospital confirms its
-requirements. Previous phone numbers, identity-verification records, and
-audit history may require separate tables rather than overwriting
-information without trace.
-
-### 6.2 `appointments`
-
-  Proposed column      Purpose
-  -------------------- ---------------------------------------------------
-  `appointment_id`     Unique appointment/request identifier
-  `patient_id`         Reference to the patient
-  `doctor_id`          Hospital/vendor doctor identifier
-  `appointment_time`   Requested appointment date and time
-  `status`             Hospital appointment workflow status, if required
-  `vendor_status`      Vendor pickup/integration status
-  `created_at`         Request creation timestamp
-  `updated_at`         Last update timestamp
-
-The exact appointment statuses, whether the patient selects a doctor or
-department, and whether the time is requested or confirmed are open
-decisions.
-
-### 6.3 Vendor-facing data
-
-A restricted view or equivalent database interface may expose at least:
-
--   Patient ID
--   Patient first name
--   Patient last name
--   Appointment time
--   Doctor ID
-
-The vendor's ability to update pickup status should be restricted to the
-approved integration field(s).
-
-------------------------------------------------------------------------
+No email, mobile, separate patient registry or general updated_at field. All fields except picked_up_at are required in the proposed schema. Vendor receives only required fields and the request key if needed. Use V2 or later; never edit applied V1.
 
 ## 7. Data Retention, History, and Database Growth
 
-### 7.1 Retaining records
-
-The database should preserve patient identity across repeat visits.
-Appointment history may also be useful to the hospital and vendor.
-
-There is no requirement established so far to keep every record forever.
-The hospital must define retention, archival, and deletion rules, taking
-applicable legal and operational requirements into account.
-
-### 7.2 Archiving and CSV exports
-
-Exporting records to CSV before archiving or deleting them is a possible
-operational feature.
-
-However: - CSV is useful for reports, exports, and data migration. - CSV
-is not a complete substitute for a relational database backup. -
-Exported files contain patient information and require access control,
-secure storage, and retention rules. - Any deletion must follow the
-hospital's approved retention policy. - Backups should be managed
-separately from ordinary CSV exports.
-
-### 7.3 Capacity
-
-PostgreSQL does not impose a per-patient or per-row licence charge.
-Database size is ultimately constrained by the storage and resources of
-the machine or hosting service running it.
-
-Actual storage usage depends on row sizes, indexes, audit history,
-backups, and future features. Capacity should be monitored rather than
-assuming the database can grow without limit.
-
-------------------------------------------------------------------------
+- Working retention rule: delete each read request after a 12-hour window starting at its first transition to read. The user proposed 12 hours; treat as the development default, adjustable if needed.
+- Never delete unread requests under this rule. No permanent patient history or routine CSV archives are required.
+- Proposed implementation: database trigger records the first false-to-true transition in picked_up_at; repeated read updates must not restart the clock. Scheduled backend cleanup deletes only rows still marked read with picked_up_at at least 12 hours old. Vendor cannot directly delete rows or alter the timestamp. Index eligible rows and test boundary conditions.
+- Deletion from the live table does not instantly erase backups or database recovery logs; minimize retention and avoid patient payloads in application logs. Production backup and security arrangements remain deployment tasks.
+- Monitor unread backlog and database growth; volume is not yet quantified.
 
 ## 8. Proposed Technology Stack
 
@@ -427,11 +254,9 @@ Because the application will handle patient information:
     connection or strict network allowlisting and encrypted transport.
 6.  Validate and sanitise form input on the backend.
 7.  Protect the form against abuse, spam, and unauthorised access.
-8.  Maintain appropriate audit records for important changes and vendor
-    status updates.
+8.  Maintain minimal operational audit records without retaining patient payloads.
 9.  Establish secure backups and test restoration.
-10. Define patient-data retention, archival, export, and deletion
-    policies with the hospital.
+10. Apply the temporary request retention rule in Section 7; align backup retention before deployment.
 11. Obtain hospital approval for the hosting provider, data location,
     access arrangements, and production use.
 12. Use dummy data during development and testing. Do not use real
@@ -447,167 +272,21 @@ information.
 
 ## 12. Development Approach
 
-The domain and production hosting provider do not need to be purchased
-or finalised before coding begins.
-
-Suggested development sequence:
-
-1.  Confirm vendor database compatibility and exact data contract.
-2.  Finalise patient identity rules and the initial database schema.
-3.  Set up PostgreSQL locally.
-4.  Implement backend patient lookup/registration and appointment
-    creation.
-5.  Implement the appointment form in React.
-6.  Create the vendor-facing database view/account and restricted update
-    permissions.
-7.  Test vendor queries and pickup/status updates using dummy data.
-8.  Add validation, error handling, audit logging, and automated tests.
-9.  Review security, backup, retention, and operational requirements
-    with the hospital.
-10. Select and configure production hosting, domain, network
-    connectivity, and backups.
-11. Add static hospital information pages and other approved features.
-
-------------------------------------------------------------------------
+1. Update project documentation and review local Git state.
+2. Create a new Flyway migration for the revised temporary request schema; verify old tables contain no data needing preservation before removing them.
+3. Revise entities, repositories and persistence tests.
+4. Implement deterministic Patient ID generation and normalization tests.
+5. Implement request service, validation and APIs, then React form.
+6. Implement restricted vendor read/status access, timestamp trigger and scheduled cleanup; test using dummy data.
+7. Complete local end-to-end testing before hosting and production setup.
 
 ## 13. Confirmed Decisions and Working Assumptions
 
-The following captures the current understanding. Items marked as
-proposed still require confirmation.
+Sections 4–7 define the current identity, vendor and retention requirements and supersede the earlier random UUID/MRN registry proposal. PostgreSQL, Java 21, Spring Boot 4.2.0, React + Vite, Maven, JPA and Flyway remain the stack. Local development uses dummy data; 24/7 availability and low recurring cost remain goals. Domain and hosting are deferred.
 
-  -----------------------------------------------------------------------
-  Topic                               Current understanding
-  ----------------------------------- -----------------------------------
-  Main purpose                        Hospital appointment-request
-                                      application
+## 14. Remaining Decisions
 
-  Immediate priority                  Appointment form, backend,
-                                      database, vendor integration
-
-  Vendor integration                  Direct database access; vendor does
-                                      not want REST API delivery
-
-  Vendor mandatory fields             Patient ID, first name, last name,
-                                      appointment time, doctor ID
-
-  Vendor pickup indication            Vendor must be able to indicate
-                                      that it has read/picked up a
-                                      request
-
-  Patient ID                          Must remain the same for the same
-                                      patient across repeat visits
-
-  Phone number                        Contact/lookup information, not a
-                                      permanent identity
-
-  Patient ID strategy                 Prefer hospital MRN if available;
-                                      otherwise generate and store a
-                                      stable random ID
-
-  Database                            PostgreSQL proposed
-
-  PostgreSQL licence/subscription     Not required; software is free
-
-  Backend                             Java + Spring Boot proposed
-
-  Frontend                            React + Vite proposed
-
-  Domain                              Can be purchased later
-
-  Hosting                             Can be selected later; excluded
-                                      from the current database
-                                      licence-cost decision
-
-  Availability                        24/7 expected
-
-  Appointment volume                  High, exact number unknown
-
-  Monthly infrastructure budget       Tentative ₹500--₹1,000
-
-  Development data                    Dummy data until production
-                                      approvals are in place
-  -----------------------------------------------------------------------
-
-------------------------------------------------------------------------
-
-## 14. Open Points
-
-These items must be clarified before the relevant design or production
-decisions are finalised.
-
-### 14.1 Vendor requirements
-
--   [ ] Which database engines does the vendor support: PostgreSQL,
-    MySQL, SQL Server, Oracle, or others?
--   [ ] Does the vendor require a particular PostgreSQL version or
-    connection/SSL configuration?
--   [ ] What exact patient ID format does the vendor accept (UUID,
-    string, numeric, or a hospital MRN)?
--   [ ] What exact date/time format and timezone does the vendor expect?
--   [ ] Does the vendor need only to read requests and mark them as
-    picked up, or must it also update appointment confirmation,
-    rejection, rescheduling, and other statuses?
--   [ ] Which exact column(s) does the vendor need to update?
--   [ ] How does the vendor avoid processing the same request more than
-    once? Is a pickup/claim mechanism required?
--   [ ] Where is the vendor's application hosted?
--   [ ] Does the vendor have a fixed public IP, VPN, or another
-    supported secure connection method?
--   [ ] Can the vendor provide a sample SQL query or a written database
-    integration specification?
-
-### 14.2 Hospital and patient identity
-
--   [ ] Does the hospital already have a patient ID or Medical Record
-    Number (MRN) that must be reused?
--   [ ] If no MRN exists, what patient ID format should this application
-    generate?
--   [ ] What process will verify a patient's identity when their phone
-    number changes?
--   [ ] How should the application handle family members sharing one
-    phone number?
--   [ ] How should duplicate patient records be reviewed and merged?
--   [ ] Which additional patient fields does the hospital require?
--   [ ] Which doctor IDs are valid, and who maintains the doctor list?
--   [ ] Is the appointment time selected by the patient a requested time
-    or a confirmed booking time?
--   [ ] Does the hospital want an appointment confirmation or
-    notification sent to the patient?
-
-### 14.3 Data retention and privacy
-
--   [ ] What is the hospital's approved patient-data retention period?
--   [ ] Which appointment records must remain available for operational
-    or legal reasons?
--   [ ] Who may export patient and appointment data?
--   [ ] Where should archived exports and backups be stored, and for how
-    long?
--   [ ] Who at the hospital will approve privacy, security, and
-    production data-handling arrangements?
-
-### 14.4 Infrastructure and cost
-
--   [ ] Does the hospital already have an always-on server or approved
-    hosting arrangement?
--   [ ] What is the numerical expected appointment volume per day/month
-    and the expected peak traffic?
--   [ ] What uptime and recovery expectations does the hospital have?
--   [ ] Is the tentative ₹500--₹1,000/month infrastructure budget
-    acceptable to the hospital, or is ₹0 still required?
--   [ ] Which hosting provider and data region are approved for real
-    patient data?
--   [ ] What backup frequency and recovery requirements are needed?
-
-### 14.5 Application scope
-
--   [ ] What hospital information pages are required?
--   [ ] Which departments and doctors should appear in the form?
--   [ ] What additional fields should be included in the first release?
--   [ ] Is an administrative interface needed for hospital staff to
-    view/manage requests?
--   [ ] Who will maintain doctor details and other hospital information?
-
-------------------------------------------------------------------------
+No further business discovery questions are required to continue local development. The compact 16-character Base32 encoding and operational timestamp/trigger design are proposed technical choices, not yet implemented. The 12-hour window is the working default. Production security, connectivity, backup handling, doctor configuration and hosting are deferred implementation/deployment tasks, not blockers. Do not reopen settled identity, email or mobile-storage decisions.
 
 ## 15. Change Log
 
@@ -629,6 +308,8 @@ decisions are finalised.
                                                   open points.
 
   -----------------------------------------------------------------------
+
+**0.2 — 8 December 2026:** Adopt deterministic HMAC identity, remove email and mobile storage, replace permanent registry with temporary requests, define read status and proposed 12-hour cleanup, and retire prior discovery questions.
 
 **Document maintenance:** Update the version, date, confirmed decisions,
 and change log whenever requirements or design decisions change. Keep
