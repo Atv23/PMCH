@@ -1,12 +1,10 @@
-
 import { doctors } from '../config/doctors';
+
 import {
-  getTodayIST,
-  getMaximumBookingDateIST,
+  getTodayInHospitalTimezone,
+  getMaximumBookingDate,
   generateTimeSlots,
 } from './appointmentDateTime';
-
-import { appointmentSettings } from '../config/appointmentSettings';
 
 function isValidName(value) {
   const name = value.trim().normalize('NFC');
@@ -23,7 +21,10 @@ export function normalizeMobileNumber(value) {
     .replace(/^(?:\+91|91|0)(?=[6-9]\d{9}$)/, '');
 }
 
-export function validateAppointment(form) {
+export function validateAppointment(
+  form,
+  settings
+) {
   const errors = {};
 
   // First name validation
@@ -49,10 +50,13 @@ export function validateAppointment(form) {
   }
 
   // Mobile number validation
-  const mobileNumber = normalizeMobileNumber(form.mobileNumber);
+  const mobileNumber = normalizeMobileNumber(
+    form.mobileNumber
+  );
 
   if (!form.mobileNumber.trim()) {
-    errors.mobileNumber = 'Please enter your mobile number.';
+    errors.mobileNumber =
+      'Please enter your mobile number.';
   } else if (
     form.mobileNumber.length > 32 ||
     !/^[6-9]\d{9}$/.test(mobileNumber)
@@ -68,29 +72,38 @@ export function validateAppointment(form) {
 
   // Appointment date validation
   if (!form.appointmentDate) {
-    errors.appointmentDate = 'Please select a preferred date.';
+    errors.appointmentDate =
+      'Please select a preferred date.';
   } else if (
     !/^\d{4}-\d{2}-\d{2}$/.test(form.appointmentDate) ||
     Number.isNaN(Date.parse(form.appointmentDate)) ||
-    new Date(form.appointmentDate).toISOString().slice(0, 10) !==
-      form.appointmentDate
+    new Date(form.appointmentDate)
+      .toISOString()
+      .slice(0, 10) !== form.appointmentDate
   ) {
-    errors.appointmentDate = 'Please select a valid date.';
-  } else if (form.appointmentDate < getTodayIST()) {
+    errors.appointmentDate =
+      'Please select a valid date.';
+  } else if (
+    form.appointmentDate < getTodayInHospitalTimezone(settings)
+  ) {
     errors.appointmentDate =
       'Please select today or a future date.';
   } else if (
-    form.appointmentDate > getMaximumBookingDateIST()
+    form.appointmentDate >
+    getMaximumBookingDate(settings)
   ) {
     errors.appointmentDate =
       `Appointments can be requested up to ${
-        appointmentSettings.maximumAdvanceBookingDays
+        settings.maximumAdvanceBookingDays
       } days in advance.`;
   }
 
   // Appointment time validation
   if (!errors.appointmentDate) {
-    const validSlots = generateTimeSlots(form.appointmentDate);
+    const validSlots = generateTimeSlots(
+      form.appointmentDate,
+      settings
+    );
 
     if (validSlots.length === 0) {
       errors.appointmentTime =

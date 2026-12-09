@@ -15,8 +15,16 @@
 }
 
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
+}
+
+.site-header .container {
+  width: calc(100% - 48px);
+  max-width: 1600px;
 }
 
 .header-content {
@@ -58,6 +66,58 @@
 .main-nav a.active {
   color: var(--color-primary);
   border-bottom: 2px solid var(--color-primary);
+}
+
+.menu-toggle {
+  display: none;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.menu-icon {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 22px;
+}
+
+.menu-icon span {
+  display: block;
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.menu-toggle.open .menu-icon span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.menu-toggle.open .menu-icon span:nth-child(2) {
+  opacity: 0;
+}
+
+.menu-toggle.open .menu-icon span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-icon span {
+    transition: none;
+  }
 }
 
 .home-hero {
@@ -145,18 +205,67 @@
 
 @media (max-width: 600px) {
   .header-content {
-    flex-direction: column;
-    text-align: center;
-    gap: 16px;
+    position: relative;
+    flex-direction: row;
+    text-align: left;
+    gap: 12px;
+    padding-block: 12px;
   }
 
   .site-header .container {
-    width: calc(100% - 48px);
-    max-width: 1600px;
-}
+    width: calc(100% - 32px);
+  }
+
+  .hospital-brand {
+    flex: 1;
+    min-width: 0;
+    gap: 2px;
+  }
+
+  .hospital-name {
+    font-size: 20px;
+  }
+
+  .hospital-subtitle {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+  }
 
   .main-nav {
-    gap: 20px;
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 8px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 10%);
+  }
+
+  .main-nav.open {
+    display: flex;
+  }
+
+  .main-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 12px;
+    border-radius: var(--radius-sm);
+  }
+
+  .main-nav a.active {
+    border-bottom: none;
+    background: var(--color-background);
   }
 
   .home-hero {
@@ -254,11 +363,6 @@
 .submit-button {
   width: 100%;
   min-height: 48px;
-}
-
-.submit-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
 }
 
 .appointment-form .form-note {
@@ -599,4 +703,82 @@
 
 .doctor-select-trigger[aria-invalid='true']:focus-visible {
   outline-color: var(--color-error);
+}
+
+
+/* Appointment settings loading and error states */
+
+.settings-loading {
+  padding: 32px 16px;
+  margin-top: 24px;
+  text-align: center;
+  color: var(--color-primary);
+  background: var(--color-background);
+  border-radius: var(--radius-md);
+  font-weight: 500;
+}
+
+.settings-error {
+  padding: 24px 16px;
+  margin-top: 24px;
+  text-align: center;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: var(--radius-md);
+}
+
+.settings-error p {
+  margin: 0 0 20px;
+  color: var(--color-error);
+  line-height: 1.6;
+}
+
+.settings-error button {
+  cursor: pointer;
+}
+
+
+/* Appointment submission states */
+
+.appointment-form fieldset:disabled {
+  opacity: 0.65;
+}
+
+.submit-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.submission-result {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.submission-result .validation-success {
+  padding: 24px;
+  text-align: center;
+}
+
+.submission-result h2 {
+  margin-top: 0;
+  color: var(--color-success);
+  font-size: 22px;
+}
+
+.submission-result p {
+  color: var(--color-success);
+}
+
+.appointment-reference {
+  padding: 14px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-family: monospace;
+  font-size: 16px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  user-select: all;
 }
