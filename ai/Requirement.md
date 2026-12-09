@@ -1,8 +1,8 @@
 # Hospital Appointment Application --- Requirements
 
 > **Document:** `Requirement.md`\
-> **Document version:** 0.3\
-> **Last updated:** 8 December 2026\
+> **Document version:** 0.4\
+> **Last updated:** 9 December 2026\
 > **Status:** Revised local development requirements\
 > **Purpose:** Portable project context for future ChatGPT sessions and
 > ongoing requirements updates.
@@ -11,15 +11,14 @@
 
 ## 1. Project Overview
 
-The project is a web application for a hospital associated with the
-user's maternal uncle.
+The project is the official website for PMCH, a mother and child care hospital. The initial functional priority is appointment requests.
 
 The immediate goal is to build an appointment-request workflow that
 allows patients to submit their details and appointment preferences,
 stores the requests in a database, and makes the required information
 available to a third-party appointment vendor.
 
-The hospital's informational/static website pages can be added later.
+The final hospital homepage and informational content are deferred to CP7; the initial homepage is provisional.
 The current priority is the appointment form, database, and vendor
 integration.
 
@@ -339,7 +338,17 @@ International mobile number support may be considered later if required.
 
 Do not reopen settled identity, email or mobile-storage decisions.
 
-## 15. Change Log
+## 15. Appointment scheduling and website decisions (v0.4)
+
+- Appointment requests are preferences, not confirmed reservations. Display the unique appointment UUID after successful submission and ask the patient to retain it. No patient ID is displayed.
+- Provisional scheduling defaults: Asia/Kolkata, 09:00–18:00 consultation window, 15-minute slots (last start 17:45), 30-minute minimum lead time, and 60 calendar days advance booking inclusive. Same-day requests are allowed if eligible. These are development defaults, not hospital-confirmed hours or availability.
+- Backend configuration is authoritative; frontend retrieves public settings when the appointment page opens. Changes require backend restart and page reload, not frontend rebuild. No hardcoded fallback if settings are unavailable. Backend validates every request.
+- Doctor IDs DOC001 and DOC002 are dummy entries for obstetrics/gynaecology and paediatrics. Real catalogue, schedules, holidays and capacity remain unconfirmed. Slots do not represent live availability. Duplicate requests are currently possible; prevent concurrent clicks and do not automatically retry uncertain submissions. Server-side idempotency remains an open design item.
+- Use responsive navigation, sticky header and compact mobile hamburger menu. Temporary branding uses teal and white, with pink/white for mother care and blue/white for child care. Final branding, official details and homepage design are CP7 work; do not invent contact information.
+- Do not persist patient inputs in application-managed browser storage or URLs; clear inputs after successful submission. No raw patient payload logging. Production privacy and security review remains mandatory.
+- Roadmap: CP5 restricted vendor database integration; CP6 end-to-end testing and security; CP7 final hospital homepage design and implementation; CP8 production deployment. Vendor acknowledgement remains separate from appointment confirmation.
+
+## 16. Change Log
 
   -----------------------------------------------------------------------
   Version                 Date                    Changes
@@ -363,6 +372,8 @@ Do not reopen settled identity, email or mobile-storage decisions.
 **0.2 — 8 December 2026:** Adopt deterministic HMAC identity, remove email and mobile storage, replace permanent registry with temporary requests, define read status and proposed 12-hour cleanup, and retire prior discovery questions.
 
 **0.3 — 8 December 2026:** Make appointment retention configurable with a default of 12 hours; define configurable cleanup scheduling with a default 5-minute interval; document Crockford Base32 encoding, Indian mobile normalization and the temporary appointment request data model.
+
+**0.4 — 9 December 2026:** Confirm official hospital website scope, provisional configurable scheduling, visible appointment reference, responsive navigation and branding direction, and revised eight-checkpoint roadmap.
 
 **Document maintenance:** Update the version, date, confirmed decisions,
 and change log whenever requirements or design decisions change. Keep

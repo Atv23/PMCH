@@ -1,6 +1,6 @@
 # Checkpoint 3 — Appointment submission backend
 
-**Date:** 8 December 2026. **Status:** Implementation and documentation pushed and reviewed; final post-correction verification evidence remains outstanding. Earlier infrastructure and cleanup evidence is in [Checkpoint 1](CHECKPOINT-1.md) and [Checkpoint 2](CHECKPOINT-2.md).
+**Date:** 8 December 2026. **Status:** Complete; final post-correction verification recorded on 9 December 2026. Earlier infrastructure and cleanup evidence is in [Checkpoint 1](CHECKPOINT-1.md) and [Checkpoint 2](CHECKPOINT-2.md).
 
 Current status: [central tracker](../CHECKPOINT.md). Requirements: [Requirement.md](../Requirement.md).
 
@@ -44,7 +44,7 @@ Manual live API and PostgreSQL results:
 
 ## 3. Outstanding work and limitations
 
-- Confirm final clean verify output (28 tests), runtime log review, backend shutdown and removal of any temporary cleanup overrides if not already done.
+- Final verification completed: see addendum below.
 - Checkpoint 3 documentation push verified in commit `01e0546374f70624ff6a127cb9a954205e68a184`.
 - Improve test precision later: assert persisted rows by returned UUID rather than broad findAll matches; cover length limits, all required fields and standard HTTP error semantics.
 - Doctor configuration, appointment availability and future-date rules remain undefined or unimplemented. Duplicate submissions are allowed; no deduplication requirement has been established.
@@ -57,4 +57,8 @@ React + Vite appointment form, following Requirement.md section 12. Inspect exis
 
 ## Conclusion
 
-Implementation complete for local development. No additional feature work required for this milestone. Final test output and runtime privacy confirmation remain unverified. Proceed with frontend development using dummy data.
+Implementation complete for local development. No additional feature work required for this milestone. Final verification is recorded in the addendum below. CP4 subsequently implemented the frontend and scheduling rules; see [Checkpoint 4](CHECKPOINT-4.md).
+
+## 5. Final verification addendum — 9 December 2026
+
+At the CP4 baseline, the developer supplied post-correction Maven clean verify results dated 8 December 2026, 20:45:07 IST: 28 tests, zero failures/errors/skips, BUILD SUCCESS in 19.462 seconds, executable JAR repackaged. The developer explicitly confirmed reviewing backend logs for patient names, mobile numbers and credentials, stopping the backend and removing temporary cleanup overrides. The working tree was clean. These are developer-run results, not independently executed by the assistant. CP3 is closed. Earlier observations about undefined scheduling describe the CP3 state; CP4 adds provisional scheduling validation.

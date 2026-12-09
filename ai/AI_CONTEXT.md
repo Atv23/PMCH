@@ -2,14 +2,14 @@
 
 > Read this file first when continuing work on this repository in a new ChatGPT session.
 >
-> Last reviewed: 8 December 2026
+> Last reviewed: 9 December 2026
 
 ## 1. Repository and project
 
 - GitHub repository: https://github.com/Atv23/PMCH
 - Default branch: `main`
 - Local Windows project root: `A:\Projects\PMCH_web`
-- Project: appointment-request website for PMCH hospital.
+- Project: official PMCH mother and child care hospital website, initially focused on appointment requests.
 - The developer works primarily in Windows PowerShell and VS Code, and also uses Vim. Keep editor-generated undo, swap and backup files out of Git.
 - Prefer concise, practical, one-step-at-a-time guidance. Avoid asking multiple questions or repeating settled decisions.
 - Provide each PowerShell and SQL command on a single line.
@@ -29,7 +29,7 @@ The checkpoint is the source of truth for **what has actually been implemented**
 
 ## 3. Project summary
 
-PMCH is a temporary appointment-request collection and forwarding website, not a permanent patient registry. UI inputs: first name, last name, mobile number, doctor and requested appointment time. No email. Generate a deterministic HMAC-SHA256 Patient ID from normalized name and mobile; never persist mobile or a permanent mapping. Changed name/mobile may generate a new ID. Identical inputs are not proof of unique medical identity.
+PMCH is the official hospital website under development. Its appointment subsystem is a temporary request collection and forwarding workflow, not a permanent patient registry. UI inputs: first name, last name, mobile number, doctor and requested appointment time. No email. Generate a deterministic HMAC-SHA256 Patient ID from normalized name and mobile; never persist mobile or a permanent mapping. Changed name/mobile may generate a new ID. Identical inputs are not proof of unique medical identity.
 
 Vendor reads PostgreSQL directly and requires Patient ID, first/last name, appointment time, doctor ID and ReadStatus. ReadStatus is per request and authorizes deletion after a configurable retention period, defaulting to 12 hours from first read. Unread requests remain. Read is not appointment confirmation.
 
@@ -39,7 +39,7 @@ The implemented design uses a single temporary appointment_requests table, a 16-
 
 | Layer | Technology |
 |---|---|
-| Frontend (planned) | React + Vite |
+| Frontend | React + Vite |
 | Backend | Java 21 + Spring Boot 4.2.0 |
 | Build | Maven Wrapper |
 | Persistence | Spring Data JPA |
@@ -93,11 +93,11 @@ git diff HEAD
 - New untracked files do not appear in `git diff HEAD`; ask for their contents or inspect them from the pushed repository after the developer commits and pushes.
 - If needed, use `git diff --cached` for staged-only changes and `git ls-files --others --exclude-standard` to list untracked files.
 
-Review all relevant additions, modifications, and deletions. Check for accidental secrets, generated files, unrelated changes, migration mistakes, and compatibility issues. Do not ask the developer to paste passwords or real patient information.
+After every developer push, inspect the latest remote commit and report findings before proceeding. Review all relevant additions, modifications, and deletions. Check for accidental secrets, generated files, unrelated changes, migration mistakes, and compatibility issues. Do not ask the developer to paste passwords or real patient information.
 
 ## 7. Important development rules
 
-- Work incrementally. Give one practical next step and wait for its result when appropriate.
+- Work incrementally. Give one practical next step and wait for its result when appropriate. Prefer source review and automated tests over repetitive manual checks. For substantial multi-part file edits provide complete replacements; otherwise give exact search anchors and replacement code. Do not introduce an empty first line in supplied code.
 - Do not start frontend or hosting work ahead of the agreed backend milestone unless the developer changes priority.
 - Keep development local for now. Domain registration and production hosting are deliberately deferred and do not block coding.
 - Use dummy patient data only during development.
@@ -114,18 +114,20 @@ Review all relevant additions, modifications, and deletions. Check for accidenta
 - Reducing the configured retention period may make existing read requests immediately eligible for deletion.
 - Production deployment requires hospital approval and a review of privacy, security, backups, data location, connectivity, and uptime.
 
+The frontend uses React Router, native Fetch, a Vite development proxy and Temporal polyfill. Scheduling is authoritative in backend application.properties and exposed through GET /api/appointments/settings; no frontend fallback. Production routing and security are separate deployment tasks.
+
 ## 8. Current next step
 
 Follow the current tracker in `ai/CHECKPOINT.md`; do not duplicate its changing milestone status here.
 
 ## 9. Keeping project context current
 
-At each meaningful milestone:
+At the end of each major checkpoint (not at intermediate steps):
 
 - Keep `ai/CHECKPOINT.md` concise: roadmap, current implementation, verification summary, outstanding issues and next step.
-- Create `ai/checkpoints/CHECKPOINT-N.md` when a milestone begins; record objective, scope, implementation, files, decisions, verification, commits and limitations there. Preserve completed milestone records; do not append all history to the central tracker.
+- Create or finalize `ai/checkpoints/CHECKPOINT-N.md` when a major checkpoint ends; record objective, scope, implementation, files, decisions, verification, commits and limitations there. Preserve completed milestone records; do not append all history to the central tracker.
 - Update `ai/Requirement.md` only when a business requirement, confirmed decision, assumption, or open question changes. Do not use it as a running code-progress log.
 - Update this `ai/AI_CONTEXT.md` only when repository workflow, project-wide working rules, architecture pointers, or other session-entry information changes.
-- Commit and push the documentation updates along with the relevant project changes.
+- Commit and push documentation separately after implementation verification and remote review.
 
 When starting a new session, do not ask the developer to repeat information already documented here or in the latest checkpoint. Verify the live files first.
