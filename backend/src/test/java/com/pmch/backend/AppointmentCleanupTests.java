@@ -1,26 +1,32 @@
-
 package com.pmch.backend;
 
 import com.pmch.backend.entity.Appointment;
 import com.pmch.backend.repository.AppointmentRepository;
 import com.pmch.backend.service.AppointmentCleanupService;
+import com.pmch.backend.support.DatabaseTestSupport;
 
-import jakarta.persistence.EntityManager;
-
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.transaction.annotation.Transactional;
 
+import javax.sql.DataSource;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(properties = "pmch.cleanup.retention-hours=12")
 @ActiveProfiles("test")
-@Transactional
 class AppointmentCleanupTests {
 
     @Autowired
@@ -30,10 +36,49 @@ class AppointmentCleanupTests {
     private AppointmentCleanupService cleanupService;
 
     @Autowired
-    private EntityManager entityManager;
+    private DataSource dataSource;
+
+    private final List<UUID> createdAppointmentIds =
+            new ArrayList<>();
+
+    @BeforeEach
+    void verifyTestDatabase() throws SQLException {
+
+        try (Connection connection = dataSource.getConnection()) {
+            DatabaseTestSupport.verifyConnection(
+                    connection,
+                    "pmch_app"
+            );
+        }
+    }
+
+    @AfterEach
+    void removeTestAppointments() throws SQLException {
+
+        if (createdAppointmentIds.isEmpty()) {
+            return;
+        }
+
+        try (Connection connection =
+                     DatabaseTestSupport.openMigratorConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement("""
+                             DELETE FROM public.appointment_requests
+                             WHERE appointment_id = ?
+                             """)) {
+
+            for (UUID appointmentId : createdAppointmentIds) {
+                statement.setObject(1, appointmentId);
+                statement.executeUpdate();
+            }
+        }
+
+        createdAppointmentIds.clear();
+    }
 
     @Test
-    void shouldDeleteOnlyExpiredReadAppointments() {
+    void shouldDeleteOnlyExpiredReadAppointments()
+            throws SQLException {
 
         UUID unread = createAppointment();
         UUID recentlyRead = createAppointment();
@@ -62,7 +107,8 @@ class AppointmentCleanupTests {
     }
 
     @Test
-    void shouldRespectConfiguredRetentionPeriod() {
+    void shouldRespectConfiguredRetentionPeriod()
+            throws SQLException {
 
         UUID first = createAppointment();
         UUID second = createAppointment();
@@ -70,27 +116,35 @@ class AppointmentCleanupTests {
         setPickupAge(first, 13);
         setPickupAge(second, 25);
 
-        appointmentRepository.deleteExpiredReadAppointments(24);
+        int deletedCount =
+                appointmentRepository.deleteExpiredReadAppointments(24);
+
+        assertEquals(1, deletedCount);
 
         assertTrue(appointmentRepository.existsById(first));
         assertFalse(appointmentRepository.existsById(second));
     }
 
     @Test
-    void shouldRetainUnreadAppointmentsRegardlessOfAge() {
+    void shouldRetainUnreadAppointmentsRegardlessOfAge()
+            throws SQLException {
 
         UUID unread = createAppointment();
 
-        entityManager.createNativeQuery("""
-                UPDATE appointment_requests
-                SET created_at =
-                    CURRENT_TIMESTAMP - INTERVAL '30 days'
-                WHERE appointment_id = :id
-                """)
-                .setParameter("id", unread)
-                .executeUpdate();
+        try (Connection connection =
+                     DatabaseTestSupport.openMigratorConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement("""
+                             UPDATE public.appointment_requests
+                             SET created_at =
+                                 CURRENT_TIMESTAMP - INTERVAL '30 days'
+                             WHERE appointment_id = ?
+                             """)) {
 
-        entityManager.clear();
+            statement.setObject(1, unread);
+
+            assertEquals(1, statement.executeUpdate());
+        }
 
         cleanupService.cleanupExpiredAppointments();
 
@@ -107,43 +161,72 @@ class AppointmentCleanupTests {
                 "DOC001"
         );
 
-        appointmentRepository.saveAndFlush(appointment);
+        Appointment saved =
+                appointmentRepository.saveAndFlush(appointment);
 
-        return appointment.getAppointmentId();
+        UUID appointmentId = saved.getAppointmentId();
+
+        createdAppointmentIds.add(appointmentId);
+
+        return appointmentId;
     }
 
     private void setPickupAge(
             UUID appointmentId,
-            int hours) {
+            int hours
+    ) throws SQLException {
 
-        entityManager.flush();
+        try (Connection connection =
+                     DatabaseTestSupport.openMigratorConnection()) {
 
-        entityManager.createNativeQuery("""
-                ALTER TABLE appointment_requests
-                DISABLE TRIGGER trg_appointment_pickup_time
-                """).executeUpdate();
+            connection.setAutoCommit(false);
 
-        try {
+            try {
+                try (Statement statement =
+                             connection.createStatement()) {
 
-            entityManager.createNativeQuery("""
-                    UPDATE appointment_requests
-                    SET read_status = TRUE,
-                        picked_up_at = CURRENT_TIMESTAMP
-                            - (:hours * INTERVAL '1 hour')
-                    WHERE appointment_id = :id
-                    """)
-                    .setParameter("hours", hours)
-                    .setParameter("id", appointmentId)
-                    .executeUpdate();
+                    statement.execute("""
+                            ALTER TABLE public.appointment_requests
+                            DISABLE TRIGGER trg_appointment_pickup_time
+                            """);
+                }
 
-        } finally {
+                try (PreparedStatement statement =
+                             connection.prepareStatement("""
+                                     UPDATE public.appointment_requests
+                                     SET read_status = TRUE,
+                                         picked_up_at = CURRENT_TIMESTAMP
+                                             - (? * INTERVAL '1 hour')
+                                     WHERE appointment_id = ?
+                                     """)) {
 
-            entityManager.createNativeQuery("""
-                    ALTER TABLE appointment_requests
-                    ENABLE TRIGGER trg_appointment_pickup_time
-                    """).executeUpdate();
+                    statement.setInt(1, hours);
+                    statement.setObject(2, appointmentId);
+
+                    assertEquals(1, statement.executeUpdate());
+                }
+
+                try (Statement statement =
+                             connection.createStatement()) {
+
+                    statement.execute("""
+                            ALTER TABLE public.appointment_requests
+                            ENABLE TRIGGER trg_appointment_pickup_time
+                            """);
+                }
+
+                connection.commit();
+
+            } catch (SQLException | RuntimeException | Error exception) {
+
+                try {
+                    connection.rollback();
+                } catch (SQLException rollbackException) {
+                    exception.addSuppressed(rollbackException);
+                }
+
+                throw exception;
+            }
         }
-
-        entityManager.clear();
     }
 }

@@ -1,31 +1,76 @@
-
 package com.pmch.backend;
 
 import com.pmch.backend.entity.Appointment;
 import com.pmch.backend.repository.AppointmentRepository;
+import com.pmch.backend.support.DatabaseTestSupport;
 
-import jakarta.persistence.EntityManager;
-
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.test.context.ActiveProfiles;
 
+import javax.sql.DataSource;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @ActiveProfiles("test")
-@Transactional
 class PersistenceTests {
 
     @Autowired
     private AppointmentRepository appointmentRepository;
 
     @Autowired
-    private EntityManager entityManager;
+    private DataSource dataSource;
+
+    private final List<UUID> createdAppointmentIds =
+            new ArrayList<>();
+
+    @BeforeEach
+    void verifyTestDatabase() throws SQLException {
+
+        try (Connection connection = dataSource.getConnection()) {
+            DatabaseTestSupport.verifyConnection(
+                    connection,
+                    "pmch_app"
+            );
+        }
+    }
+
+    @AfterEach
+    void removeTestAppointments() throws SQLException {
+
+        if (createdAppointmentIds.isEmpty()) {
+            return;
+        }
+
+        try (Connection connection =
+                     DatabaseTestSupport.openMigratorConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement("""
+                             DELETE FROM public.appointment_requests
+                             WHERE appointment_id = ?
+                             """)) {
+
+            for (UUID appointmentId : createdAppointmentIds) {
+                statement.setObject(1, appointmentId);
+                statement.executeUpdate();
+            }
+        }
+
+        createdAppointmentIds.clear();
+    }
 
     @Test
     void shouldSaveAndRetrieveAppointmentRequests() {
@@ -51,8 +96,8 @@ class PersistenceTests {
                 "DOC002"
         );
 
-        appointmentRepository.saveAndFlush(firstAppointment);
-        appointmentRepository.saveAndFlush(secondAppointment);
+        firstAppointment = saveTestAppointment(firstAppointment);
+        secondAppointment = saveTestAppointment(secondAppointment);
 
         assertNotNull(firstAppointment.getAppointmentId());
         assertNotNull(secondAppointment.getAppointmentId());
@@ -61,9 +106,6 @@ class PersistenceTests {
                 firstAppointment.getAppointmentId(),
                 secondAppointment.getAppointmentId()
         );
-
-        // Clear the persistence context to force database retrieval.
-        entityManager.clear();
 
         Appointment savedFirst = appointmentRepository
                 .findById(firstAppointment.getAppointmentId())
@@ -98,7 +140,8 @@ class PersistenceTests {
     }
 
     @Test
-    void shouldRecordVendorReadTimestampOnlyOnce() {
+    void shouldRecordVendorReadTimestampOnlyOnce()
+            throws SQLException {
 
         Appointment appointment = new Appointment(
                 "K7M4X9P2R8D6T3W5",
@@ -108,23 +151,18 @@ class PersistenceTests {
                 "DOC001"
         );
 
-        appointmentRepository.saveAndFlush(appointment);
+        appointment = saveTestAppointment(appointment);
 
-        entityManager.clear();
+        UUID appointmentId = appointment.getAppointmentId();
 
-        // Simulate the vendor marking the request as read.
-        entityManager.createNativeQuery("""
-                UPDATE appointment_requests
-                SET read_status = TRUE
-                WHERE appointment_id = :id
-                """)
-                .setParameter("id", appointment.getAppointmentId())
-                .executeUpdate();
-
-        entityManager.clear();
+        // Acknowledge through the restricted vendor interface.
+        assertEquals(
+                "ACKNOWLEDGED",
+                acknowledgeAppointment(appointmentId)
+        );
 
         Appointment readAppointment = appointmentRepository
-                .findById(appointment.getAppointmentId())
+                .findById(appointmentId)
                 .orElseThrow();
 
         assertTrue(readAppointment.isReadStatus());
@@ -133,19 +171,14 @@ class PersistenceTests {
         OffsetDateTime firstPickupTime =
                 readAppointment.getPickedUpAt();
 
-        // Simulate the vendor marking the same request as read again.
-        entityManager.createNativeQuery("""
-                UPDATE appointment_requests
-                SET read_status = TRUE
-                WHERE appointment_id = :id
-                """)
-                .setParameter("id", appointment.getAppointmentId())
-                .executeUpdate();
-
-        entityManager.clear();
+        // Repeat acknowledgement through the same interface.
+        assertEquals(
+                "ALREADY_ACKNOWLEDGED",
+                acknowledgeAppointment(appointmentId)
+        );
 
         Appointment rereadAppointment = appointmentRepository
-                .findById(appointment.getAppointmentId())
+                .findById(appointmentId)
                 .orElseThrow();
 
         assertTrue(rereadAppointment.isReadStatus());
@@ -154,5 +187,39 @@ class PersistenceTests {
                 firstPickupTime,
                 rereadAppointment.getPickedUpAt()
         );
+    }
+
+    private Appointment saveTestAppointment(
+            Appointment appointment
+    ) {
+
+        Appointment saved =
+                appointmentRepository.saveAndFlush(appointment);
+
+        createdAppointmentIds.add(saved.getAppointmentId());
+
+        return saved;
+    }
+
+    private String acknowledgeAppointment(
+            UUID appointmentId
+    ) throws SQLException {
+
+        try (Connection connection =
+                     DatabaseTestSupport.openVendorConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement("""
+                             SELECT vendor.acknowledge_appointment(?)
+                             """)) {
+
+            statement.setObject(1, appointmentId);
+
+            try (ResultSet result = statement.executeQuery()) {
+
+                assertTrue(result.next());
+
+                return result.getString(1);
+            }
+        }
     }
 }
