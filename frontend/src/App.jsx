@@ -1,14 +1,15 @@
-
-import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
-import './App.css';
-import Header from './components/Header';
-import Footer from './components/Footer';
-import HomePage from './pages/HomePage';
-import AppointmentPage from './pages/AppointmentPage';
+import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+import "./App.css";
+import Header from "./components/Header";
+import Footer from "./components/Footer";
+import HomePage from "./pages/HomePage";
+import AppointmentPage from "./pages/AppointmentPage";
+import ScrollToSection from "./components/ScrollToSection";
 
 export default function App() {
   return (
     <BrowserRouter>
+      <ScrollToSection />
       <div className="app-layout">
         <Header />
 

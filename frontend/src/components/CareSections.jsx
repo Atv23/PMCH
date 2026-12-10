@@ -8,7 +8,7 @@ export default function CareSections() {
         <article id="mother-care" className="care-card mother-care">
           <img
             className="care-image"
-            src="/home/mother-care.png"
+            src="/home/mother-care.webp"
             alt=""
           />
 
@@ -59,7 +59,7 @@ export default function CareSections() {
         <article id="child-care" className="care-card child-care">
           <img
             className="care-image"
-            src="/home/child-care.png"
+            src="/home/child-care.webp"
             alt=""
           />
 

@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { hospital } from "../config/hospital";
 import CareSections from "../components/CareSections";
 import HospitalHighlights from "../components/HospitalHighlights";
+import HospitalContact from "../components/HospitalContact";
 import "./HomePage.css";
 
 export default function HomePage() {
@@ -50,6 +51,7 @@ export default function HomePage() {
 
       <CareSections />
       <HospitalHighlights />
+      <HospitalContact />
     </>
   );
 }

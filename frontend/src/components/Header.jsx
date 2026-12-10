@@ -29,13 +29,13 @@ export default function Header() {
         >
           <img
             className="hospital-logo"
-            src="/branding/logo/pmcc-logo_2.png"
+            src="/branding/logo/pmcc-logo_2_web.png"
             alt=""
           />
 
           <img
             className="hospital-wordmark"
-            src="/branding/name/PMCCH_English_no_bg.png"
+            src="/branding/name/PMCCH_English_web.png"
             alt={hospital.name}
           />
         </Link>
