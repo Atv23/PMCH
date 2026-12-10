@@ -84,6 +84,21 @@ export default function AppointmentForm({ settings }) {
   const submissionLock = useRef(false);
   const submissionKey = useRef(null);
 
+  useEffect(() => {
+    function handleBeforeUnload(event) {
+      if (submissionLock.current || submissionKey.current) {
+        event.preventDefault();
+        event.returnValue = "";
+      }
+    }
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, []);
+
   const [, setRefreshCounter] = useState(0);
 
   useEffect(() => {
@@ -131,6 +146,15 @@ export default function AppointmentForm({ settings }) {
 
     const { name, value } = event.target;
 
+    if (
+      submissionKey.current &&
+      !window.confirm(
+        "Your previous request may already have been received. Changing your details may create another appointment request. Continue?"
+      )
+    ) {
+      return;
+    }
+
     submissionKey.current = null;
 
     if (name === "appointmentDate") {
@@ -161,6 +185,15 @@ export default function AppointmentForm({ settings }) {
     if (
       submissionLock.current ||
       activeSession?.id === sessionId
+    ) {
+      return;
+    }
+
+    if (
+      submissionKey.current &&
+      !window.confirm(
+        "Your previous request may already have been received. Changing your appointment time may create another request. Continue?"
+      )
     ) {
       return;
     }

@@ -74,6 +74,7 @@ describe('Appointment submission API', () => {
           'Idempotency-Key': idempotencyKey,
         },
         body: JSON.stringify(validPayload),
+        signal: expect.any(AbortSignal),
       }
     );
   });
