@@ -1,8 +1,8 @@
 # Hospital Appointment Application --- Requirements
 
 > **Document:** `Requirement.md`\
-> **Document version:** 0.4\
-> **Last updated:** 9 December 2026\
+> **Document version:** 0.5\
+> **Last updated:** 10 December 2026\
 > **Status:** Revised local development requirements\
 > **Purpose:** Portable project context for future ChatGPT sessions and
 > ongoing requirements updates.
@@ -88,11 +88,12 @@ at the hospital are not yet known.
 
 ## 4. Vendor Integration Requirements
 
-- Vendor reads PostgreSQL directly, not through REST APIs.
-- Required fields: PatientId, first name, last name, AppointmentTime, DoctorId, ReadStatus.
-- ReadStatus is a per-request boolean, initially false. Vendor marks it true after reading the request; this authorizes subsequent cleanup, not appointment confirmation.
-- Use a restricted database account/view and allow only approved status updates. A unique appointment ID is an internal request key and may be exposed for precise row updates.
-- Production connectivity and permissions are deployment tasks, not local development blockers.
+- Direct PostgreSQL access, not REST delivery.
+- Dedicated `pmch_vendor` login; SELECT on `vendor.appointment_requests` only for appointment retrieval. Expose exactly appointment_id, patient_id, first_name, last_name, appointment_time, doctor_id, read_status. Both unread and acknowledged requests remain visible until cleanup. Internal timestamps are excluded.
+- Use appointment UUID as the vendor import deduplication key. Import durably before acknowledging; failed import must leave the request unread.
+- `vendor.acknowledge_appointment(uuid)` returns `ACKNOWLEDGED`, `ALREADY_ACKNOWLEDGED`, or `NOT_FOUND` (missing or cleaned up). Repeated calls preserve first pickup. Pickup is not appointment confirmation.
+- No vendor insert, delete, arbitrary update, status reset or timestamp manipulation. Separate migration owner and application runtime accounts. Runtime may insert approved fields, read requests and execute controlled cleanup, but not directly delete or update requests.
+- Production connectivity and actual vendor compatibility require confirmation before deployment.
 
 ## 5. Patient Identity and Patient ID
 
@@ -332,7 +333,7 @@ The current technical design uses a 16-character Crockford Base32 HMAC Patient I
 
 The retention period defaults to 12 hours and the cleanup execution interval defaults to 5 minutes.
 
-Production security, restricted database permissions, connectivity, backup handling, doctor configuration and hosting remain outstanding implementation or deployment tasks.
+Production security, network-level database restrictions, actual vendor compatibility, connectivity, backup handling, doctor configuration and hosting remain outstanding.
 
 International mobile number support may be considered later if required.
 
@@ -374,6 +375,8 @@ Do not reopen settled identity, email or mobile-storage decisions.
 **0.3 — 8 December 2026:** Make appointment retention configurable with a default of 12 hours; define configurable cleanup scheduling with a default 5-minute interval; document Crockford Base32 encoding, Indian mobile normalization and the temporary appointment request data model.
 
 **0.4 — 9 December 2026:** Confirm official hospital website scope, provisional configurable scheduling, visible appointment reference, responsive navigation and branding direction, and revised eight-checkpoint roadmap.
+
+**0.5 — 10 December 2026:** Confirm restricted vendor view, UUID acknowledgement and deduplication contract, separate database roles and controlled application cleanup. The cleanup function accepts positive whole-hour retention supplied by the backend; a compromised runtime could request a shorter positive period but cannot delete unread requests through it.
 
 **Document maintenance:** Update the version, date, confirmed decisions,
 and change log whenever requirements or design decisions change. Keep

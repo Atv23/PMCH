@@ -2,7 +2,7 @@
 
 > Read this file first when continuing work on this repository in a new ChatGPT session.
 >
-> Last reviewed: 9 December 2026
+> Last reviewed: 10 December 2026
 
 ## 1. Repository and project
 
@@ -22,7 +22,7 @@ Read these in order before making substantial changes:
 1. `ai/AI_CONTEXT.md` — session entry point, repository workflow, and working rules.
 2. `ai/CHECKPOINT.md` — latest verified implementation status, completed work, open work, and next step.
 3. `ai/Requirement.md` — functional/business requirements, confirmed decisions, assumptions, and unresolved questions.
-4. `docs/psql_cmd.md` — local PostgreSQL, backend, Flyway, and Git commands (some historical SQL examples are obsolete).
+4. `docs/psql.md` — local PostgreSQL, backend, Flyway, and Git commands.
 5. Relevant `ai/checkpoints/CHECKPOINT-N.md` files — detailed milestone history; read only those needed for the task.
 
 The checkpoint is the source of truth for **what has actually been implemented**. The requirements document is the source of truth for **what the application is expected to do**. Do not treat a proposed requirement as an implemented feature.
@@ -31,7 +31,7 @@ The checkpoint is the source of truth for **what has actually been implemented**
 
 PMCH is the official hospital website under development. Its appointment subsystem is a temporary request collection and forwarding workflow, not a permanent patient registry. UI inputs: first name, last name, mobile number, doctor and requested appointment time. No email. Generate a deterministic HMAC-SHA256 Patient ID from normalized name and mobile; never persist mobile or a permanent mapping. Changed name/mobile may generate a new ID. Identical inputs are not proof of unique medical identity.
 
-Vendor reads PostgreSQL directly and requires Patient ID, first/last name, appointment time, doctor ID and ReadStatus. ReadStatus is per request and authorizes deletion after a configurable retention period, defaulting to 12 hours from first read. Unread requests remain. Read is not appointment confirmation.
+Vendor reads PostgreSQL directly through `vendor.appointment_requests`, exposing the approved fields and appointment UUID. Acknowledge only after durable import using `vendor.acknowledge_appointment(uuid)`; deduplicate by UUID. ReadStatus is per request and authorizes deletion after a configurable retention period, defaulting to 12 hours from first read. Unread requests remain. Read is not appointment confirmation.
 
 The implemented design uses a single temporary appointment_requests table, a 16-character Crockford Base32 HMAC-based Patient ID, a database-managed first-read timestamp and scheduled backend cleanup.
 
@@ -50,6 +50,8 @@ The implemented design uses a single temporary appointment_requests table, a 16-
 Current implementation status is maintained in [CHECKPOINT.md](CHECKPOINT.md). Detailed historical evidence is in `checkpoints/CHECKPOINT-N.md`.
 
 Do not assume the local database is accessible from this session. Verify repository files through GitHub and ask the developer to run local commands when runtime/database state needs checking.
+
+Local database roles: `postgres` administrator, `pmch_migrator` schema owner/Flyway, `pmch_app` runtime, `pmch_vendor` restricted view and acknowledgement. Runtime cleanup calls `public.cleanup_expired_appointments(integer)` without direct DELETE. Use DB_PASSWORD for app, FLYWAY_DB_PASSWORD for migrations and VENDOR_DB_PASSWORD for vendor tests only. See docs/psql.md for provisioning.
 
 ## 5. How to inspect the live repository
 
@@ -75,7 +77,7 @@ Useful GitHub file links:
 - [Backend Maven configuration](https://github.com/Atv23/PMCH/blob/main/backend/pom.xml)
 - [Datasource configuration](https://github.com/Atv23/PMCH/blob/main/backend/src/main/resources/application.properties)
 - [Initial database migration](https://github.com/Atv23/PMCH/blob/main/backend/src/main/resources/db/migration/V1__create_initial_schema.sql)
-- [Developer commands](https://github.com/Atv23/PMCH/blob/main/docs/psql_cmd.md)
+- [Developer commands](https://github.com/Atv23/PMCH/blob/main/docs/psql.md)
 
 ## 6. Local change-review workflow
 
@@ -110,7 +112,7 @@ After every developer push, inspect the latest remote commit and report findings
 - Do not modify a Flyway migration that has already been applied. Add a new versioned migration (V2, V3, etc.) for schema changes.
 - The current V2 schema does not contain a general updated_at column. Cleanup must use the first-read timestamp, not submission time.
 - Never regenerate PATIENT_ID_SECRET casually. Changing the secret or identity normalization algorithm changes generated Patient IDs.
-- Run integration tests only against a disposable local development database containing dummy data.
+- Run integration tests only against the disposable local `pmch_test_db` containing dummy data; use explicit datasource and Flyway URLs. See docs/psql.md.
 - Reducing the configured retention period may make existing read requests immediately eligible for deletion.
 - Production deployment requires hospital approval and a review of privacy, security, backups, data location, connectivity, and uptime.
 
