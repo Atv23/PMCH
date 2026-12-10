@@ -23,6 +23,9 @@ const validPayload = {
 const appointmentId =
   '12345678-1234-4234-8234-123456789abc';
 
+const idempotencyKey =
+  '87654321-4321-4321-8321-123456789abc';
+
 const uncertainOutcomeMessage =
   'Unable to verify whether your appointment request was received.';
 
@@ -52,14 +55,14 @@ describe('Appointment submission API', () => {
   it('returns the appointment ID after HTTP 201', async () => {
     mockCreatedResponse();
 
-    await expect(submitAppointment(validPayload))
+    await expect(submitAppointment(validPayload, idempotencyKey))
       .resolves.toEqual({ appointmentId });
   });
 
   it('uses the correct endpoint and POST request options', async () => {
     mockCreatedResponse();
 
-    await submitAppointment(validPayload);
+    await submitAppointment(validPayload, idempotencyKey);
 
     expect(fetch).toHaveBeenCalledExactlyOnceWith(
       '/api/appointments',
@@ -68,6 +71,7 @@ describe('Appointment submission API', () => {
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
+          'Idempotency-Key': idempotencyKey,
         },
         body: JSON.stringify(validPayload),
       }
@@ -81,7 +85,7 @@ describe('Appointment submission API', () => {
       unexpectedField: 'unexpected-value',
     });
 
-    await expect(submitAppointment(validPayload))
+    await expect(submitAppointment(validPayload, idempotencyKey))
       .resolves.toEqual({ appointmentId });
   });
 
@@ -92,7 +96,7 @@ describe('Appointment submission API', () => {
       appointmentId: uppercaseId,
     });
 
-    await expect(submitAppointment(validPayload))
+    await expect(submitAppointment(validPayload, idempotencyKey))
       .resolves.toEqual({
         appointmentId: uppercaseId,
       });
@@ -104,7 +108,7 @@ describe('Appointment submission API', () => {
       status: 400,
     });
 
-    await expect(submitAppointment(validPayload))
+    await expect(submitAppointment(validPayload, idempotencyKey))
       .rejects.toMatchObject({
         name: 'AppointmentApiError',
         status: 400,
@@ -133,7 +137,7 @@ describe('Appointment submission API', () => {
         status,
       });
 
-      await expect(submitAppointment(validPayload))
+      await expect(submitAppointment(validPayload, idempotencyKey))
         .rejects.toMatchObject({
           name: 'AppointmentApiError',
           status,
@@ -152,7 +156,7 @@ describe('Appointment submission API', () => {
         status,
       });
 
-      await expect(submitAppointment(validPayload))
+      await expect(submitAppointment(validPayload, idempotencyKey))
         .rejects.toMatchObject({
           status,
           message: uncertainOutcomeMessage,
@@ -167,7 +171,7 @@ describe('Appointment submission API', () => {
       new TypeError('Failed to fetch')
     );
 
-    await expect(submitAppointment(validPayload))
+    await expect(submitAppointment(validPayload, idempotencyKey))
       .rejects.toMatchObject({
         name: 'AppointmentApiError',
         status: null,
@@ -182,7 +186,7 @@ describe('Appointment submission API', () => {
       new TypeError('Connection lost')
     );
 
-    await expect(submitAppointment(validPayload))
+    await expect(submitAppointment(validPayload, idempotencyKey))
       .rejects.toBeInstanceOf(AppointmentApiError);
   });
 
@@ -195,7 +199,7 @@ describe('Appointment submission API', () => {
       },
     });
 
-    await expect(submitAppointment(validPayload))
+    await expect(submitAppointment(validPayload, idempotencyKey))
       .rejects.toMatchObject({
         status: 201,
         message: invalidResponseMessage,
@@ -219,7 +223,7 @@ describe('Appointment submission API', () => {
     async (body) => {
       mockCreatedResponse(body);
 
-      await expect(submitAppointment(validPayload))
+      await expect(submitAppointment(validPayload, idempotencyKey))
         .rejects.toMatchObject({
           status: 201,
           message: invalidResponseMessage,
@@ -234,7 +238,7 @@ describe('Appointment submission API', () => {
       new Error('Internal infrastructure error')
     );
 
-    await expect(submitAppointment(validPayload))
+    await expect(submitAppointment(validPayload, idempotencyKey))
       .rejects.toThrow(uncertainOutcomeMessage);
   });
 
@@ -245,7 +249,7 @@ describe('Appointment submission API', () => {
 
     mockCreatedResponse();
 
-    await submitAppointment(payload);
+    await submitAppointment(payload, idempotencyKey);
 
     expect(payload).toEqual(validPayload);
   });

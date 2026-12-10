@@ -11,6 +11,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.UUID;
+
 @RestController
 @RequestMapping("/api/appointments")
 public class AppointmentController {
@@ -25,10 +27,17 @@ public class AppointmentController {
 
     @PostMapping
     public ResponseEntity<AppointmentResponse> submitAppointment(
-            @Valid @RequestBody AppointmentRequest request) {
+            @Valid @RequestBody AppointmentRequest request,
+            @RequestHeader(
+                    value = "Idempotency-Key",
+                    required = true
+            ) UUID idempotencyKey) {
 
         Appointment appointment =
-                appointmentService.submitAppointment(request);
+                appointmentService.submitAppointment(
+                        request,
+                        idempotencyKey
+                );
 
         AppointmentResponse response = new AppointmentResponse(
                 appointment.getAppointmentId(),

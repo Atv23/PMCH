@@ -459,7 +459,7 @@ describe('Appointment form', () => {
         mobileNumber: '9876543210',
         doctorId: doctors[0].id,
         appointmentTime: '2026-12-10T09:15:00+05:30',
-      });
+      }, expect.any(String));
 
     expect(
       await screen.findByText(appointmentId)
@@ -686,5 +686,31 @@ describe('Appointment form', () => {
 
     expect(screen.queryByRole('alert'))
       .not.toBeInTheDocument();
+  });
+  it('reuses the submission key after an uncertain outcome', async () => {
+    const user = userEvent.setup();
+
+    submitAppointment
+      .mockRejectedValueOnce(
+        new AppointmentApiError('Connection lost')
+      )
+      .mockResolvedValueOnce({ appointmentId });
+
+    render(<AppointmentForm settings={settings} />);
+
+    await fillValidForm(user);
+    await user.click(getSubmitButton());
+
+    await screen.findByRole('alert');
+
+    await user.click(getSubmitButton());
+
+    expect(await screen.findByText(appointmentId))
+      .toBeInTheDocument();
+
+    expect(submitAppointment).toHaveBeenCalledTimes(2);
+
+    expect(submitAppointment.mock.calls[0])
+      .toEqual(submitAppointment.mock.calls[1]);
   });
 });

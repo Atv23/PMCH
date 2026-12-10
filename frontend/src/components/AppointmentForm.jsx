@@ -82,6 +82,7 @@ export default function AppointmentForm({ settings }) {
   const [appointmentId, setAppointmentId] = useState("");
 
   const submissionLock = useRef(false);
+  const submissionKey = useRef(null);
 
   const [, setRefreshCounter] = useState(0);
 
@@ -130,6 +131,8 @@ export default function AppointmentForm({ settings }) {
 
     const { name, value } = event.target;
 
+    submissionKey.current = null;
+
     if (name === "appointmentDate") {
       setSelectedSession("");
     }
@@ -162,6 +165,7 @@ export default function AppointmentForm({ settings }) {
       return;
     }
 
+    submissionKey.current = null;
     setSelectedSession(sessionId);
 
     setForm((previous) => ({
@@ -187,10 +191,9 @@ export default function AppointmentForm({ settings }) {
 
     setSubmissionError("");
 
-    const validationErrors = validateAppointment(
-      form,
-      settings,
-    );
+    const validationErrors = submissionKey.current
+      ? {}
+      : validateAppointment(form, settings);
 
     setErrors(validationErrors);
 
@@ -207,7 +210,16 @@ export default function AppointmentForm({ settings }) {
         settings,
       );
 
-      const result = await submitAppointment(payload);
+      if (!submissionKey.current) {
+        submissionKey.current = crypto.randomUUID();
+      }
+
+      const result = await submitAppointment(
+        payload,
+        submissionKey.current,
+      );
+
+      submissionKey.current = null;
 
       setAppointmentId(result.appointmentId);
 
@@ -219,12 +231,21 @@ export default function AppointmentForm({ settings }) {
         error instanceof AppointmentApiError &&
         error.status === 400
       ) {
+        submissionKey.current = null;
+
         setSubmissionError(
           "Your appointment request was rejected. Please review your details and select a valid appointment time.",
         );
+      } else if (
+        error instanceof AppointmentApiError &&
+        error.status === 409
+      ) {
+        setSubmissionError(
+          "This submission reference conflicts with an existing request. Please contact the hospital before submitting another request.",
+        );
       } else {
         setSubmissionError(
-          "We could not verify whether your appointment request was received. Please avoid submitting another request immediately, as the original request may already have been created.",
+          "We could not verify whether your appointment request was received. You may retry using the same details without creating a duplicate while the original request is retained.",
         );
       }
     } finally {
@@ -234,6 +255,7 @@ export default function AppointmentForm({ settings }) {
   }
 
   function handleNewRequest() {
+    submissionKey.current = null;
     setForm({ ...initialForm });
     setSelectedSession("");
     setErrors({});

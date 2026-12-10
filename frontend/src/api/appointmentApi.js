@@ -10,7 +10,7 @@ export class AppointmentApiError extends Error {
   }
 }
 
-export async function submitAppointment(payload) {
+export async function submitAppointment(payload, idempotencyKey) {
   let response;
 
   try {
@@ -20,6 +20,7 @@ export async function submitAppointment(payload) {
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
+        'Idempotency-Key': idempotencyKey,
       },
 
       body: JSON.stringify(payload),

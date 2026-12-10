@@ -2,11 +2,15 @@ package com.pmch.backend.service;
 
 import com.pmch.backend.dto.AppointmentRequest;
 import com.pmch.backend.entity.Appointment;
+import com.pmch.backend.exception.IdempotencyConflictException;
 import com.pmch.backend.exception.InvalidAppointmentRequestException;
 import com.pmch.backend.repository.AppointmentRepository;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class AppointmentService {
@@ -31,16 +35,7 @@ public class AppointmentService {
 
         appointmentValidator.validate(request);
 
-        String patientId;
-
-        try {
-            patientId = patientIdGenerator.generate(
-                    request.firstName(),
-                    request.lastName(),
-                    request.mobileNumber());
-        } catch (IllegalArgumentException exception) {
-            throw new InvalidAppointmentRequestException();
-        }
+        String patientId = generatePatientId(request);
 
         Appointment appointment = new Appointment(
                 patientId,
@@ -50,5 +45,83 @@ public class AppointmentService {
                 request.doctorId());
 
         return appointmentRepository.save(appointment);
+    }
+
+    @Transactional
+    public Appointment submitAppointment(
+            AppointmentRequest request,
+            UUID idempotencyKey) {
+
+        Optional<Appointment> existing =
+                appointmentRepository.findByIdempotencyKey(
+                        idempotencyKey
+                );
+
+        if (existing.isPresent()) {
+            return verifyMatchingRequest(
+                    existing.get(),
+                    request,
+                    generatePatientId(request)
+            );
+        }
+
+        appointmentValidator.validate(request);
+
+        String patientId = generatePatientId(request);
+
+        appointmentRepository.insertIdempotentAppointment(
+                UUID.randomUUID(),
+                patientId,
+                request.firstName(),
+                request.lastName(),
+                request.appointmentTime(),
+                request.doctorId(),
+                idempotencyKey
+        );
+
+        Appointment appointment = appointmentRepository
+                .findByIdempotencyKey(idempotencyKey)
+                .orElseThrow(() -> new IllegalStateException(
+                        "Unable to retrieve submitted appointment."
+                ));
+
+        return verifyMatchingRequest(
+                appointment,
+                request,
+                patientId
+        );
+    }
+
+    private Appointment verifyMatchingRequest(
+            Appointment appointment,
+            AppointmentRequest request,
+            String patientId) {
+
+        boolean matches =
+                appointment.getPatientId().equals(patientId)
+                && appointment.getFirstName().equals(request.firstName())
+                && appointment.getLastName().equals(request.lastName())
+                && appointment.getDoctorId().equals(request.doctorId())
+                && appointment.getAppointmentTime()
+                        .isEqual(request.appointmentTime());
+
+        if (!matches) {
+            throw new IdempotencyConflictException();
+        }
+
+        return appointment;
+    }
+
+    private String generatePatientId(
+            AppointmentRequest request) {
+
+        try {
+            return patientIdGenerator.generate(
+                    request.firstName(),
+                    request.lastName(),
+                    request.mobileNumber());
+        } catch (IllegalArgumentException exception) {
+            throw new InvalidAppointmentRequestException();
+        }
     }
 }

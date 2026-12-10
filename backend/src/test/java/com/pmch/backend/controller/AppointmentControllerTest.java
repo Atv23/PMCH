@@ -18,6 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 
+import java.util.UUID;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -86,6 +88,8 @@ class AppointmentControllerTest {
         long initialCount = repository.count();
 
         var result = mockMvc.perform(post(ENDPOINT)
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(request))
                 .andExpect(status().isBadRequest());
@@ -106,6 +110,8 @@ class AppointmentControllerTest {
         long initialCount = repository.count();
 
         mockMvc.perform(post(ENDPOINT)
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(validRequest))
                 .andExpect(status().isCreated())
@@ -214,11 +220,14 @@ class AppointmentControllerTest {
         long initialCount = repository.count();
 
         mockMvc.perform(post(ENDPOINT)
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(validRequest))
                 .andExpect(status().isCreated());
 
         mockMvc.perform(post(ENDPOINT)
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(validRequest.replace(
                                 "9876543210",
@@ -335,5 +344,65 @@ class AppointmentControllerTest {
                 withAppointmentTime(invalidTime),
                 "Please select a valid consultation time slot."
         );
+    }
+    @Test
+    void shouldReturnSameAppointmentForRepeatedSubmission()
+            throws Exception {
+
+        String key = UUID.randomUUID().toString();
+        long initialCount = repository.count();
+
+        String firstResponse = mockMvc.perform(post(ENDPOINT)
+                        .header("Idempotency-Key", key)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(validRequest))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+
+        String retryResponse = mockMvc.perform(post(ENDPOINT)
+                        .header("Idempotency-Key", key)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(validRequest))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+
+        assertEquals(firstResponse, retryResponse);
+        assertEquals(initialCount + 1, repository.count());
+    }
+
+    @Test
+    void shouldRejectConflictingSubmissionKey()
+            throws Exception {
+
+        String key = UUID.randomUUID().toString();
+        long initialCount = repository.count();
+
+        mockMvc.perform(post(ENDPOINT)
+                        .header("Idempotency-Key", key)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(validRequest))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post(ENDPOINT)
+                        .header("Idempotency-Key", key)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(validRequest.replace("Dummy", "Another")))
+                .andExpect(status().isConflict());
+
+        assertEquals(initialCount + 1, repository.count());
+    }
+
+    @Test
+    void shouldRejectMissingSubmissionKey()
+            throws Exception {
+
+        long initialCount = repository.count();
+
+        mockMvc.perform(post(ENDPOINT)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(validRequest))
+                .andExpect(status().isBadRequest());
+
+        assertEquals(initialCount, repository.count());
     }
 }
