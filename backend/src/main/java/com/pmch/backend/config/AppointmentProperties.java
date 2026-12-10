@@ -1,6 +1,6 @@
-
 package com.pmch.backend.config;
 
+import java.time.Duration;
 import java.time.LocalTime;
 import java.time.ZoneId;
 
@@ -39,12 +39,34 @@ public record AppointmentProperties(
     public AppointmentProperties {
 
         if (consultationStart != null
-                && consultationEnd != null
-                && !consultationEnd.isAfter(consultationStart)) {
+                && consultationEnd != null) {
 
-            throw new IllegalArgumentException(
-                    "Consultation end must be after consultation start."
-            );
+            if (!consultationEnd.isAfter(consultationStart)) {
+                throw new IllegalArgumentException(
+                        "Consultation end must be after consultation start."
+                );
+            }
+
+            if (consultationStart.getSecond() != 0
+                    || consultationStart.getNano() != 0
+                    || consultationEnd.getSecond() != 0
+                    || consultationEnd.getNano() != 0) {
+
+                throw new IllegalArgumentException(
+                        "Consultation times must use whole minutes."
+                );
+            }
+
+            long consultationMinutes = Duration.between(
+                    consultationStart,
+                    consultationEnd
+            ).toMinutes();
+
+            if (slotIntervalMinutes > consultationMinutes) {
+                throw new IllegalArgumentException(
+                        "Slot interval must not exceed consultation duration."
+                );
+            }
         }
     }
 
