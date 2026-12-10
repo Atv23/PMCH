@@ -1,0 +1,68 @@
+.hospital-highlights {
+  padding-block: 8px;
+  background: #ffffff;
+}
+
+.hospital-highlights .container {
+  width: calc(100% - 48px);
+  max-width: 1600px;
+}
+
+.highlights-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.highlight-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.highlight-item svg {
+  width: 32px;
+  height: 32px;
+  color: var(--color-primary);
+}
+
+.highlight-item h3 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+@media (max-width: 900px) {
+  .highlights-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px 12px;
+  }
+}
+
+@media (max-width: 600px) {
+  .hospital-highlights .container {
+    width: calc(100% - 24px);
+  }
+
+  .highlights-grid {
+    gap: 14px 8px;
+  }
+
+  .highlight-item {
+    gap: 4px;
+  }
+
+  .highlight-item svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .highlight-item h3 {
+    font-size: 12px;
+  }
+}

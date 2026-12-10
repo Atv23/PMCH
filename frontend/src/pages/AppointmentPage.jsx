@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-
+import "./AppointmentPage.css";
 import AppointmentForm from '../components/AppointmentForm';
 
 import {

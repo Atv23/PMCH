@@ -1,11 +1,13 @@
 export const hospital = {
-  name: 'PMCH Hospital',
-  subtitle: 'Mother and Child Care Hospital',
+  name: 'Pragya Mother & Child Care Hospital',
+  abbreviation: 'PMCC',
+  subtitle: 'Specialised Healthcare for Mothers and Children',
   tagline: 'Caring for Mothers. Nurturing Children.',
   contact: {
-    phone: null,
-    email: null,
-    address: null,
+    phone: '8808572123',
+    telephone: '0542-2367368',
+    email: 'pragyahospitalnew@gmail.com',
+    address: 'Rashmi Nagar Colony, Lanka, Varanasi, Uttar Pradesh',
     workingHours: null,
   },
 };

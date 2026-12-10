@@ -38,14 +38,14 @@ function getNavigation() {
 }
 
 describe('Hospital header', () => {
-  it('displays the configured hospital branding', () => {
+  it('provides an accessible hospital branding link to the homepage', () => {
     renderHeader();
 
-    expect(screen.getByText(hospital.name))
-      .toBeInTheDocument();
-
-    expect(screen.getByText(hospital.subtitle))
-      .toBeInTheDocument();
+    expect(
+      screen.getByRole('link', {
+        name: hospital.name,
+      })
+    ).toHaveAttribute('href', '/');
   });
 
   it('renders both navigation links', () => {

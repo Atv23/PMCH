@@ -1,0 +1,254 @@
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.site-header .container {
+  width: calc(100% - 48px);
+  max-width: none;
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-block: 6px;
+}
+
+.hospital-brand {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 12px;
+}
+
+.hospital-logo,
+.hospital-wordmark {
+  display: block;
+  height: 60px;
+  width: auto;
+  object-fit: contain;
+}
+
+.hospital-logo {
+  flex-shrink: 0;
+}
+
+.hospital-wordmark {
+  min-width: 0;
+}
+
+.header-contact {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.header-contact-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-contact-item + .header-contact-item {
+  padding-left: 28px;
+  border-left: 1px solid var(--color-border);
+}
+
+.header-contact-item svg {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  color: var(--color-primary);
+}
+
+.header-contact-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.header-contact-details span {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.header-contact-details a {
+  color: var(--color-text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.header-contact-details a:hover {
+  color: var(--color-primary);
+}
+
+.navigation-bar {
+  background: #007c85;
+}
+
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.main-nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 14px 28px;
+  border-bottom: 4px solid transparent;
+  color: #ffffff;
+  font-weight: 600;
+  transition: background 0.2s ease;
+}
+
+.main-nav a:hover {
+  background: rgb(255 255 255 / 10%);
+}
+
+.main-nav a.active {
+  color: #ffffff;
+  background: rgb(255 255 255 / 8%);
+  border-bottom-color: #70b3b4;
+}
+
+.main-nav a:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -4px;
+}
+
+.menu-toggle {
+  display: none;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.menu-icon {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 22px;
+}
+
+.menu-icon span {
+  display: block;
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.menu-toggle.open .menu-icon span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.menu-toggle.open .menu-icon span:nth-child(2) {
+  opacity: 0;
+}
+
+.menu-toggle.open .menu-icon span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-icon span {
+    transition: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .header-contact {
+    gap: 16px;
+  }
+
+  .header-contact-item + .header-contact-item {
+    padding-left: 16px;
+  }
+
+  .header-contact-item svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .main-nav a {
+    padding-inline: 18px;
+  }
+}
+
+@media (max-width: 768px) {
+  .header-content {
+    gap: 12px;
+    padding-block: 8px;
+  }
+
+  .site-header .container {
+    width: calc(100% - 32px);
+  }
+
+  .hospital-brand {
+    flex: 1;
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .hospital-logo,
+  .hospital-wordmark {
+    height: 50px;
+  }
+
+  .header-contact {
+    display: none;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+  }
+
+  .navigation-bar {
+    display: none;
+  }
+
+  .navigation-bar.open {
+    display: block;
+  }
+
+  .main-nav {
+    flex-direction: column;
+    align-items: stretch;
+    padding-block: 8px;
+  }
+
+  .main-nav a {
+    justify-content: flex-start;
+    min-height: 44px;
+    padding: 12px 16px;
+    border-bottom: none;
+    border-radius: var(--radius-sm);
+  }
+
+  .main-nav a.active {
+    border-bottom: none;
+    background: rgb(255 255 255 / 15%);
+  }
+}

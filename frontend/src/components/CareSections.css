@@ -1,0 +1,282 @@
+/* Homepage care sections */
+
+.care-sections {
+  position: relative;
+  z-index: 2;
+  margin-top: -24px;
+  padding: 0 16px 24px;
+  background: transparent;
+}
+
+.care-sections .container {
+  width: 100%;
+  max-width: none;
+}
+
+.care-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  padding: 14px;
+  background: #ffffff;
+  border-radius: 28px;
+}
+
+.care-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  min-height: 250px;
+  padding: 28px;
+  border-radius: 24px;
+  scroll-margin-top: 160px;
+}
+
+.mother-care {
+  --care-color: #b51c59;
+  --care-background: #fce8ef;
+  --care-curve: #f5d1e0;
+  color: var(--care-color);
+  background: linear-gradient(
+    110deg,
+    #fdf0f5,
+    var(--care-background)
+  );
+}
+
+.child-care {
+  --care-color: #0868b7;
+  --care-background: #e5f2ff;
+  --care-curve: #c5e4fa;
+  color: var(--care-color);
+  background: linear-gradient(
+    110deg,
+    #eaf6fc,
+    var(--care-background)
+  );
+}
+
+/* Decorative curved background */
+
+.care-card::before {
+  position: absolute;
+  z-index: -2;
+  top: -15%;
+  right: -12%;
+  width: 58%;
+  height: 150%;
+  border-radius: 50% 0 0 50%;
+  background: var(--care-curve);
+  transform: rotate(18deg);
+  content: "";
+}
+
+.care-card::after {
+  position: absolute;
+  z-index: -1;
+  right: 18%;
+  bottom: -65%;
+  width: 45%;
+  height: 110%;
+  border-radius: 50%;
+  background: var(--care-curve);
+  opacity: 0.35;
+  content: "";
+}
+
+/* Mother and child photographs */
+
+.care-image {
+  position: absolute;
+  z-index: 0;
+  right: 0;
+  bottom: 0;
+  width: 52%;
+  height: 100%;
+  object-fit: contain;
+  object-position: right bottom;
+  pointer-events: none;
+}
+
+/* Card content */
+
+.care-card-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  width: 60%;
+}
+
+.care-icon {
+  width: 64px;
+  height: 80px;
+  flex-shrink: 0;
+}
+
+.care-card-text {
+  min-width: 0;
+}
+
+.care-card h2 {
+  margin: 0 0 8px;
+  font-size: clamp(24px, 2.2vw, 34px);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--care-color);
+}
+
+.care-card p {
+  max-width: 310px;
+  margin: 0 0 28px;
+  font-size: 17px;
+  line-height: 1.45;
+  color: #374151;
+}
+
+/* Rounded outline buttons */
+
+.care-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 42px;
+  padding: 9px 20px;
+  border: 1px solid var(--care-color);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 35%);
+  color: var(--care-color);
+  font-size: 15px;
+  font-weight: 600;
+  transition: background 0.2s ease;
+}
+
+.care-button svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.care-button:hover {
+  background: rgb(255 255 255 / 80%);
+}
+
+/* Responsive care cards */
+
+@media (max-width: 1200px) {
+  .care-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .care-card {
+    min-height: 260px;
+    padding: 24px;
+  }
+
+  .care-card-content {
+    gap: 16px;
+    width: 55%;
+  }
+
+  .care-icon {
+    width: 48px;
+    height: 60px;
+  }
+
+  .care-image {
+    width: 45%;
+  }
+
+  .care-card p {
+    font-size: 16px;
+  }
+
+  .care-button {
+    padding-inline: 16px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 600px) {
+  .care-sections {
+    margin-top: -12px;
+    padding: 0 8px 16px;
+  }
+
+  .care-grid {
+    padding: 8px;
+    gap: 16px;
+    border-radius: 20px;
+  }
+
+  .care-card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-height: auto;
+    padding: 24px 20px 0;
+    border-radius: 18px;
+  }
+
+  .care-card-content {
+    order: 1;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .care-icon {
+    width: 40px;
+    height: 48px;
+  }
+
+  .care-card h2 {
+    font-size: 26px;
+  }
+
+  .care-card p {
+    max-width: none;
+    margin-bottom: 18px;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .care-button {
+    gap: 10px;
+    padding-inline: 16px;
+    font-size: 14px;
+  }
+
+  .care-image {
+    position: relative;
+    inset: auto;
+    order: 2;
+    display: block;
+    align-self: flex-end;
+    width: 100%;
+    height: 210px;
+    margin-top: 12px;
+    object-fit: contain;
+    object-position: right bottom;
+  }
+
+  .care-card::before {
+    top: auto;
+    right: -20%;
+    bottom: -15%;
+    width: 100%;
+    height: 65%;
+  }
+
+  .care-card::after {
+    right: 25%;
+    bottom: -30%;
+    width: 80%;
+    height: 65%;
+  }
+}

@@ -1,6 +1,6 @@
 
 import { useEffect, useRef, useState } from "react";
-
+import "./AppointmentForm.css";
 import DoctorSelect from "./DoctorSelect";
 
 import {

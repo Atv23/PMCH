@@ -1,5 +1,6 @@
 
 import { hospital } from '../config/hospital';
+import "./Footer.css";
 
 export default function Footer() {
   return (
