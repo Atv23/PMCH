@@ -72,6 +72,7 @@ export default function AppointmentForm({ settings }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionError, setSubmissionError] = useState("");
   const [appointmentId, setAppointmentId] = useState("");
+  const [copyMessage, setCopyMessage] = useState("");
 
   const submissionLock = useRef(false);
   const submissionKey = useRef(null);
@@ -330,6 +331,18 @@ export default function AppointmentForm({ settings }) {
     }
   }
 
+  async function handleCopyAppointmentId() {
+    try {
+      await navigator.clipboard.writeText(appointmentId);
+
+      setCopyMessage("Appointment ID copied.");
+    } catch {
+      setCopyMessage(
+        "Unable to copy automatically. Please select and copy your Appointment ID manually.",
+      );
+    }
+  }
+
   function handleNewRequest() {
     clearSubmissionKey();
     setForm({ ...initialForm });
@@ -337,6 +350,7 @@ export default function AppointmentForm({ settings }) {
     setErrors({});
     setSubmissionError("");
     setAppointmentId("");
+    setCopyMessage("");
     availability.refresh();
   }
 
@@ -357,12 +371,83 @@ export default function AppointmentForm({ settings }) {
 
           <p className="appointment-reference">{appointmentId}</p>
 
-          <p>Please retain this reference for your records.</p>
+          <button
+            type="button"
+            className="availability-refresh"
+            onClick={handleCopyAppointmentId}
+          >
+            Copy Appointment ID
+          </button>
 
-          <p>
-            Your request has been received. This does not confirm your
-            appointment.
-          </p>
+          {copyMessage && (
+            <p className="appointment-copy-feedback" role="status">
+              {copyMessage}
+            </p>
+          )}
+
+          <ul className="appointment-success-instructions">
+            <li>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M6 4h12v17l-6-4-6 4z" />
+              </svg>
+
+              <div>
+                <strong>Save your Appointment ID</strong>
+                <span>
+                  You will need it to view, reschedule or cancel your
+                  appointment request.
+                </span>
+              </div>
+            </li>
+
+            <li>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+
+              <div>
+                <strong>Keep your ID confidential</strong>
+                <span>Do not share your Appointment ID publicly.</span>
+              </div>
+            </li>
+
+            <li>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 11v5M12 7h.01" />
+              </svg>
+
+              <div>
+                <strong>Request received</strong>
+                <span>This does not confirm your appointment.</span>
+              </div>
+            </li>
+          </ul>
         </div>
 
         <button
@@ -623,21 +708,28 @@ export default function AppointmentForm({ settings }) {
       <div className="appointment-notice">
         <strong>Important information</strong>
 
-        <p>
-          Online appointment requests are available for the Lanka, Varanasi
-          branch only.
-        </p>
+        <ul>
+          <li>
+            Online appointment requests are available for the{" "}
+            <strong>Lanka, Varanasi branch only.</strong>
+          </li>
 
-        <p>
-          Submitting a request does not confirm your appointment. The actual
-          consultation time is subject to availability and confirmation at the
-          hospital reception.
-        </p>
+          <li>Submitting a request does not confirm your appointment.</li>
 
-        <p>
-          Appointment fees must be paid at the hospital reception to confirm
-          your appointment. No online payment is required.
-        </p>
+          <li>
+            The actual consultation time is subject to availability and
+            confirmation at the hospital reception.
+          </li>
+
+          <li>
+            Appointment fees must be paid at the hospital reception to confirm
+            your appointment.
+          </li>
+
+          <li>
+            <strong>No online payment is required.</strong>
+          </li>
+        </ul>
       </div>
 
       {Object.values(errors).some(Boolean) && (

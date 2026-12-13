@@ -105,7 +105,7 @@ public class AppointmentService {
                 && appointment.getFirstName().equals(request.firstName())
                 && appointment.getLastName().equals(request.lastName())
                 && appointment.getDoctorId().equals(request.doctorId())
-                && appointment.getAppointmentTime()
+                && appointment.getOriginalAppointmentTime()
                         .isEqual(request.appointmentTime());
 
         if (!matches) {

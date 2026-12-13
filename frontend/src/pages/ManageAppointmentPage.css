@@ -1,0 +1,158 @@
+.manage-appointment-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.management-lookup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.management-note {
+  color: var(--color-text-muted, #64748b);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.management-details {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  border-top: 1px solid var(--color-border);
+  padding-top: 20px;
+}
+
+.management-details-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.management-details-heading h2,
+.reschedule-form h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.management-status {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.management-status.requested {
+  color: var(--color-primary);
+  background: #e0f2f1;
+}
+
+.management-status.cancelled {
+  color: var(--color-error);
+  background: #fef2f2;
+}
+
+.management-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 0;
+  padding: 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-background);
+}
+
+.management-details-grid dt {
+  color: var(--color-text-muted, #64748b);
+  font-size: 0.8rem;
+  margin-bottom: 5px;
+}
+
+.management-details-grid dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.management-full-width {
+  grid-column: 1 / -1;
+}
+
+.management-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.management-actions > button {
+  flex: 1 1 200px;
+  min-height: 44px;
+}
+
+.management-danger-button,
+.management-secondary-button {
+  padding: 12px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.management-danger-button {
+  color: var(--color-error);
+  border-color: var(--color-error);
+}
+
+.management-danger-button:hover:not(:disabled) {
+  background: #fef2f2;
+}
+
+.management-secondary-button {
+  color: var(--color-primary);
+}
+
+.management-secondary-button:hover:not(:disabled) {
+  background: var(--color-background);
+}
+
+.management-danger-button:disabled,
+.management-secondary-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.management-back-link {
+  color: var(--color-primary);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: underline;
+}
+
+.reschedule-form {
+  border-top: 1px solid var(--color-border);
+  padding-top: 20px;
+}
+
+@media (max-width: 480px) {
+  .management-details-grid {
+    grid-template-columns: 1fr;
+    padding: 14px;
+    gap: 14px;
+  }
+
+  .management-actions {
+    flex-direction: column;
+  }
+
+  .management-actions > button {
+    flex: initial;
+    width: 100%;
+  }
+}

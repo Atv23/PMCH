@@ -52,6 +52,28 @@ public class GlobalExceptionHandler {
                 Map.of("message", "Invalid request argument."));
     }
 
+    @ExceptionHandler(AppointmentNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleAppointmentNotFound(
+            AppointmentNotFoundException exception) {
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .header("Cache-Control", "no-store")
+                .body(Map.of(
+                        "code", "APPOINTMENT_NOT_FOUND",
+                        "message", exception.getMessage()));
+    }
+
+    @ExceptionHandler(AppointmentModificationException.class)
+    public ResponseEntity<Map<String, String>> handleModificationRejected(
+            AppointmentModificationException exception) {
+
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .header("Cache-Control", "no-store")
+                .body(Map.of(
+                        "code", "MODIFICATION_NOT_ALLOWED",
+                        "message", exception.getMessage()));
+    }
+
     @ExceptionHandler(AppointmentSlotUnavailableException.class)
     public ResponseEntity<Map<String, String>> handleSlotUnavailable(
             AppointmentSlotUnavailableException exception) {

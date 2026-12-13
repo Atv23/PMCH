@@ -18,29 +18,23 @@ import org.springframework.validation.annotation.Validated;
 @ConfigurationProperties(prefix = "pmch.appointment")
 public record AppointmentProperties(
 
-        @NotNull
-        ZoneId timezone,
+        @NotNull ZoneId timezone,
 
-        @NotNull
-        LocalTime consultationStart,
+        @NotNull LocalTime consultationStart,
 
-        @NotNull
-        LocalTime consultationEnd,
+        @NotNull LocalTime consultationEnd,
 
-        @NotNull
-        LocalTime sundayConsultationStart,
+        @NotNull LocalTime sundayConsultationStart,
 
-        @NotNull
-        LocalTime sundayConsultationEnd,
+        @NotNull LocalTime sundayConsultationEnd,
 
-        @Min(1)
-        int slotIntervalMinutes,
+        @Min(1) int slotIntervalMinutes,
 
-        @Min(0)
-        int minimumLeadTimeMinutes,
+        @Min(0) int minimumLeadTimeMinutes,
 
-        @Min(0)
-        int maximumAdvanceBookingDays
+        @Min(0) int maximumAdvanceBookingDays,
+
+        @Min(0) int minimumModificationLeadTimeMinutes
 
 ) {
 
@@ -49,14 +43,12 @@ public record AppointmentProperties(
         validateConsultationWindow(
                 consultationStart,
                 consultationEnd,
-                slotIntervalMinutes
-        );
+                slotIntervalMinutes);
 
         validateConsultationWindow(
                 sundayConsultationStart,
                 sundayConsultationEnd,
-                slotIntervalMinutes
-        );
+                slotIntervalMinutes);
     }
 
     private static void validateConsultationWindow(
@@ -71,8 +63,7 @@ public record AppointmentProperties(
         if (!end.isAfter(start)) {
 
             throw new IllegalArgumentException(
-                    "Consultation end must be after consultation start."
-            );
+                    "Consultation end must be after consultation start.");
         }
 
         if (start.getSecond() != 0
@@ -81,18 +72,15 @@ public record AppointmentProperties(
                 || end.getNano() != 0) {
 
             throw new IllegalArgumentException(
-                    "Consultation times must use whole minutes."
-            );
+                    "Consultation times must use whole minutes.");
         }
 
-        long consultationMinutes =
-                Duration.between(start, end).toMinutes();
+        long consultationMinutes = Duration.between(start, end).toMinutes();
 
         if (slotIntervalMinutes > consultationMinutes) {
 
             throw new IllegalArgumentException(
-                    "Slot interval must not exceed consultation duration."
-            );
+                    "Slot interval must not exceed consultation duration.");
         }
     }
 

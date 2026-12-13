@@ -13,6 +13,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.regex.Pattern;
@@ -46,7 +47,7 @@ public class AppointmentValidator {
 
         validateDoctor(request.doctorId());
 
-        validateAppointmentTime(request, clock);
+        validateAppointmentTime(request.appointmentTime(), clock);
     }
 
     private void validateName(String value) {
@@ -77,18 +78,18 @@ public class AppointmentValidator {
         }
     }
 
-    private void validateAppointmentTime(
-            AppointmentRequest request,
+    public void validateAppointmentTime(
+            OffsetDateTime appointmentTime,
             Clock clock) {
 
-        if (request.appointmentTime() == null) {
+        if (appointmentTime == null) {
             throw new InvalidAppointmentRequestException(
                     "Please select an appointment date and time.");
         }
 
         Instant now = clock.instant();
 
-        Instant requestedInstant = request.appointmentTime().toInstant();
+        Instant requestedInstant = appointmentTime.toInstant();
 
         Instant earliestAllowedTime = now.plus(
                 properties.minimumLeadTimeMinutes(),

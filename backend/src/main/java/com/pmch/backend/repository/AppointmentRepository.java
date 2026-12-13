@@ -75,4 +75,43 @@ public interface AppointmentRepository
             """, nativeQuery = true)
     int deleteExpiredReadAppointments(
             @Param("retentionHours") int retentionHours);
+
+    @Query(value = """
+            SELECT *
+            FROM public.appointment_requests
+            WHERE appointment_id = :appointmentId
+            FOR UPDATE
+            """, nativeQuery = true)
+    Optional<Appointment> findByIdForUpdate(
+            @Param("appointmentId") UUID appointmentId);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query(value = """
+            UPDATE public.appointment_requests
+            SET appointment_cancelled_time = clock_timestamp(),
+                read_status = FALSE
+            WHERE appointment_id = :appointmentId
+              AND appointment_cancelled_time IS NULL
+              AND appointment_time >= clock_timestamp()
+                  + (:leadMinutes * INTERVAL '1 minute')
+            """, nativeQuery = true)
+    int cancelAppointment(
+            @Param("appointmentId") UUID appointmentId,
+            @Param("leadMinutes") int leadMinutes);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query(value = """
+            UPDATE public.appointment_requests
+            SET old_appointment_time = appointment_time,
+                appointment_time = :newAppointmentTime,
+                read_status = FALSE
+            WHERE appointment_id = :appointmentId
+              AND appointment_cancelled_time IS NULL
+              AND appointment_time >= clock_timestamp()
+                  + (:leadMinutes * INTERVAL '1 minute')
+            """, nativeQuery = true)
+    int rescheduleAppointment(
+            @Param("appointmentId") UUID appointmentId,
+            @Param("newAppointmentTime") OffsetDateTime newAppointmentTime,
+            @Param("leadMinutes") int leadMinutes);
 }

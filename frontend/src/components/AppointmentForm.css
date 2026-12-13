@@ -529,3 +529,70 @@
   margin: 8px 0 0;
   color: inherit;
 }
+
+.appointment-notice ul {
+  list-style-type: disc;
+  margin: 10px 0 0;
+  padding-left: 20px;
+}
+
+.appointment-notice li {
+  padding-left: 3px;
+  line-height: 1.6;
+}
+
+.appointment-notice li + li {
+  margin-top: 8px;
+}
+
+.appointment-notice li::marker {
+  color: var(--color-primary);
+}
+
+.appointment-copy-feedback {
+  margin: 8px 0;
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.appointment-success-instructions {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 18px 0 0;
+  border-top: 1px solid currentColor;
+  text-align: left;
+}
+
+.appointment-success-instructions li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.appointment-success-instructions svg {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.appointment-success-instructions li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.appointment-success-instructions strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.95rem;
+}
+
+.appointment-success-instructions span {
+  display: block;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
