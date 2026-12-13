@@ -45,6 +45,13 @@ public class GlobalExceptionHandler {
                 Map.of("message", exception.getMessage()));
     }
 
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<Map<String, String>> handleInvalidArgument() {
+
+        return ResponseEntity.badRequest().body(
+                Map.of("message", "Invalid request argument."));
+    }
+
     @ExceptionHandler(AppointmentSlotUnavailableException.class)
     public ResponseEntity<Map<String, String>> handleSlotUnavailable(
             AppointmentSlotUnavailableException exception) {
