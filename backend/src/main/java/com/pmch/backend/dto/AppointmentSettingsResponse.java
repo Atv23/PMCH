@@ -1,5 +1,7 @@
 package com.pmch.backend.dto;
 
+import java.util.List;
+
 public record AppointmentSettingsResponse(
 
         String timezone,
@@ -7,7 +9,8 @@ public record AppointmentSettingsResponse(
         String consultationEnd,
         int slotIntervalMinutes,
         int minimumLeadTimeMinutes,
-        int maximumAdvanceBookingDays
+        int maximumAdvanceBookingDays,
+        List<DoctorResponse> doctors
 
 ) {
 }

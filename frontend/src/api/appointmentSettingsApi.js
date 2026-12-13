@@ -29,6 +29,36 @@ function isValidTimezone(value) {
   }
 }
 
+function isNonEmptyString(value) {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function isValidDoctorCatalogue(doctors) {
+  if (!Array.isArray(doctors) || doctors.length === 0) {
+    return false;
+  }
+
+  const ids = new Set();
+
+  for (const doctor of doctors) {
+    if (
+      !doctor ||
+      typeof doctor !== 'object' ||
+      !isNonEmptyString(doctor.id) ||
+      doctor.id !== doctor.id.trim() ||
+      !isNonEmptyString(doctor.name) ||
+      !isNonEmptyString(doctor.specialization) ||
+      ids.has(doctor.id)
+    ) {
+      return false;
+    }
+
+    ids.add(doctor.id);
+  }
+
+  return true;
+}
+
 function isValidSettings(settings) {
   if (!settings || typeof settings !== 'object') {
     return false;
@@ -57,7 +87,9 @@ function isValidSettings(settings) {
     settings.minimumLeadTimeMinutes >= 0 &&
 
     Number.isSafeInteger(settings.maximumAdvanceBookingDays) &&
-    settings.maximumAdvanceBookingDays >= 0
+    settings.maximumAdvanceBookingDays >= 0 &&
+
+    isValidDoctorCatalogue(settings.doctors)
   );
 }
 

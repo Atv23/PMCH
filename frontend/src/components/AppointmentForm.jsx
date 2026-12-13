@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from "react";
 import "./AppointmentForm.css";
 import DoctorSelect from "./DoctorSelect";
@@ -9,18 +8,11 @@ import {
   generateTimeSlots,
 } from "../utils/appointmentDateTime";
 
-import {
-  validateAppointment,
-} from "../utils/appointmentValidation";
+import { validateAppointment } from "../utils/appointmentValidation";
 
-import {
-  buildAppointmentPayload,
-} from "../api/appointmentPayload";
+import { buildAppointmentPayload } from "../api/appointmentPayload";
 
-import {
-  submitAppointment,
-  AppointmentApiError,
-} from "../api/appointmentApi";
+import { submitAppointment, AppointmentApiError } from "../api/appointmentApi";
 
 const initialForm = {
   firstName: "",
@@ -54,9 +46,7 @@ const sessions = [
 
 function getSessionSlots(slots, session) {
   return slots.filter(
-    (slot) =>
-      slot.value >= session.start &&
-      slot.value < session.end,
+    (slot) => slot.value >= session.start && slot.value < session.end,
   );
 }
 
@@ -111,22 +101,17 @@ export default function AppointmentForm({ settings }) {
 
   const today = getTodayInHospitalTimezone(settings);
 
-  const maximumBookingDate =
-    getMaximumBookingDate(settings);
+  const maximumBookingDate = getMaximumBookingDate(settings);
 
-  const timeSlots = generateTimeSlots(
-    form.appointmentDate,
-    settings,
-  );
+  const timeSlots = generateTimeSlots(form.appointmentDate, settings);
 
   const availableSessions = sessions.filter(
     (session) => getSessionSlots(timeSlots, session).length > 0,
   );
 
   const activeSession =
-    availableSessions.find(
-      (session) => session.id === selectedSession,
-    ) ?? availableSessions[0];
+    availableSessions.find((session) => session.id === selectedSession) ??
+    availableSessions[0];
 
   const visibleSlots = activeSession
     ? getSessionSlots(timeSlots, activeSession)
@@ -136,8 +121,7 @@ export default function AppointmentForm({ settings }) {
     (slot) => slot.value === form.appointmentTime,
   );
 
-  const selectedTimeExpired =
-    Boolean(form.appointmentTime) && !selectedSlot;
+  const selectedTimeExpired = Boolean(form.appointmentTime) && !selectedSlot;
 
   function handleChange(event) {
     if (submissionLock.current) {
@@ -149,7 +133,7 @@ export default function AppointmentForm({ settings }) {
     if (
       submissionKey.current &&
       !window.confirm(
-        "Your previous request may already have been received. Changing your details may create another appointment request. Continue?"
+        "Your previous request may already have been received. Changing your details may create another appointment request. Continue?",
       )
     ) {
       return;
@@ -164,17 +148,13 @@ export default function AppointmentForm({ settings }) {
     setForm((previous) => ({
       ...previous,
       [name]: value,
-      ...(name === "appointmentDate"
-        ? { appointmentTime: "" }
-        : {}),
+      ...(name === "appointmentDate" ? { appointmentTime: "" } : {}),
     }));
 
     setErrors((previous) => ({
       ...previous,
       [name]: undefined,
-      ...(name === "appointmentDate"
-        ? { appointmentTime: undefined }
-        : {}),
+      ...(name === "appointmentDate" ? { appointmentTime: undefined } : {}),
     }));
 
     setSubmissionError("");
@@ -182,17 +162,14 @@ export default function AppointmentForm({ settings }) {
   }
 
   function handleSessionChange(sessionId) {
-    if (
-      submissionLock.current ||
-      activeSession?.id === sessionId
-    ) {
+    if (submissionLock.current || activeSession?.id === sessionId) {
       return;
     }
 
     if (
       submissionKey.current &&
       !window.confirm(
-        "Your previous request may already have been received. Changing your appointment time may create another request. Continue?"
+        "Your previous request may already have been received. Changing your appointment time may create another request. Continue?",
       )
     ) {
       return;
@@ -238,19 +215,13 @@ export default function AppointmentForm({ settings }) {
     setIsSubmitting(true);
 
     try {
-      const payload = buildAppointmentPayload(
-        form,
-        settings,
-      );
+      const payload = buildAppointmentPayload(form, settings);
 
       if (!submissionKey.current) {
         submissionKey.current = crypto.randomUUID();
       }
 
-      const result = await submitAppointment(
-        payload,
-        submissionKey.current,
-      );
+      const result = await submitAppointment(payload, submissionKey.current);
 
       submissionKey.current = null;
 
@@ -260,19 +231,13 @@ export default function AppointmentForm({ settings }) {
       setSelectedSession("");
       setErrors({});
     } catch (error) {
-      if (
-        error instanceof AppointmentApiError &&
-        error.status === 400
-      ) {
+      if (error instanceof AppointmentApiError && error.status === 400) {
         submissionKey.current = null;
 
         setSubmissionError(
           "Your appointment request was rejected. Please review your details and select a valid appointment time.",
         );
-      } else if (
-        error instanceof AppointmentApiError &&
-        error.status === 409
-      ) {
+      } else if (error instanceof AppointmentApiError && error.status === 409) {
         setSubmissionError(
           "This submission reference conflicts with an existing request. Please contact the hospital before submitting another request.",
         );
@@ -299,34 +264,25 @@ export default function AppointmentForm({ settings }) {
   function getFieldAccessibility(name) {
     return {
       "aria-invalid": Boolean(errors[name]),
-      "aria-describedby": errors[name]
-        ? `${name}-error`
-        : undefined,
+      "aria-describedby": errors[name] ? `${name}-error` : undefined,
     };
   }
 
   if (appointmentId) {
     return (
       <div className="submission-result">
-        <div
-          className="validation-success"
-          role="status"
-        >
+        <div className="validation-success" role="status">
           <h2>Appointment request submitted successfully</h2>
 
           <p>Your appointment request ID is:</p>
 
-          <p className="appointment-reference">
-            {appointmentId}
-          </p>
+          <p className="appointment-reference">{appointmentId}</p>
+
+          <p>Please retain this reference for your records.</p>
 
           <p>
-            Please retain this reference for your records.
-          </p>
-
-          <p>
-            Your request has been received.
-            This does not confirm your appointment.
+            Your request has been received. This does not confirm your
+            appointment.
           </p>
         </div>
 
@@ -349,10 +305,7 @@ export default function AppointmentForm({ settings }) {
       noValidate
       aria-busy={isSubmitting}
     >
-      <fieldset
-        className="form-section"
-        disabled={isSubmitting}
-      >
+      <fieldset className="form-section" disabled={isSubmitting}>
         <legend>Patient details</legend>
 
         <div className="form-grid">
@@ -393,9 +346,7 @@ export default function AppointmentForm({ settings }) {
           </div>
 
           <div className="form-field full-width">
-            <label htmlFor="mobileNumber">
-              Mobile number *
-            </label>
+            <label htmlFor="mobileNumber">Mobile number *</label>
 
             <input
               id="mobileNumber"
@@ -409,18 +360,12 @@ export default function AppointmentForm({ settings }) {
               {...getFieldAccessibility("mobileNumber")}
             />
 
-            <FieldError
-              name="mobileNumber"
-              errors={errors}
-            />
+            <FieldError name="mobileNumber" errors={errors} />
           </div>
         </div>
       </fieldset>
 
-      <fieldset
-        className="form-section"
-        disabled={isSubmitting}
-      >
+      <fieldset className="form-section" disabled={isSubmitting}>
         <legend>Appointment details</legend>
 
         <div className="form-grid">
@@ -430,6 +375,7 @@ export default function AppointmentForm({ settings }) {
             </label>
 
             <DoctorSelect
+              doctors={settings.doctors}
               value={form.doctorId}
               onChange={handleChange}
               error={errors.doctorId}
@@ -439,9 +385,7 @@ export default function AppointmentForm({ settings }) {
           </div>
 
           <div className="form-field full-width">
-            <label htmlFor="appointmentDate">
-              Preferred date *
-            </label>
+            <label htmlFor="appointmentDate">Preferred date *</label>
 
             <input
               id="appointmentDate"
@@ -455,10 +399,7 @@ export default function AppointmentForm({ settings }) {
               {...getFieldAccessibility("appointmentDate")}
             />
 
-            <FieldError
-              name="appointmentDate"
-              errors={errors}
-            />
+            <FieldError name="appointmentDate" errors={errors} />
           </div>
 
           <fieldset
@@ -467,9 +408,7 @@ export default function AppointmentForm({ settings }) {
           >
             <legend>
               Preferred time (
-              {settings.timezone === "Asia/Kolkata"
-                ? "IST"
-                : settings.timezone}
+              {settings.timezone === "Asia/Kolkata" ? "IST" : settings.timezone}
               ) *
             </legend>
 
@@ -479,98 +418,75 @@ export default function AppointmentForm({ settings }) {
               </p>
             )}
 
-            {form.appointmentDate &&
-              timeSlots.length === 0 && (
-                <p className="time-placeholder">
-                  No remaining time slots for this date.
-                  Please select another date.
-                </p>
-              )}
-
-            {form.appointmentDate &&
-              timeSlots.length > 0 && (
-                <>
-                  <div
-                    className="session-selector"
-                    role="group"
-                    aria-label="Appointment session"
-                  >
-                    {sessions.map((session) => {
-                      const hasSlots =
-                        getSessionSlots(
-                          timeSlots,
-                          session,
-                        ).length > 0;
-
-                      const isActive =
-                        activeSession?.id === session.id;
-
-                      return (
-                        <button
-                          key={session.id}
-                          type="button"
-                          className={`session-button ${isActive ? "active" : ""}`}
-                          aria-pressed={isActive}
-                          disabled={!hasSlots}
-                          onClick={() =>
-                            handleSessionChange(session.id)
-                          }
-                        >
-                          {session.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="time-slot-grid">
-                    {visibleSlots.map((slot) => (
-                      <label
-                        key={slot.value}
-                        className="time-slot-option"
-                      >
-                        <input
-                          type="radio"
-                          name="appointmentTime"
-                          value={slot.value}
-                          checked={
-                            form.appointmentTime === slot.value
-                          }
-                          onChange={handleChange}
-                          required
-                          {...getFieldAccessibility(
-                            "appointmentTime",
-                          )}
-                        />
-
-                        <span className="time-slot">
-                          {slot.label}
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-
-                  <p
-                    className="selected-time"
-                    aria-live="polite"
-                  >
-                    {selectedSlot
-                      ? `Selected time: ${selectedSlot.label}`
-                      : "Select your preferred time."}
-                  </p>
-                </>
-              )}
-
-            {selectedTimeExpired && !isSubmitting && (
-              <p className="field-error" role="alert">
-                Your selected time is no longer available.
-                Please select another time.
+            {form.appointmentDate && timeSlots.length === 0 && (
+              <p className="time-placeholder">
+                No remaining time slots for this date. Please select another
+                date.
               </p>
             )}
 
-            <FieldError
-              name="appointmentTime"
-              errors={errors}
-            />
+            {form.appointmentDate && timeSlots.length > 0 && (
+              <>
+                <div
+                  className="session-selector"
+                  role="group"
+                  aria-label="Appointment session"
+                >
+                  {sessions.map((session) => {
+                    const hasSlots =
+                      getSessionSlots(timeSlots, session).length > 0;
+
+                    const isActive = activeSession?.id === session.id;
+
+                    return (
+                      <button
+                        key={session.id}
+                        type="button"
+                        className={`session-button ${isActive ? "active" : ""}`}
+                        aria-pressed={isActive}
+                        disabled={!hasSlots}
+                        onClick={() => handleSessionChange(session.id)}
+                      >
+                        {session.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="time-slot-grid">
+                  {visibleSlots.map((slot) => (
+                    <label key={slot.value} className="time-slot-option">
+                      <input
+                        type="radio"
+                        name="appointmentTime"
+                        value={slot.value}
+                        checked={form.appointmentTime === slot.value}
+                        onChange={handleChange}
+                        required
+                        {...getFieldAccessibility("appointmentTime")}
+                      />
+
+                      <span className="time-slot">{slot.label}</span>
+                    </label>
+                  ))}
+                </div>
+
+                <p className="selected-time" aria-live="polite">
+                  {selectedSlot
+                    ? `Selected time: ${selectedSlot.label}`
+                    : "Select your preferred time."}
+                </p>
+              </>
+            )}
+
+            {selectedTimeExpired && !isSubmitting && (
+              <p className="field-error" role="alert">
+                Your selected time is no longer available. Please select another
+                time.
+              </p>
+            )}
+
+            <FieldError name="appointmentTime" errors={errors} />
           </fieldset>
         </div>
       </fieldset>
@@ -593,8 +509,7 @@ export default function AppointmentForm({ settings }) {
 
       {isSubmitting && (
         <div className="settings-loading" role="status">
-          Submitting your appointment request.
-          Please wait...
+          Submitting your appointment request. Please wait...
         </div>
       )}
 
@@ -603,9 +518,7 @@ export default function AppointmentForm({ settings }) {
         className="primary-button submit-button"
         disabled={isSubmitting}
       >
-        {isSubmitting
-          ? "Submitting Request..."
-          : "Submit Appointment Request"}
+        {isSubmitting ? "Submitting Request..." : "Submit Appointment Request"}
       </button>
 
       <p className="form-note">* Required fields</p>

@@ -2,6 +2,7 @@
 package com.pmch.backend.service;
 
 import com.pmch.backend.config.AppointmentProperties;
+import com.pmch.backend.config.DoctorCatalogue;
 import com.pmch.backend.dto.AppointmentRequest;
 import com.pmch.backend.exception.InvalidAppointmentRequestException;
 
@@ -14,7 +15,6 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
-import java.util.Set;
 import java.util.regex.Pattern;
 
 @Component
@@ -23,8 +23,6 @@ public class AppointmentValidator {
     private static final Pattern NAME_PATTERN = Pattern.compile("[\\p{L}\\p{M} .'’\\-]+");
 
     private static final Pattern LETTER_PATTERN = Pattern.compile("\\p{L}");
-
-    private static final Set<String> VALID_DOCTOR_IDS = Set.of("DOC001", "DOC002");
 
     private final AppointmentProperties properties;
 
@@ -72,8 +70,7 @@ public class AppointmentValidator {
 
     private void validateDoctor(String doctorId) {
 
-        if (doctorId == null
-                || !VALID_DOCTOR_IDS.contains(doctorId)) {
+        if (!DoctorCatalogue.isValidDoctorId(doctorId)) {
 
             throw new InvalidAppointmentRequestException(
                     "Please select a valid doctor.");

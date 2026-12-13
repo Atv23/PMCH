@@ -1,16 +1,13 @@
-import { Temporal } from '@js-temporal/polyfill';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { Temporal } from "@js-temporal/polyfill";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
-import AppointmentForm from './AppointmentForm';
-import { doctors } from '../config/doctors';
-import {
-  AppointmentApiError,
-  submitAppointment,
-} from '../api/appointmentApi';
+import AppointmentForm from "./AppointmentForm";
+import { doctors } from "../test/fixtures/doctors";
+import { AppointmentApiError, submitAppointment } from "../api/appointmentApi";
 
-vi.mock('../api/appointmentApi', async (importOriginal) => {
+vi.mock("../api/appointmentApi", async (importOriginal) => {
   const actual = await importOriginal();
 
   return {
@@ -20,18 +17,18 @@ vi.mock('../api/appointmentApi', async (importOriginal) => {
 });
 
 const settings = {
-  timezone: 'Asia/Kolkata',
-  consultationStart: '09:00',
-  consultationEnd: '18:00',
+  timezone: "Asia/Kolkata",
+  consultationStart: "09:00",
+  consultationEnd: "18:00",
   slotIntervalMinutes: 15,
   minimumLeadTimeMinutes: 30,
   maximumAdvanceBookingDays: 60,
+  doctors,
 };
 
-const appointmentId =
-  '12345678-1234-4234-8234-123456789abc';
+const appointmentId = "12345678-1234-4234-8234-123456789abc";
 
-const fixedTime = '2026-12-09T04:30:00Z';
+const fixedTime = "2026-12-09T04:30:00Z";
 
 function getFirstName() {
   return screen.getByLabelText(/first name/i);
@@ -50,18 +47,18 @@ function getDateInput() {
 }
 
 function getDoctorTrigger() {
-  return screen.getByRole('button', {
+  return screen.getByRole("button", {
     name: /^select doctor/i,
   });
 }
 
 function getSubmitButton() {
-  return screen.getByRole('button', {
+  return screen.getByRole("button", {
     name: /^submit appointment request$/i,
   });
 }
 
-function selectDate(date = '2026-12-10') {
+function selectDate(date = "2026-12-10") {
   fireEvent.change(getDateInput(), {
     target: { value: date },
   });
@@ -70,30 +67,29 @@ function selectDate(date = '2026-12-10') {
 async function selectDoctor(user, doctor = doctors[0]) {
   await user.click(getDoctorTrigger());
 
-  const options = screen.getByRole('group', {
+  const options = screen.getByRole("group", {
     name: /select doctor/i,
   });
 
   await user.click(
-    within(options).getByRole('button', {
+    within(options).getByRole("button", {
       name: (name) =>
-        name.includes(doctor.name) &&
-        name.includes(doctor.specialization),
-    })
+        name.includes(doctor.name) && name.includes(doctor.specialization),
+    }),
   );
 }
 
 async function fillValidForm(user) {
   fireEvent.change(getFirstName(), {
-    target: { value: 'Dummy' },
+    target: { value: "Dummy" },
   });
 
   fireEvent.change(getLastName(), {
-    target: { value: 'Patient' },
+    target: { value: "Patient" },
   });
 
   fireEvent.change(getMobileNumber(), {
-    target: { value: '+91 98765 43210' },
+    target: { value: "+91 98765 43210" },
   });
 
   await selectDoctor(user);
@@ -101,9 +97,9 @@ async function fillValidForm(user) {
   selectDate();
 
   await user.click(
-    screen.getByRole('radio', {
-      name: '9:15 AM',
-    })
+    screen.getByRole("radio", {
+      name: "9:15 AM",
+    }),
   );
 }
 
@@ -117,26 +113,24 @@ function createDeferredResponse() {
   return { promise, resolve };
 }
 
-describe('Appointment form', () => {
+describe("Appointment form", () => {
   beforeEach(() => {
     submitAppointment.mockReset();
 
-    vi.spyOn(Temporal.Now, 'instant')
-      .mockReturnValue(Temporal.Instant.from(fixedTime));
+    vi.spyOn(Temporal.Now, "instant").mockReturnValue(
+      Temporal.Instant.from(fixedTime),
+    );
 
-    vi.spyOn(Temporal.Now, 'plainDateISO')
-      .mockImplementation((timezone) =>
-        Temporal.Now.instant()
-          .toZonedDateTimeISO(timezone)
-          .toPlainDate()
-      );
+    vi.spyOn(Temporal.Now, "plainDateISO").mockImplementation((timezone) =>
+      Temporal.Now.instant().toZonedDateTimeISO(timezone).toPlainDate(),
+    );
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it('renders all required patient and appointment fields', () => {
+  it("renders all required patient and appointment fields", () => {
     render(<AppointmentForm settings={settings} />);
 
     expect(getFirstName()).toBeRequired();
@@ -147,263 +141,227 @@ describe('Appointment form', () => {
     expect(getSubmitButton()).toBeEnabled();
   });
 
-  it('starts with empty patient and appointment details', () => {
+  it("starts with empty patient and appointment details", () => {
     render(<AppointmentForm settings={settings} />);
 
-    expect(getFirstName()).toHaveValue('');
-    expect(getLastName()).toHaveValue('');
-    expect(getMobileNumber()).toHaveValue('');
-    expect(getDateInput()).toHaveValue('');
+    expect(getFirstName()).toHaveValue("");
+    expect(getLastName()).toHaveValue("");
+    expect(getMobileNumber()).toHaveValue("");
+    expect(getDateInput()).toHaveValue("");
 
-    expect(getDoctorTrigger())
-      .toHaveTextContent('Choose a doctor');
+    expect(getDoctorTrigger()).toHaveTextContent("Choose a doctor");
   });
 
-  it('applies the configured minimum and maximum dates', () => {
+  it("applies the configured minimum and maximum dates", () => {
     render(<AppointmentForm settings={settings} />);
 
-    expect(getDateInput())
-      .toHaveAttribute('min', '2026-12-09');
+    expect(getDateInput()).toHaveAttribute("min", "2026-12-09");
 
-    expect(getDateInput())
-      .toHaveAttribute('max', '2027-02-07');
+    expect(getDateInput()).toHaveAttribute("max", "2027-02-07");
   });
 
-  it('respects a customized advance booking window', () => {
+  it("respects a customized advance booking window", () => {
     render(
       <AppointmentForm
         settings={{
           ...settings,
           maximumAdvanceBookingDays: 7,
         }}
-      />
+      />,
     );
 
-    expect(getDateInput())
-      .toHaveAttribute('max', '2026-12-16');
+    expect(getDateInput()).toHaveAttribute("max", "2026-12-16");
   });
 
-  it('does not display time slots before date selection', () => {
+  it("does not display time slots before date selection", () => {
     render(<AppointmentForm settings={settings} />);
 
     expect(
-      screen.getByText(
-        'Select your preferred date to view time slots.'
-      )
+      screen.getByText("Select your preferred date to view time slots."),
     ).toBeInTheDocument();
 
-    expect(screen.queryAllByRole('radio'))
-      .toHaveLength(0);
+    expect(screen.queryAllByRole("radio")).toHaveLength(0);
   });
 
-  it('displays morning slots after selecting a future date', () => {
+  it("displays morning slots after selecting a future date", () => {
     render(<AppointmentForm settings={settings} />);
 
     selectDate();
 
-    expect(
-      screen.getByRole('button', { name: 'Morning' })
-    ).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole("button", { name: "Morning" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
 
-    expect(screen.getAllByRole('radio'))
-      .toHaveLength(12);
+    expect(screen.getAllByRole("radio")).toHaveLength(12);
 
-    expect(
-      screen.getByRole('radio', { name: '9:00 AM' })
-    ).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "9:00 AM" })).toBeInTheDocument();
   });
 
-  it('displays the selected appointment time', async () => {
+  it("displays the selected appointment time", async () => {
     const user = userEvent.setup();
 
     render(<AppointmentForm settings={settings} />);
 
     selectDate();
 
-    const slot = screen.getByRole('radio', {
-      name: '9:15 AM',
+    const slot = screen.getByRole("radio", {
+      name: "9:15 AM",
     });
 
     await user.click(slot);
 
     expect(slot).toBeChecked();
 
-    expect(screen.getByText('Selected time: 9:15 AM'))
-      .toBeInTheDocument();
+    expect(screen.getByText("Selected time: 9:15 AM")).toBeInTheDocument();
   });
 
-  it('clears the selected time when the date changes', async () => {
+  it("clears the selected time when the date changes", async () => {
     const user = userEvent.setup();
 
     render(<AppointmentForm settings={settings} />);
 
     selectDate();
 
-    await user.click(
-      screen.getByRole('radio', { name: '9:15 AM' })
-    );
+    await user.click(screen.getByRole("radio", { name: "9:15 AM" }));
 
-    selectDate('2026-12-11');
+    selectDate("2026-12-11");
 
-    expect(
-      screen.getByRole('radio', { name: '9:15 AM' })
-    ).not.toBeChecked();
+    expect(screen.getByRole("radio", { name: "9:15 AM" })).not.toBeChecked();
 
-    expect(screen.getByText('Select your preferred time.'))
-      .toBeInTheDocument();
+    expect(screen.getByText("Select your preferred time.")).toBeInTheDocument();
   });
 
-  it('clears the selected time when the session changes', async () => {
+  it("clears the selected time when the session changes", async () => {
     const user = userEvent.setup();
 
     render(<AppointmentForm settings={settings} />);
 
     selectDate();
 
-    await user.click(
-      screen.getByRole('radio', { name: '9:15 AM' })
+    await user.click(screen.getByRole("radio", { name: "9:15 AM" }));
+
+    await user.click(screen.getByRole("button", { name: "Afternoon" }));
+
+    expect(screen.getByRole("button", { name: "Afternoon" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
     );
 
-    await user.click(
-      screen.getByRole('button', { name: 'Afternoon' })
-    );
+    expect(screen.getByRole("radio", { name: "12:00 PM" })).not.toBeChecked();
 
-    expect(
-      screen.getByRole('button', { name: 'Afternoon' })
-    ).toHaveAttribute('aria-pressed', 'true');
-
-    expect(
-      screen.getByRole('radio', { name: '12:00 PM' })
-    ).not.toBeChecked();
-
-    expect(screen.getByText('Select your preferred time.'))
-      .toBeInTheDocument();
+    expect(screen.getByText("Select your preferred time.")).toBeInTheDocument();
   });
 
-  it('excludes same-day slots within the minimum lead time', () => {
+  it("excludes same-day slots within the minimum lead time", () => {
     render(<AppointmentForm settings={settings} />);
 
-    selectDate('2026-12-09');
+    selectDate("2026-12-09");
 
     expect(
-      screen.queryByRole('radio', { name: '10:15 AM' })
+      screen.queryByRole("radio", { name: "10:15 AM" }),
     ).not.toBeInTheDocument();
 
-    expect(
-      screen.getByRole('radio', { name: '10:30 AM' })
-    ).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "10:30 AM" })).toBeInTheDocument();
   });
 
-  it('disables sessions that have no remaining slots', () => {
+  it("disables sessions that have no remaining slots", () => {
     Temporal.Now.instant.mockReturnValue(
-      Temporal.Instant.from('2026-12-09T07:30:00Z')
+      Temporal.Instant.from("2026-12-09T07:30:00Z"),
     );
 
     render(<AppointmentForm settings={settings} />);
 
-    selectDate('2026-12-09');
+    selectDate("2026-12-09");
 
-    expect(
-      screen.getByRole('button', { name: 'Morning' })
-    ).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Morning" })).toBeDisabled();
 
-    expect(
-      screen.getByRole('button', { name: 'Afternoon' })
-    ).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole("button", { name: "Afternoon" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
   });
 
-  it('displays a message when no time slots remain', () => {
+  it("displays a message when no time slots remain", () => {
     Temporal.Now.instant.mockReturnValue(
-      Temporal.Instant.from('2026-12-09T13:00:00Z')
+      Temporal.Instant.from("2026-12-09T13:00:00Z"),
     );
 
     render(<AppointmentForm settings={settings} />);
 
-    selectDate('2026-12-09');
+    selectDate("2026-12-09");
 
     expect(
-      screen.getByText(/no remaining time slots for this date/i)
+      screen.getByText(/no remaining time slots for this date/i),
     ).toBeInTheDocument();
 
-    expect(screen.queryAllByRole('radio'))
-      .toHaveLength(0);
+    expect(screen.queryAllByRole("radio")).toHaveLength(0);
   });
 
-  it('warns when a previously selected time expires', async () => {
+  it("warns when a previously selected time expires", async () => {
     const user = userEvent.setup();
 
-    const { rerender } = render(
-      <AppointmentForm settings={settings} />
-    );
+    const { rerender } = render(<AppointmentForm settings={settings} />);
 
-    selectDate('2026-12-09');
+    selectDate("2026-12-09");
 
-    await user.click(
-      screen.getByRole('radio', { name: '10:30 AM' })
-    );
+    await user.click(screen.getByRole("radio", { name: "10:30 AM" }));
 
     Temporal.Now.instant.mockReturnValue(
-      Temporal.Instant.from('2026-12-09T04:31:00Z')
+      Temporal.Instant.from("2026-12-09T04:31:00Z"),
     );
 
     rerender(<AppointmentForm settings={settings} />);
 
-    expect(screen.getByRole('alert'))
-      .toHaveTextContent(
-        'Your selected time is no longer available.'
-      );
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Your selected time is no longer available.",
+    );
 
     expect(
-      screen.queryByRole('radio', { name: '10:30 AM' })
+      screen.queryByRole("radio", { name: "10:30 AM" }),
     ).not.toBeInTheDocument();
   });
 
-  it('displays the configured hospital timezone', () => {
+  it("displays the configured hospital timezone", () => {
     render(
       <AppointmentForm
         settings={{
           ...settings,
-          timezone: 'Asia/Dubai',
+          timezone: "Asia/Dubai",
         }}
-      />
+      />,
     );
 
     expect(
-      screen.getByText(/preferred time.*Asia\/Dubai/i)
+      screen.getByText(/preferred time.*Asia\/Dubai/i),
     ).toBeInTheDocument();
   });
 
-  it('rejects an empty form without calling the API', async () => {
+  it("rejects an empty form without calling the API", async () => {
     const user = userEvent.setup();
 
     render(<AppointmentForm settings={settings} />);
 
     await user.click(getSubmitButton());
 
-    expect(getFirstName())
-      .toHaveAttribute('aria-invalid', 'true');
+    expect(getFirstName()).toHaveAttribute("aria-invalid", "true");
 
-    expect(getLastName())
-      .toHaveAttribute('aria-invalid', 'true');
+    expect(getLastName()).toHaveAttribute("aria-invalid", "true");
 
-    expect(getMobileNumber())
-      .toHaveAttribute('aria-invalid', 'true');
+    expect(getMobileNumber()).toHaveAttribute("aria-invalid", "true");
 
-    expect(getDoctorTrigger())
-      .toHaveAttribute('aria-invalid', 'true');
+    expect(getDoctorTrigger()).toHaveAttribute("aria-invalid", "true");
 
-    expect(getDateInput())
-      .toHaveAttribute('aria-invalid', 'true');
+    expect(getDateInput()).toHaveAttribute("aria-invalid", "true");
 
-    expect(screen.getByRole('alert'))
-      .toHaveTextContent(
-        'Please correct the highlighted fields before proceeding.'
-      );
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Please correct the highlighted fields before proceeding.",
+    );
 
     expect(submitAppointment).not.toHaveBeenCalled();
   });
 
-  it('clears a field validation error when its value changes', async () => {
+  it("clears a field validation error when its value changes", async () => {
     const user = userEvent.setup();
 
     render(<AppointmentForm settings={settings} />);
@@ -411,17 +369,15 @@ describe('Appointment form', () => {
     await user.click(getSubmitButton());
 
     fireEvent.change(getFirstName(), {
-      target: { value: 'Dummy' },
+      target: { value: "Dummy" },
     });
 
-    expect(getFirstName())
-      .toHaveAttribute('aria-invalid', 'false');
+    expect(getFirstName()).toHaveAttribute("aria-invalid", "false");
 
-    expect(getLastName())
-      .toHaveAttribute('aria-invalid', 'true');
+    expect(getLastName()).toHaveAttribute("aria-invalid", "true");
   });
 
-  it('rejects invalid patient details without calling the API', async () => {
+  it("rejects invalid patient details without calling the API", async () => {
     const user = userEvent.setup();
 
     render(<AppointmentForm settings={settings} />);
@@ -429,18 +385,17 @@ describe('Appointment form', () => {
     await fillValidForm(user);
 
     fireEvent.change(getFirstName(), {
-      target: { value: 'Dummy123' },
+      target: { value: "Dummy123" },
     });
 
     await user.click(getSubmitButton());
 
-    expect(getFirstName())
-      .toHaveAttribute('aria-invalid', 'true');
+    expect(getFirstName()).toHaveAttribute("aria-invalid", "true");
 
     expect(submitAppointment).not.toHaveBeenCalled();
   });
 
-  it('submits the correct normalized appointment payload', async () => {
+  it("submits the correct normalized appointment payload", async () => {
     const user = userEvent.setup();
 
     submitAppointment.mockResolvedValue({
@@ -452,21 +407,21 @@ describe('Appointment form', () => {
     await fillValidForm(user);
     await user.click(getSubmitButton());
 
-    expect(submitAppointment)
-      .toHaveBeenCalledExactlyOnceWith({
-        firstName: 'Dummy',
-        lastName: 'Patient',
-        mobileNumber: '9876543210',
+    expect(submitAppointment).toHaveBeenCalledExactlyOnceWith(
+      {
+        firstName: "Dummy",
+        lastName: "Patient",
+        mobileNumber: "9876543210",
         doctorId: doctors[0].id,
-        appointmentTime: '2026-12-10T09:15:00+05:30',
-      }, expect.any(String));
+        appointmentTime: "2026-12-10T09:15:00+05:30",
+      },
+      expect.any(String),
+    );
 
-    expect(
-      await screen.findByText(appointmentId)
-    ).toBeInTheDocument();
+    expect(await screen.findByText(appointmentId)).toBeInTheDocument();
   });
 
-  it('disables form controls while submission is pending', async () => {
+  it("disables form controls while submission is pending", async () => {
     const user = userEvent.setup();
     const pending = createDeferredResponse();
 
@@ -478,9 +433,9 @@ describe('Appointment form', () => {
     await user.click(getSubmitButton());
 
     expect(
-      screen.getByRole('button', {
-        name: 'Submitting Request...',
-      })
+      screen.getByRole("button", {
+        name: "Submitting Request...",
+      }),
     ).toBeDisabled();
 
     expect(getFirstName()).toBeDisabled();
@@ -489,21 +444,18 @@ describe('Appointment form', () => {
     expect(getDoctorTrigger()).toBeDisabled();
     expect(getDateInput()).toBeDisabled();
 
-    expect(
-      screen.getByRole('radio', { name: '9:15 AM' })
-    ).toBeDisabled();
+    expect(screen.getByRole("radio", { name: "9:15 AM" })).toBeDisabled();
 
-    expect(screen.getByRole('status'))
-      .toHaveTextContent(
-        'Submitting your appointment request.'
-      );
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Submitting your appointment request.",
+    );
 
     await act(async () => {
       pending.resolve({ appointmentId });
     });
   });
 
-  it('prevents concurrent appointment submissions', async () => {
+  it("prevents concurrent appointment submissions", async () => {
     const user = userEvent.setup();
     const pending = createDeferredResponse();
 
@@ -513,7 +465,7 @@ describe('Appointment form', () => {
 
     await fillValidForm(user);
 
-    const form = getSubmitButton().closest('form');
+    const form = getSubmitButton().closest("form");
 
     act(() => {
       fireEvent.submit(form);
@@ -528,7 +480,7 @@ describe('Appointment form', () => {
     });
   });
 
-  it('displays successful submission without confirming the appointment', async () => {
+  it("displays successful submission without confirming the appointment", async () => {
     const user = userEvent.setup();
 
     submitAppointment.mockResolvedValue({
@@ -541,23 +493,21 @@ describe('Appointment form', () => {
     await user.click(getSubmitButton());
 
     expect(
-      await screen.findByRole('heading', {
-        name: 'Appointment request submitted successfully',
-      })
+      await screen.findByRole("heading", {
+        name: "Appointment request submitted successfully",
+      }),
     ).toBeInTheDocument();
 
-    expect(screen.getByText(appointmentId))
-      .toBeInTheDocument();
+    expect(screen.getByText(appointmentId)).toBeInTheDocument();
 
     expect(
-      screen.getByText(/this does not confirm your appointment/i)
+      screen.getByText(/this does not confirm your appointment/i),
     ).toBeInTheDocument();
 
-    expect(screen.queryByLabelText(/first name/i))
-      .not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/first name/i)).not.toBeInTheDocument();
   });
 
-  it('resets the form when another appointment is requested', async () => {
+  it("resets the form when another appointment is requested", async () => {
     const user = userEvent.setup();
 
     submitAppointment.mockResolvedValue({
@@ -570,36 +520,32 @@ describe('Appointment form', () => {
     await user.click(getSubmitButton());
 
     await user.click(
-      await screen.findByRole('button', {
-        name: 'Submit Another Appointment Request',
-      })
+      await screen.findByRole("button", {
+        name: "Submit Another Appointment Request",
+      }),
     );
 
-    expect(getFirstName()).toHaveValue('');
-    expect(getLastName()).toHaveValue('');
-    expect(getMobileNumber()).toHaveValue('');
-    expect(getDateInput()).toHaveValue('');
+    expect(getFirstName()).toHaveValue("");
+    expect(getLastName()).toHaveValue("");
+    expect(getMobileNumber()).toHaveValue("");
+    expect(getDateInput()).toHaveValue("");
 
-    expect(getDoctorTrigger())
-      .toHaveTextContent('Choose a doctor');
+    expect(getDoctorTrigger()).toHaveTextContent("Choose a doctor");
 
-    expect(screen.queryByText(appointmentId))
-      .not.toBeInTheDocument();
+    expect(screen.queryByText(appointmentId)).not.toBeInTheDocument();
 
-    expect(screen.queryAllByRole('radio'))
-      .toHaveLength(0);
+    expect(screen.queryAllByRole("radio")).toHaveLength(0);
 
-    expect(screen.queryByRole('alert'))
-      .not.toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 
     expect(submitAppointment).toHaveBeenCalledTimes(1);
   });
 
-  it('handles backend rejection and preserves form details', async () => {
+  it("handles backend rejection and preserves form details", async () => {
     const user = userEvent.setup();
 
     submitAppointment.mockRejectedValue(
-      new AppointmentApiError('Rejected', 400)
+      new AppointmentApiError("Rejected", 400),
     );
 
     render(<AppointmentForm settings={settings} />);
@@ -607,41 +553,35 @@ describe('Appointment form', () => {
     await fillValidForm(user);
     await user.click(getSubmitButton());
 
-    expect(await screen.findByRole('alert'))
-      .toHaveTextContent(
-        'Your appointment request was rejected.'
-      );
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Your appointment request was rejected.",
+    );
 
-    expect(getFirstName()).toHaveValue('Dummy');
-    expect(getLastName()).toHaveValue('Patient');
+    expect(getFirstName()).toHaveValue("Dummy");
+    expect(getLastName()).toHaveValue("Patient");
 
-    expect(getMobileNumber())
-      .toHaveValue('+91 98765 43210');
+    expect(getMobileNumber()).toHaveValue("+91 98765 43210");
 
-    expect(getDateInput()).toHaveValue('2026-12-10');
+    expect(getDateInput()).toHaveValue("2026-12-10");
 
-    expect(getDoctorTrigger())
-      .toHaveTextContent(doctors[0].name);
+    expect(getDoctorTrigger()).toHaveTextContent(doctors[0].name);
 
-    expect(
-      screen.getByRole('radio', { name: '9:15 AM' })
-    ).toBeChecked();
+    expect(screen.getByRole("radio", { name: "9:15 AM" })).toBeChecked();
 
     expect(getSubmitButton()).toBeEnabled();
 
-    expect(screen.queryByRole('status'))
-      .not.toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
 
     expect(submitAppointment).toHaveBeenCalledTimes(1);
   });
 
   it.each([null, 500, 201])(
-    'handles uncertain submission outcome with status %s',
+    "handles uncertain submission outcome with status %s",
     async (status) => {
       const user = userEvent.setup();
 
       submitAppointment.mockRejectedValue(
-        new AppointmentApiError('Uncertain outcome', status)
+        new AppointmentApiError("Uncertain outcome", status),
       );
 
       render(<AppointmentForm settings={settings} />);
@@ -649,28 +589,26 @@ describe('Appointment form', () => {
       await fillValidForm(user);
       await user.click(getSubmitButton());
 
-      expect(await screen.findByRole('alert'))
-        .toHaveTextContent(
-          'We could not verify whether your appointment request was received.'
-        );
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "We could not verify whether your appointment request was received.",
+      );
 
-      expect(getFirstName()).toHaveValue('Dummy');
-      expect(getLastName()).toHaveValue('Patient');
+      expect(getFirstName()).toHaveValue("Dummy");
+      expect(getLastName()).toHaveValue("Patient");
       expect(getFirstName()).toBeEnabled();
       expect(getSubmitButton()).toBeEnabled();
 
-      expect(screen.queryByRole('status'))
-        .not.toBeInTheDocument();
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
 
       expect(submitAppointment).toHaveBeenCalledTimes(1);
-    }
+    },
   );
 
-  it('clears the previous rejection message when details change', async () => {
+  it("clears the previous rejection message when details change", async () => {
     const user = userEvent.setup();
 
     submitAppointment.mockRejectedValue(
-      new AppointmentApiError('Rejected', 400)
+      new AppointmentApiError("Rejected", 400),
     );
 
     render(<AppointmentForm settings={settings} />);
@@ -678,22 +616,19 @@ describe('Appointment form', () => {
     await fillValidForm(user);
     await user.click(getSubmitButton());
 
-    await screen.findByRole('alert');
+    await screen.findByRole("alert");
 
     fireEvent.change(getFirstName(), {
-      target: { value: 'Test' },
+      target: { value: "Test" },
     });
 
-    expect(screen.queryByRole('alert'))
-      .not.toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
-  it('reuses the submission key after an uncertain outcome', async () => {
+  it("reuses the submission key after an uncertain outcome", async () => {
     const user = userEvent.setup();
 
     submitAppointment
-      .mockRejectedValueOnce(
-        new AppointmentApiError('Connection lost')
-      )
+      .mockRejectedValueOnce(new AppointmentApiError("Connection lost"))
       .mockResolvedValueOnce({ appointmentId });
 
     render(<AppointmentForm settings={settings} />);
@@ -701,16 +636,16 @@ describe('Appointment form', () => {
     await fillValidForm(user);
     await user.click(getSubmitButton());
 
-    await screen.findByRole('alert');
+    await screen.findByRole("alert");
 
     await user.click(getSubmitButton());
 
-    expect(await screen.findByText(appointmentId))
-      .toBeInTheDocument();
+    expect(await screen.findByText(appointmentId)).toBeInTheDocument();
 
     expect(submitAppointment).toHaveBeenCalledTimes(2);
 
-    expect(submitAppointment.mock.calls[0])
-      .toEqual(submitAppointment.mock.calls[1]);
+    expect(submitAppointment.mock.calls[0]).toEqual(
+      submitAppointment.mock.calls[1],
+    );
   });
 });

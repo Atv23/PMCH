@@ -1,8 +1,8 @@
 
 import { useState } from 'react';
-import { doctors } from '../config/doctors';
 
 export default function DoctorSelect({
+  doctors,
   value,
   onChange,
   error,

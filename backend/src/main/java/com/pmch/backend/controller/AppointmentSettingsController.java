@@ -1,6 +1,7 @@
 package com.pmch.backend.controller;
 
 import com.pmch.backend.config.AppointmentProperties;
+import com.pmch.backend.config.DoctorCatalogue;
 import com.pmch.backend.dto.AppointmentSettingsResponse;
 
 import org.springframework.http.CacheControl;
@@ -36,7 +37,8 @@ public class AppointmentSettingsController {
                         properties.consultationEnd().format(TIME_FORMAT),
                         properties.slotIntervalMinutes(),
                         properties.minimumLeadTimeMinutes(),
-                        properties.maximumAdvanceBookingDays()
+                        properties.maximumAdvanceBookingDays(),
+                        DoctorCatalogue.getDoctors()
                 );
 
         return ResponseEntity.ok()
