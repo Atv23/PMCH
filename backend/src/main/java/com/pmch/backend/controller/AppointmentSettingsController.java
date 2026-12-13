@@ -16,8 +16,7 @@ import java.time.format.DateTimeFormatter;
 @RequestMapping("/api/appointments/settings")
 public class AppointmentSettingsController {
 
-    private static final DateTimeFormatter TIME_FORMAT =
-            DateTimeFormatter.ofPattern("HH:mm");
+    private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
 
     private final AppointmentProperties properties;
 
@@ -30,16 +29,16 @@ public class AppointmentSettingsController {
     @GetMapping
     public ResponseEntity<AppointmentSettingsResponse> getSettings() {
 
-        AppointmentSettingsResponse response =
-                new AppointmentSettingsResponse(
-                        properties.timezone().getId(),
-                        properties.consultationStart().format(TIME_FORMAT),
-                        properties.consultationEnd().format(TIME_FORMAT),
-                        properties.slotIntervalMinutes(),
-                        properties.minimumLeadTimeMinutes(),
-                        properties.maximumAdvanceBookingDays(),
-                        DoctorCatalogue.getDoctors()
-                );
+        AppointmentSettingsResponse response = new AppointmentSettingsResponse(
+                properties.timezone().getId(),
+                properties.consultationStart().format(TIME_FORMAT),
+                properties.consultationEnd().format(TIME_FORMAT),
+                properties.sundayConsultationStart().format(TIME_FORMAT),
+                properties.sundayConsultationEnd().format(TIME_FORMAT),
+                properties.slotIntervalMinutes(),
+                properties.minimumLeadTimeMinutes(),
+                properties.maximumAdvanceBookingDays(),
+                DoctorCatalogue.getDoctors());
 
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())

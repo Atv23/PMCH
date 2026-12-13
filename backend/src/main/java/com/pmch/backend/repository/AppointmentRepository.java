@@ -7,8 +7,9 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
-
+import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -21,8 +22,7 @@ public interface AppointmentRepository
             WHERE idempotency_key = :key
             """, nativeQuery = true)
     Optional<Appointment> findByIdempotencyKey(
-            @Param("key") UUID key
-    );
+            @Param("key") UUID key);
 
     @Modifying
     @Query(value = """
@@ -44,7 +44,7 @@ public interface AppointmentRepository
                 :doctorId,
                 :key
             )
-            ON CONFLICT (idempotency_key) DO NOTHING
+            ON CONFLICT DO NOTHING
             """, nativeQuery = true)
     int insertIdempotentAppointment(
             @Param("appointmentId") UUID appointmentId,
@@ -53,14 +53,26 @@ public interface AppointmentRepository
             @Param("lastName") String lastName,
             @Param("appointmentTime") OffsetDateTime appointmentTime,
             @Param("doctorId") String doctorId,
-            @Param("key") UUID key
-    );
+            @Param("key") UUID key);
+
+    @Query(value = """
+            SELECT appointment_time
+            FROM public.appointment_requests
+            WHERE doctor_id = :doctorId
+              AND appointment_time >= :startTime
+              AND appointment_time < :endTime
+              AND appointment_cancelled_time IS NULL
+            ORDER BY appointment_time
+            """, nativeQuery = true)
+    List<Instant> findBookedAppointmentTimes(
+            @Param("doctorId") String doctorId,
+            @Param("startTime") OffsetDateTime startTime,
+            @Param("endTime") OffsetDateTime endTime);
 
     @Transactional
     @Query(value = """
             SELECT public.cleanup_expired_appointments(:retentionHours)
             """, nativeQuery = true)
     int deleteExpiredReadAppointments(
-            @Param("retentionHours") int retentionHours
-    );
+            @Param("retentionHours") int retentionHours);
 }

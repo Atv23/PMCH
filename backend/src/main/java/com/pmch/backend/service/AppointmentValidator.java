@@ -123,9 +123,9 @@ public class AppointmentValidator {
 
         LocalTime requestedTime = hospitalAppointmentTime.toLocalTime();
 
-        LocalTime consultationStart = properties.consultationStart();
+        LocalTime consultationStart = properties.consultationStartFor(requestedDate);
 
-        LocalTime consultationEnd = properties.consultationEnd();
+        LocalTime consultationEnd = properties.consultationEndFor(requestedDate);
 
         int interval = properties.slotIntervalMinutes();
 

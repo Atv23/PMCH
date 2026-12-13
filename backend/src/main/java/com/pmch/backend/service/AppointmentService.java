@@ -2,6 +2,7 @@ package com.pmch.backend.service;
 
 import com.pmch.backend.dto.AppointmentRequest;
 import com.pmch.backend.entity.Appointment;
+import com.pmch.backend.exception.AppointmentSlotUnavailableException;
 import com.pmch.backend.exception.IdempotencyConflictException;
 import com.pmch.backend.exception.InvalidAppointmentRequestException;
 import com.pmch.backend.repository.AppointmentRepository;
@@ -52,44 +53,47 @@ public class AppointmentService {
             AppointmentRequest request,
             UUID idempotencyKey) {
 
-        Optional<Appointment> existing =
-                appointmentRepository.findByIdempotencyKey(
-                        idempotencyKey
-                );
+        Optional<Appointment> existing = appointmentRepository.findByIdempotencyKey(
+                idempotencyKey);
 
         if (existing.isPresent()) {
             return verifyMatchingRequest(
                     existing.get(),
                     request,
-                    generatePatientId(request)
-            );
+                    generatePatientId(request));
         }
 
         appointmentValidator.validate(request);
 
         String patientId = generatePatientId(request);
 
-        appointmentRepository.insertIdempotentAppointment(
+        int insertedCount = appointmentRepository.insertIdempotentAppointment(
                 UUID.randomUUID(),
                 patientId,
                 request.firstName(),
                 request.lastName(),
                 request.appointmentTime(),
                 request.doctorId(),
-                idempotencyKey
-        );
+                idempotencyKey);
 
-        Appointment appointment = appointmentRepository
-                .findByIdempotencyKey(idempotencyKey)
-                .orElseThrow(() -> new IllegalStateException(
-                        "Unable to retrieve submitted appointment."
-                ));
+        Optional<Appointment> submitted = appointmentRepository.findByIdempotencyKey(
+                idempotencyKey);
 
-        return verifyMatchingRequest(
-                appointment,
-                request,
-                patientId
-        );
+        if (submitted.isPresent()) {
+
+            return verifyMatchingRequest(
+                    submitted.get(),
+                    request,
+                    patientId);
+        }
+
+        if (insertedCount == 0) {
+
+            throw new AppointmentSlotUnavailableException();
+        }
+
+        throw new IllegalStateException(
+                "Unable to retrieve submitted appointment.");
     }
 
     private Appointment verifyMatchingRequest(
@@ -97,8 +101,7 @@ public class AppointmentService {
             AppointmentRequest request,
             String patientId) {
 
-        boolean matches =
-                appointment.getPatientId().equals(patientId)
+        boolean matches = appointment.getPatientId().equals(patientId)
                 && appointment.getFirstName().equals(request.firstName())
                 && appointment.getLastName().equals(request.lastName())
                 && appointment.getDoctorId().equals(request.doctorId())

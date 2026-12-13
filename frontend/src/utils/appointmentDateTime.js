@@ -1,9 +1,7 @@
-import { Temporal } from '@js-temporal/polyfill';
+import { Temporal } from "@js-temporal/polyfill";
 
 export function getTodayInHospitalTimezone(settings) {
-  return Temporal.Now.plainDateISO(
-    settings.timezone
-  ).toString();
+  return Temporal.Now.plainDateISO(settings.timezone).toString();
 }
 
 export function getMaximumBookingDate(settings) {
@@ -15,7 +13,7 @@ export function getMaximumBookingDate(settings) {
 }
 
 function timeToMinutes(time) {
-  const [hours, minutes] = time.split(':').map(Number);
+  const [hours, minutes] = time.split(":").map(Number);
 
   return hours * 60 + minutes;
 }
@@ -24,39 +22,32 @@ function minutesToTime(totalMinutes) {
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
 
-  return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
 }
 
 function formatTimeLabel(time) {
-  const [hours, minutes] = time.split(':').map(Number);
+  const [hours, minutes] = time.split(":").map(Number);
 
-  const period = hours >= 12 ? 'PM' : 'AM';
+  const period = hours >= 12 ? "PM" : "AM";
   const displayHours = hours % 12 || 12;
 
-  return `${displayHours}:${String(minutes).padStart(2, '0')} ${period}`;
+  return `${displayHours}:${String(minutes).padStart(2, "0")} ${period}`;
 }
 
 function createZonedAppointmentTime(date, time, settings) {
-  return Temporal.PlainDateTime
-    .from(`${date}T${time}:00`)
-    .toZonedDateTime(settings.timezone, {
-      disambiguation: 'reject',
-    });
+  return Temporal.PlainDateTime.from(`${date}T${time}:00`).toZonedDateTime(
+    settings.timezone,
+    {
+      disambiguation: "reject",
+    },
+  );
 }
 
-export function buildAppointmentDateTime(
-  date,
-  time,
-  settings
-) {
-  return createZonedAppointmentTime(
-    date,
-    time,
-    settings
-  ).toString({
-    timeZoneName: 'never',
-    calendarName: 'never',
-    smallestUnit: 'second',
+export function buildAppointmentDateTime(date, time, settings) {
+  return createZonedAppointmentTime(date, time, settings).toString({
+    timeZoneName: "never",
+    calendarName: "never",
+    smallestUnit: "second",
   });
 }
 
@@ -67,9 +58,7 @@ export function generateTimeSlots(selectedDate, settings) {
 
   const now = Temporal.Now.instant();
 
-  const today = now
-    .toZonedDateTimeISO(settings.timezone)
-    .toPlainDate();
+  const today = now.toZonedDateTimeISO(settings.timezone).toPlainDate();
 
   const maximumBookingDate = today.add({
     days: settings.maximumAdvanceBookingDays,
@@ -85,10 +74,7 @@ export function generateTimeSlots(selectedDate, settings) {
 
   if (
     Temporal.PlainDate.compare(appointmentDate, today) < 0 ||
-    Temporal.PlainDate.compare(
-      appointmentDate,
-      maximumBookingDate
-    ) > 0
+    Temporal.PlainDate.compare(appointmentDate, maximumBookingDate) > 0
   ) {
     return [];
   }
@@ -97,8 +83,16 @@ export function generateTimeSlots(selectedDate, settings) {
     minutes: settings.minimumLeadTimeMinutes,
   });
 
-  const start = timeToMinutes(settings.consultationStart);
-  const end = timeToMinutes(settings.consultationEnd);
+  const isSunday = appointmentDate.dayOfWeek === 7;
+
+  const start = timeToMinutes(
+    isSunday ? settings.sundayConsultationStart : settings.consultationStart,
+  );
+
+  const end = timeToMinutes(
+    isSunday ? settings.sundayConsultationEnd : settings.consultationEnd,
+  );
+
   const interval = settings.slotIntervalMinutes;
 
   if (!Number.isInteger(interval) || interval <= 0) {
@@ -107,11 +101,7 @@ export function generateTimeSlots(selectedDate, settings) {
 
   const slots = [];
 
-  for (
-    let minutes = start;
-    minutes + interval <= end;
-    minutes += interval
-  ) {
+  for (let minutes = start; minutes + interval <= end; minutes += interval) {
     const time = minutesToTime(minutes);
 
     let slotInstant;
@@ -120,7 +110,7 @@ export function generateTimeSlots(selectedDate, settings) {
       slotInstant = createZonedAppointmentTime(
         selectedDate,
         time,
-        settings
+        settings,
       ).toInstant();
     } catch {
       continue;
@@ -128,10 +118,7 @@ export function generateTimeSlots(selectedDate, settings) {
 
     if (
       Temporal.Instant.compare(slotInstant, now) <= 0 ||
-      Temporal.Instant.compare(
-        slotInstant,
-        earliestAllowedTime
-      ) < 0
+      Temporal.Instant.compare(slotInstant, earliestAllowedTime) < 0
     ) {
       continue;
     }

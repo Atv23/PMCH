@@ -1,6 +1,8 @@
 package com.pmch.backend.config;
 
+import java.time.DayOfWeek;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 
@@ -25,6 +27,12 @@ public record AppointmentProperties(
         @NotNull
         LocalTime consultationEnd,
 
+        @NotNull
+        LocalTime sundayConsultationStart,
+
+        @NotNull
+        LocalTime sundayConsultationEnd,
+
         @Min(1)
         int slotIntervalMinutes,
 
@@ -38,36 +46,68 @@ public record AppointmentProperties(
 
     public AppointmentProperties {
 
-        if (consultationStart != null
-                && consultationEnd != null) {
+        validateConsultationWindow(
+                consultationStart,
+                consultationEnd,
+                slotIntervalMinutes
+        );
 
-            if (!consultationEnd.isAfter(consultationStart)) {
-                throw new IllegalArgumentException(
-                        "Consultation end must be after consultation start."
-                );
-            }
+        validateConsultationWindow(
+                sundayConsultationStart,
+                sundayConsultationEnd,
+                slotIntervalMinutes
+        );
+    }
 
-            if (consultationStart.getSecond() != 0
-                    || consultationStart.getNano() != 0
-                    || consultationEnd.getSecond() != 0
-                    || consultationEnd.getNano() != 0) {
+    private static void validateConsultationWindow(
+            LocalTime start,
+            LocalTime end,
+            int slotIntervalMinutes) {
 
-                throw new IllegalArgumentException(
-                        "Consultation times must use whole minutes."
-                );
-            }
-
-            long consultationMinutes = Duration.between(
-                    consultationStart,
-                    consultationEnd
-            ).toMinutes();
-
-            if (slotIntervalMinutes > consultationMinutes) {
-                throw new IllegalArgumentException(
-                        "Slot interval must not exceed consultation duration."
-                );
-            }
+        if (start == null || end == null) {
+            return;
         }
+
+        if (!end.isAfter(start)) {
+
+            throw new IllegalArgumentException(
+                    "Consultation end must be after consultation start."
+            );
+        }
+
+        if (start.getSecond() != 0
+                || start.getNano() != 0
+                || end.getSecond() != 0
+                || end.getNano() != 0) {
+
+            throw new IllegalArgumentException(
+                    "Consultation times must use whole minutes."
+            );
+        }
+
+        long consultationMinutes =
+                Duration.between(start, end).toMinutes();
+
+        if (slotIntervalMinutes > consultationMinutes) {
+
+            throw new IllegalArgumentException(
+                    "Slot interval must not exceed consultation duration."
+            );
+        }
+    }
+
+    public LocalTime consultationStartFor(LocalDate date) {
+
+        return date.getDayOfWeek() == DayOfWeek.SUNDAY
+                ? sundayConsultationStart
+                : consultationStart;
+    }
+
+    public LocalTime consultationEndFor(LocalDate date) {
+
+        return date.getDayOfWeek() == DayOfWeek.SUNDAY
+                ? sundayConsultationEnd
+                : consultationEnd;
     }
 
     @Configuration(proxyBeanMethods = false)

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import "./AppointmentForm.css";
 import DoctorSelect from "./DoctorSelect";
 
+import useAppointmentAvailability from "../hooks/useAppointmentAvailability";
+
 import {
   getTodayInHospitalTimezone,
   getMaximumBookingDate,
@@ -74,6 +76,13 @@ export default function AppointmentForm({ settings }) {
   const submissionLock = useRef(false);
   const submissionKey = useRef(null);
 
+  const [hasPendingSubmission, setHasPendingSubmission] = useState(false);
+
+  function clearSubmissionKey() {
+    submissionKey.current = null;
+    setHasPendingSubmission(false);
+  }
+
   useEffect(() => {
     function handleBeforeUnload(event) {
       if (submissionLock.current || submissionKey.current) {
@@ -105,6 +114,22 @@ export default function AppointmentForm({ settings }) {
 
   const timeSlots = generateTimeSlots(form.appointmentDate, settings);
 
+  const validBookingDate =
+    Boolean(form.appointmentDate) &&
+    form.appointmentDate >= today &&
+    form.appointmentDate <= maximumBookingDate;
+
+  const availabilityEnabled =
+    Boolean(form.doctorId) && validBookingDate && timeSlots.length > 0;
+
+  const availability = useAppointmentAvailability(
+    form.doctorId,
+    form.appointmentDate,
+    availabilityEnabled,
+  );
+
+  const bookedSlots = new Set(availability.bookedSlots);
+
   const availableSessions = sessions.filter(
     (session) => getSessionSlots(timeSlots, session).length > 0,
   );
@@ -123,12 +148,31 @@ export default function AppointmentForm({ settings }) {
 
   const selectedTimeExpired = Boolean(form.appointmentTime) && !selectedSlot;
 
+  const selectedTimeBooked =
+    Boolean(form.appointmentTime) && bookedSlots.has(form.appointmentTime);
+
+  const allSlotsBooked =
+    availability.ready &&
+    timeSlots.length > 0 &&
+    timeSlots.every((slot) => bookedSlots.has(slot.value));
+
   function handleChange(event) {
     if (submissionLock.current) {
       return;
     }
 
     const { name, value } = event.target;
+
+    if (form[name] === value) {
+      return;
+    }
+
+    if (
+      name === "appointmentTime" &&
+      (!availability.ready || bookedSlots.has(value))
+    ) {
+      return;
+    }
 
     if (
       submissionKey.current &&
@@ -139,22 +183,25 @@ export default function AppointmentForm({ settings }) {
       return;
     }
 
-    submissionKey.current = null;
+    clearSubmissionKey();
 
-    if (name === "appointmentDate") {
+    const selectionChanged = name === "appointmentDate" || name === "doctorId";
+
+    if (selectionChanged) {
       setSelectedSession("");
+      availability.refresh();
     }
 
     setForm((previous) => ({
       ...previous,
       [name]: value,
-      ...(name === "appointmentDate" ? { appointmentTime: "" } : {}),
+      ...(selectionChanged ? { appointmentTime: "" } : {}),
     }));
 
     setErrors((previous) => ({
       ...previous,
       [name]: undefined,
-      ...(name === "appointmentDate" ? { appointmentTime: undefined } : {}),
+      ...(selectionChanged ? { appointmentTime: undefined } : {}),
     }));
 
     setSubmissionError("");
@@ -175,7 +222,7 @@ export default function AppointmentForm({ settings }) {
       return;
     }
 
-    submissionKey.current = null;
+    clearSubmissionKey();
     setSelectedSession(sessionId);
 
     setForm((previous) => ({
@@ -205,6 +252,15 @@ export default function AppointmentForm({ settings }) {
       ? {}
       : validateAppointment(form, settings);
 
+    if (
+      !submissionKey.current &&
+      !validationErrors.appointmentTime &&
+      (!availability.ready || selectedTimeBooked)
+    ) {
+      validationErrors.appointmentTime =
+        "Please select a verified available appointment time.";
+    }
+
     setErrors(validationErrors);
 
     if (Object.keys(validationErrors).length > 0) {
@@ -219,24 +275,46 @@ export default function AppointmentForm({ settings }) {
 
       if (!submissionKey.current) {
         submissionKey.current = crypto.randomUUID();
+        setHasPendingSubmission(true);
       }
 
       const result = await submitAppointment(payload, submissionKey.current);
 
-      submissionKey.current = null;
+      clearSubmissionKey();
 
       setAppointmentId(result.appointmentId);
 
       setForm({ ...initialForm });
       setSelectedSession("");
       setErrors({});
+      availability.refresh();
     } catch (error) {
-      if (error instanceof AppointmentApiError && error.status === 400) {
-        submissionKey.current = null;
+      if (
+        error instanceof AppointmentApiError &&
+        error.status === 409 &&
+        error.code === "SLOT_UNAVAILABLE"
+      ) {
+        clearSubmissionKey();
+
+        setForm((previous) => ({
+          ...previous,
+          appointmentTime: "",
+        }));
+
+        setErrors({
+          appointmentTime:
+            "This slot is no longer available. Please select another time.",
+        });
+
+        availability.refresh();
+      } else if (error instanceof AppointmentApiError && error.status === 400) {
+        clearSubmissionKey();
 
         setSubmissionError(
           "Your appointment request was rejected. Please review your details and select a valid appointment time.",
         );
+
+        availability.refresh();
       } else if (error instanceof AppointmentApiError && error.status === 409) {
         setSubmissionError(
           "This submission reference conflicts with an existing request. Please contact the hospital before submitting another request.",
@@ -253,12 +331,13 @@ export default function AppointmentForm({ settings }) {
   }
 
   function handleNewRequest() {
-    submissionKey.current = null;
+    clearSubmissionKey();
     setForm({ ...initialForm });
     setSelectedSession("");
     setErrors({});
     setSubmissionError("");
     setAppointmentId("");
+    availability.refresh();
   }
 
   function getFieldAccessibility(name) {
@@ -412,20 +491,42 @@ export default function AppointmentForm({ settings }) {
               ) *
             </legend>
 
-            {!form.appointmentDate && (
+            {(!form.doctorId || !form.appointmentDate) && (
               <p className="time-placeholder">
-                Select your preferred date to view time slots.
+                Select your preferred doctor and date to view time slots.
               </p>
             )}
 
-            {form.appointmentDate && timeSlots.length === 0 && (
-              <p className="time-placeholder">
-                No remaining time slots for this date. Please select another
-                date.
+            {form.doctorId &&
+              form.appointmentDate &&
+              (!validBookingDate || timeSlots.length === 0) && (
+                <p className="time-placeholder">
+                  No remaining time slots for this date. Please select another
+                  date.
+                </p>
+              )}
+
+            {availability.loading && (
+              <p className="time-placeholder" role="status">
+                Checking appointment availability...
               </p>
             )}
 
-            {form.appointmentDate && timeSlots.length > 0 && (
+            {availability.error && (
+              <div className="availability-error" role="alert">
+                <p>{availability.error}</p>
+
+                <button
+                  type="button"
+                  className="availability-refresh"
+                  onClick={availability.refresh}
+                >
+                  Try Again
+                </button>
+              </div>
+            )}
+
+            {availability.ready && availabilityEnabled && (
               <>
                 <div
                   className="session-selector"
@@ -454,37 +555,65 @@ export default function AppointmentForm({ settings }) {
                 </div>
 
                 <div className="time-slot-grid">
-                  {visibleSlots.map((slot) => (
-                    <label key={slot.value} className="time-slot-option">
-                      <input
-                        type="radio"
-                        name="appointmentTime"
-                        value={slot.value}
-                        checked={form.appointmentTime === slot.value}
-                        onChange={handleChange}
-                        required
-                        {...getFieldAccessibility("appointmentTime")}
-                      />
+                  {visibleSlots.map((slot) => {
+                    const isBooked = bookedSlots.has(slot.value);
 
-                      <span className="time-slot">{slot.label}</span>
-                    </label>
-                  ))}
+                    return (
+                      <label
+                        key={slot.value}
+                        className={`time-slot-option ${isBooked ? "booked" : ""}`}
+                      >
+                        <input
+                          type="radio"
+                          name="appointmentTime"
+                          value={slot.value}
+                          checked={
+                            form.appointmentTime === slot.value && !isBooked
+                          }
+                          onChange={handleChange}
+                          disabled={isBooked}
+                          required
+                          {...getFieldAccessibility("appointmentTime")}
+                        />
+
+                        <span className="time-slot">
+                          <span>{slot.label}</span>
+
+                          {isBooked && (
+                            <span className="slot-status">Booked</span>
+                          )}
+                        </span>
+                      </label>
+                    );
+                  })}
                 </div>
 
                 <p className="selected-time" aria-live="polite">
-                  {selectedSlot
-                    ? `Selected time: ${selectedSlot.label}`
-                    : "Select your preferred time."}
+                  {allSlotsBooked
+                    ? "All remaining slots are booked. Please select another date."
+                    : selectedSlot && !selectedTimeBooked
+                      ? `Selected time: ${selectedSlot.label}`
+                      : "Select your preferred time."}
                 </p>
+
+                <button
+                  type="button"
+                  className="availability-refresh"
+                  onClick={availability.refresh}
+                >
+                  Refresh Availability
+                </button>
               </>
             )}
 
-            {selectedTimeExpired && !isSubmitting && (
-              <p className="field-error" role="alert">
-                Your selected time is no longer available. Please select another
-                time.
-              </p>
-            )}
+            {(selectedTimeExpired || selectedTimeBooked) &&
+              !isSubmitting &&
+              !hasPendingSubmission && (
+                <p className="field-error" role="alert">
+                  Your selected time is no longer available. Please select
+                  another time.
+                </p>
+              )}
 
             <FieldError name="appointmentTime" errors={errors} />
           </fieldset>
@@ -492,7 +621,23 @@ export default function AppointmentForm({ settings }) {
       </fieldset>
 
       <div className="appointment-notice">
-        Submitting a request does not confirm your appointment.
+        <strong>Important information</strong>
+
+        <p>
+          Online appointment requests are available for the Lanka, Varanasi
+          branch only.
+        </p>
+
+        <p>
+          Submitting a request does not confirm your appointment. The actual
+          consultation time is subject to availability and confirmation at the
+          hospital reception.
+        </p>
+
+        <p>
+          Appointment fees must be paid at the hospital reception to confirm
+          your appointment. No online payment is required.
+        </p>
       </div>
 
       {Object.values(errors).some(Boolean) && (
@@ -516,9 +661,20 @@ export default function AppointmentForm({ settings }) {
       <button
         type="submit"
         className="primary-button submit-button"
-        disabled={isSubmitting}
+        disabled={
+          isSubmitting ||
+          (!hasPendingSubmission &&
+            (availability.loading ||
+              Boolean(availability.error) ||
+              selectedTimeBooked ||
+              allSlotsBooked))
+        }
       >
-        {isSubmitting ? "Submitting Request..." : "Submit Appointment Request"}
+        {isSubmitting
+          ? "Submitting Request..."
+          : hasPendingSubmission
+            ? "Retry Appointment Request"
+            : "Submit Appointment Request"}
       </button>
 
       <p className="form-note">* Required fields</p>

@@ -461,3 +461,71 @@
   overflow-wrap: anywhere;
   user-select: all;
 }
+
+/* Live appointment availability */
+
+.time-slot {
+  flex-direction: column;
+  gap: 3px;
+}
+
+.time-slot-option.booked {
+  cursor: not-allowed;
+}
+
+.time-slot-option.booked .time-slot,
+.time-slot-option.booked:hover .time-slot {
+  border-color: #fca5a5;
+  background: #fef2f2;
+  color: var(--color-error);
+}
+
+.slot-status {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.availability-refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  margin-top: 12px;
+  padding: 8px 14px;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.availability-refresh:hover:not(:disabled) {
+  background: var(--color-background);
+}
+
+.availability-refresh:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.availability-error {
+  padding: 14px;
+  border: 1px solid #fecaca;
+  border-radius: var(--radius-sm);
+  background: #fef2f2;
+  color: var(--color-error);
+  font-size: 14px;
+}
+
+.availability-error p {
+  margin: 0;
+  color: inherit;
+}
+
+.appointment-notice p {
+  margin: 8px 0 0;
+  color: inherit;
+}

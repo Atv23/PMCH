@@ -18,8 +18,7 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.badRequest().body(
                 Map.of("message",
-                        "Required fields are missing or invalid.")
-        );
+                        "Required fields are missing or invalid."));
     }
 
     @ExceptionHandler(InvalidAppointmentRequestException.class)
@@ -27,8 +26,7 @@ public class GlobalExceptionHandler {
             InvalidAppointmentRequestException exception) {
 
         return ResponseEntity.badRequest().body(
-                Map.of("message", exception.getMessage())
-        );
+                Map.of("message", exception.getMessage()));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
@@ -36,8 +34,7 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.badRequest().body(
                 Map.of("message",
-                        "Invalid request format.")
-        );
+                        "Invalid request format."));
     }
 
     @ExceptionHandler(IdempotencyConflictException.class)
@@ -45,15 +42,16 @@ public class GlobalExceptionHandler {
             IdempotencyConflictException exception) {
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(
-                Map.of("message", exception.getMessage())
-        );
+                Map.of("message", exception.getMessage()));
     }
 
-    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<Map<String, String>> handleInvalidArgument() {
+    @ExceptionHandler(AppointmentSlotUnavailableException.class)
+    public ResponseEntity<Map<String, String>> handleSlotUnavailable(
+            AppointmentSlotUnavailableException exception) {
 
-        return ResponseEntity.badRequest().body(
-                Map.of("message", "Invalid request argument.")
-        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(
+                Map.of(
+                        "code", "SLOT_UNAVAILABLE",
+                        "message", exception.getMessage()));
     }
 }
