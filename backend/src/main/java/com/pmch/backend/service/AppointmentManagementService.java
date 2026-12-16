@@ -9,9 +9,11 @@ import com.pmch.backend.exception.AppointmentModificationException;
 import com.pmch.backend.exception.AppointmentNotFoundException;
 import com.pmch.backend.exception.AppointmentSlotUnavailableException;
 import com.pmch.backend.repository.AppointmentRepository;
+import com.pmch.backend.repository.DoctorAvailabilityBlockRepository;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.SQLException;
@@ -26,15 +28,21 @@ public class AppointmentManagementService {
     private final AppointmentRepository appointmentRepository;
     private final AppointmentValidator appointmentValidator;
     private final AppointmentProperties properties;
+    private final DoctorAvailabilityBlockRepository availabilityBlockRepository;
+    private final SchedulingWriteLock schedulingWriteLock;
 
     public AppointmentManagementService(
             AppointmentRepository appointmentRepository,
             AppointmentValidator appointmentValidator,
-            AppointmentProperties properties) {
+            AppointmentProperties properties,
+            DoctorAvailabilityBlockRepository availabilityBlockRepository,
+            SchedulingWriteLock schedulingWriteLock) {
 
         this.appointmentRepository = appointmentRepository;
         this.appointmentValidator = appointmentValidator;
         this.properties = properties;
+        this.availabilityBlockRepository = availabilityBlockRepository;
+        this.schedulingWriteLock = schedulingWriteLock;
     }
 
     @Transactional(readOnly = true)
@@ -71,10 +79,12 @@ public class AppointmentManagementService {
         return buildResponse(findAppointment(appointmentId));
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public AppointmentManagementResponse reschedule(
             UUID appointmentId,
             OffsetDateTime newAppointmentTime) {
+
+        schedulingWriteLock.acquire();
 
         Appointment appointment = findLockedAppointment(appointmentId);
 
@@ -94,6 +104,11 @@ public class AppointmentManagementService {
         appointmentValidator.validateAppointmentTime(
                 newAppointmentTime,
                 Clock.systemUTC()
+        );
+
+        validateDoctorAvailability(
+                appointment.getDoctorId(),
+                newAppointmentTime
         );
 
         try {
@@ -119,6 +134,26 @@ public class AppointmentManagementService {
         }
 
         return buildResponse(findAppointment(appointmentId));
+    }
+
+    private void validateDoctorAvailability(
+            String doctorId,
+            OffsetDateTime slotStart) {
+
+        OffsetDateTime slotEnd = slotStart.plusMinutes(
+                properties.slotIntervalMinutes()
+        );
+
+        boolean blocked =
+                availabilityBlockRepository.existsActiveBlockForDoctor(
+                        doctorId,
+                        slotStart,
+                        slotEnd
+                );
+
+        if (blocked) {
+            throw new AppointmentSlotUnavailableException();
+        }
     }
 
     private Appointment findAppointment(UUID appointmentId) {
