@@ -10,6 +10,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.util.WebUtils;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 public final class StaffAccessFilter extends OncePerRequestFilter {
 
@@ -46,6 +47,16 @@ public final class StaffAccessFilter extends OncePerRequestFilter {
                 rejectAccess(response);
                 return;
             }
+            String password = request.getParameter("password");
+
+            if (password == null
+                    || password.isEmpty()
+                    || password.getBytes(StandardCharsets.UTF_8).length > 72) {
+
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                response.setHeader("Cache-Control", "no-store");
+                return;
+            }
 
             filterChain.doFilter(request, response);
         }
@@ -61,7 +72,7 @@ public final class StaffAccessFilter extends OncePerRequestFilter {
 
         response.getWriter().write(
                 """
-                {"message":"Preliminary staff access verification required."}
-                """);
+                        {"message":"Preliminary staff access verification required."}
+                        """);
     }
 }

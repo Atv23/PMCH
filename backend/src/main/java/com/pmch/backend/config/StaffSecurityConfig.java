@@ -184,8 +184,11 @@ public class StaffSecurityConfig {
                 .deleteCookies("PMCHSESSION")
 
                 .logoutSuccessHandler(
-                        (request, response, authentication) -> response.setStatus(
-                                HttpServletResponse.SC_NO_CONTENT)));
+                        (request, response, authentication) -> {
+                            response.setHeader("Cache-Control", "no-store");
+                            response.setStatus(
+                                    HttpServletResponse.SC_NO_CONTENT);
+                        }));
 
         http.exceptionHandling(exceptions -> exceptions
 

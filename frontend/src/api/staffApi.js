@@ -116,6 +116,9 @@ export async function loginStaff(username, password) {
       }),
     });
   } catch (error) {
+    if (error instanceof StaffApiError && error.status === 401) {
+      throw new StaffApiError("Invalid username or password.", 401);
+    }
     if (error instanceof StaffApiError && error.status === 403) {
       const accessStatus = await fetchStaffAccessStatus();
 
@@ -174,6 +177,7 @@ export function logoutStaff() {
   if (!logoutInProgress) {
     logoutInProgress = staffWriteRequest("/auth/logout", {
       method: "POST",
+      signal: AbortSignal.timeout(15000),
     }).finally(() => {
       logoutInProgress = null;
     });
