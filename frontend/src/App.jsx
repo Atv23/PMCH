@@ -5,6 +5,7 @@ import Footer from "./components/Footer";
 import HomePage from "./pages/HomePage";
 import AppointmentPage from "./pages/AppointmentPage";
 import ManageAppointmentPage from "./pages/ManageAppointmentPage";
+import StaffPortalPage from "./pages/StaffPortalPage";
 import ScrollToSection from "./components/ScrollToSection";
 
 export default function App() {
@@ -22,6 +23,7 @@ export default function App() {
               path="/appointment/manage"
               element={<ManageAppointmentPage />}
             />
+            <Route path="/staff" element={<StaffPortalPage />} />
             <Route
               path="*"
               element={

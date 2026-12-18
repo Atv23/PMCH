@@ -1,14 +1,47 @@
 import { useRef, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { hospital } from "../config/hospital";
+import { fetchStaffAccount } from "../api/staffApi";
+import StaffAccessModal from "./StaffAccessModal";
 import "./Header.css";
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isStaffAccessOpen, setIsStaffAccessOpen] = useState(false);
+  const [checkingStaffAccount, setCheckingStaffAccount] = useState(false);
+
   const menuButtonRef = useRef(null);
+  const navigate = useNavigate();
 
   function closeMenu() {
     setIsMenuOpen(false);
+  }
+
+  async function handleStaffLoginClick() {
+    if (checkingStaffAccount || isStaffAccessOpen) {
+      return;
+    }
+
+    closeMenu();
+    setCheckingStaffAccount(true);
+
+    try {
+      await fetchStaffAccount();
+      navigate("/staff");
+    } catch {
+      setIsStaffAccessOpen(true);
+    } finally {
+      setCheckingStaffAccount(false);
+    }
+  }
+
+  function handleStaffAccessAuthorized() {
+    setIsStaffAccessOpen(false);
+    navigate("/staff");
+  }
+
+  function handleStaffAccessCancel() {
+    setIsStaffAccessOpen(false);
   }
 
   function handleKeyDown(event) {
@@ -133,8 +166,36 @@ export default function Header() {
           <Link to="/#contact" onClick={closeMenu}>
             Contact Us
           </Link>
+          <button
+            type="button"
+            className="staff-login-nav-button"
+            onClick={handleStaffLoginClick}
+            disabled={checkingStaffAccount}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="5" y="11" width="14" height="10" rx="2" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+              <path d="M12 15v2" />
+            </svg>
+
+            <span>Staff Login</span>
+          </button>
         </nav>
       </div>
+      {isStaffAccessOpen && (
+        <StaffAccessModal
+          onAuthorized={handleStaffAccessAuthorized}
+          onCancel={handleStaffAccessCancel}
+        />
+      )}
     </header>
   );
 }

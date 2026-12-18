@@ -2,6 +2,8 @@ package com.pmch.backend.config;
 
 import com.pmch.backend.security.StaffLoginRateLimiter;
 import com.pmch.backend.security.StaffLoginRateLimitFilter;
+import com.pmch.backend.security.StaffAccessService;
+import com.pmch.backend.security.StaffAccessFilter;
 
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -29,11 +31,9 @@ import java.io.IOException;
 @EnableWebSecurity
 public class StaffSecurityConfig {
 
-    private static final String LOGIN_URL =
-            "/api/staff/auth/login";
+    private static final String LOGIN_URL = "/api/staff/auth/login";
 
-    private static final String LOGOUT_URL =
-            "/api/staff/auth/logout";
+    private static final String LOGOUT_URL = "/api/staff/auth/logout";
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -42,11 +42,9 @@ public class StaffSecurityConfig {
 
     @Bean
     public UserDetailsService staffUserDetailsService(
-            @Value("${pmch.staff.doctor-password-hash}")
-            String doctorPasswordHash,
+            @Value("${pmch.staff.doctor-password-hash}") String doctorPasswordHash,
 
-            @Value("${pmch.staff.reception-password-hash}")
-            String receptionPasswordHash) {
+            @Value("${pmch.staff.reception-password-hash}") String receptionPasswordHash) {
 
         validatePasswordHash(doctorPasswordHash);
         validatePasswordHash(receptionPasswordHash);
@@ -67,17 +65,14 @@ public class StaffSecurityConfig {
                 User.withUsername("reception")
                         .password(receptionPasswordHash)
                         .roles("RECEPTION")
-                        .build()
-        );
+                        .build());
     }
 
     @Bean
     public StaffLoginRateLimiter staffLoginRateLimiter(
-            @Value("${pmch.staff.login.max-attempts}")
-            int maxAttempts,
+            @Value("${pmch.staff.login.max-attempts}") int maxAttempts,
 
-            @Value("${pmch.staff.login.window-minutes}")
-            int windowMinutes) {
+            @Value("${pmch.staff.login.window-minutes}") int windowMinutes) {
 
         return new StaffLoginRateLimiter(
                 maxAttempts,
@@ -89,7 +84,8 @@ public class StaffSecurityConfig {
     public SecurityFilterChain staffSecurityFilterChain(
             HttpSecurity http,
             StaffLoginRateLimiter rateLimiter,
-            UserDetailsService staffUserDetailsService)
+            UserDetailsService staffUserDetailsService,
+            StaffAccessService accessService)
             throws Exception {
 
         http.securityMatcher("/api/staff/**");
@@ -100,7 +96,13 @@ public class StaffSecurityConfig {
 
                 .requestMatchers(
                         HttpMethod.GET,
-                        "/api/staff/auth/csrf")
+                        "/api/staff/auth/csrf",
+                        "/api/staff/auth/access")
+                .permitAll()
+
+                .requestMatchers(
+                        HttpMethod.POST,
+                        "/api/staff/auth/access")
                 .permitAll()
 
                 .requestMatchers(
@@ -131,8 +133,7 @@ public class StaffSecurityConfig {
                 .hasRole("DOCTOR")
 
                 .anyRequest()
-                .denyAll()
-        );
+                .denyAll());
 
         http.csrf(csrf -> csrf
                 .csrfTokenRepository(
@@ -143,26 +144,28 @@ public class StaffSecurityConfig {
                 .sessionCreationPolicy(
                         SessionCreationPolicy.IF_REQUIRED)
 
-                .sessionFixation(fixation ->
-                        fixation.changeSessionId())
-        );
+                .sessionFixation(fixation -> fixation.changeSessionId()));
 
         http.formLogin(form -> form
 
                 .loginProcessingUrl(LOGIN_URL)
 
                 .successHandler(
-                        (request, response, authentication) ->
-                                response.setStatus(
-                                        HttpServletResponse.SC_NO_CONTENT))
+                        (request, response, authentication) -> {
+
+                            accessService.clearAccess(request);
+
+                            response.setHeader("Cache-Control", "no-store");
+
+                            response.setStatus(
+                                    HttpServletResponse.SC_NO_CONTENT);
+                        })
 
                 .failureHandler(
-                        (request, response, exception) ->
-                                writeError(
-                                        response,
-                                        HttpServletResponse.SC_UNAUTHORIZED,
-                                        "Invalid username or password."))
-        );
+                        (request, response, exception) -> writeError(
+                                response,
+                                HttpServletResponse.SC_UNAUTHORIZED,
+                                "Invalid username or password.")));
 
         http.logout(logout -> logout
 
@@ -175,31 +178,30 @@ public class StaffSecurityConfig {
                 .deleteCookies("PMCHSESSION")
 
                 .logoutSuccessHandler(
-                        (request, response, authentication) ->
-                                response.setStatus(
-                                        HttpServletResponse.SC_NO_CONTENT))
-        );
+                        (request, response, authentication) -> response.setStatus(
+                                HttpServletResponse.SC_NO_CONTENT)));
 
         http.exceptionHandling(exceptions -> exceptions
 
                 .authenticationEntryPoint(
-                        (request, response, exception) ->
-                                writeError(
-                                        response,
-                                        HttpServletResponse.SC_UNAUTHORIZED,
-                                        "Staff authentication required."))
+                        (request, response, exception) -> writeError(
+                                response,
+                                HttpServletResponse.SC_UNAUTHORIZED,
+                                "Staff authentication required."))
 
                 .accessDeniedHandler(
-                        (request, response, exception) ->
-                                writeError(
-                                        response,
-                                        HttpServletResponse.SC_FORBIDDEN,
-                                        "Access denied."))
-        );
+                        (request, response, exception) -> writeError(
+                                response,
+                                HttpServletResponse.SC_FORBIDDEN,
+                                "Access denied.")));
 
         http.addFilterBefore(
                 new StaffLoginRateLimitFilter(rateLimiter),
                 UsernamePasswordAuthenticationFilter.class);
+
+        http.addFilterBefore(
+                new StaffAccessFilter(accessService),
+                StaffLoginRateLimitFilter.class);
 
         http.httpBasic(AbstractHttpConfigurer::disable);
         http.rememberMe(AbstractHttpConfigurer::disable);
@@ -214,8 +216,7 @@ public class StaffSecurityConfig {
             HttpSecurity http)
             throws Exception {
 
-        http.authorizeHttpRequests(auth ->
-                auth.anyRequest().permitAll());
+        http.authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
 
         http.csrf(AbstractHttpConfigurer::disable);
         http.formLogin(AbstractHttpConfigurer::disable);

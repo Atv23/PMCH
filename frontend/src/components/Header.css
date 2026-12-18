@@ -252,3 +252,65 @@
     background: rgb(255 255 255 / 15%);
   }
 }
+
+/* Restricted staff access */
+
+.main-nav .staff-login-nav-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 8px;
+  min-height: 36px;
+  margin-left: auto;
+  padding: 8px 16px;
+  border: 1px solid rgb(255 255 255 / 65%);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.staff-login-nav-button svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.main-nav .staff-login-nav-button:hover {
+  background: rgb(255 255 255 / 12%);
+}
+
+.main-nav .staff-login-nav-button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+
+@media (min-width: 769px) and (max-width: 1000px) {
+  .main-nav a {
+    padding-inline: 12px;
+  }
+
+  .main-nav .staff-login-nav-button {
+    padding-inline: 12px;
+  }
+}
+
+@media (max-width: 768px) {
+  .main-nav .staff-login-nav-button {
+    justify-content: flex-start;
+    align-self: flex-start;
+    min-height: 44px;
+    margin: 8px 0;
+    padding: 10px 16px;
+  }
+}
+
+.main-nav .staff-login-nav-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
