@@ -4,6 +4,7 @@ import com.pmch.backend.security.StaffLoginRateLimiter;
 import com.pmch.backend.security.StaffLoginRateLimitFilter;
 import com.pmch.backend.security.StaffAccessService;
 import com.pmch.backend.security.StaffAccessFilter;
+import com.pmch.backend.security.PublicAppointmentRateLimitFilter;
 
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -205,12 +206,12 @@ public class StaffSecurityConfig {
                                 "Access denied.")));
 
         http.addFilterBefore(
-                new StaffLoginRateLimitFilter(rateLimiter),
+                new StaffAccessFilter(accessService),
                 UsernamePasswordAuthenticationFilter.class);
 
         http.addFilterBefore(
-                new StaffAccessFilter(accessService),
-                StaffLoginRateLimitFilter.class);
+                new StaffLoginRateLimitFilter(rateLimiter),
+                StaffAccessFilter.class);
 
         http.httpBasic(AbstractHttpConfigurer::disable);
         http.rememberMe(AbstractHttpConfigurer::disable);
@@ -222,10 +223,17 @@ public class StaffSecurityConfig {
     @Bean
     @Order(2)
     public SecurityFilterChain publicSecurityFilterChain(
-            HttpSecurity http)
+            HttpSecurity http,
+            @Value("${pmch.public.rate-limit.read-attempts}") int readAttempts,
+            @Value("${pmch.public.rate-limit.write-attempts}") int writeAttempts,
+            @Value("${pmch.public.rate-limit.window-minutes}") int windowMinutes)
             throws Exception {
 
         http.authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
+
+        http.addFilterBefore(
+                new PublicAppointmentRateLimitFilter(readAttempts, writeAttempts, windowMinutes),
+                UsernamePasswordAuthenticationFilter.class);
 
         http.csrf(AbstractHttpConfigurer::disable);
         http.formLogin(AbstractHttpConfigurer::disable);

@@ -30,14 +30,14 @@ public class AppointmentCleanupService {
                         @Value("${pmch.cleanup.retention-hours}") int retentionHours,
                         @Value("${pmch.cleanup.availability-retention-hours}") int availabilityRetentionHours) {
 
-                if (retentionHours <= 0) {
+                if (retentionHours < 12) {
                         throw new IllegalArgumentException(
-                                        "Appointment retention hours must be positive.");
+                                        "Appointment retention hours must be at least 12.");
                 }
 
-                if (availabilityRetentionHours <= 0) {
+                if (availabilityRetentionHours < 12) {
                         throw new IllegalArgumentException(
-                                        "Availability retention hours must be positive.");
+                                        "Availability retention hours must be at least 12.");
                 }
 
                 this.appointmentRepository = appointmentRepository;

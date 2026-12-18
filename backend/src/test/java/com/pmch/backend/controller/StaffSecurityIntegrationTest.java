@@ -127,6 +127,27 @@ class StaffSecurityIntegrationTest {
     }
 
     @Test
+    void shouldCountMalformedPasswordsTowardsLoginRateLimit() throws Exception {
+        MockHttpSession session = newSession();
+        authorize(session);
+        String token = csrf(session);
+        for (String password : new String[]{null, "", "a".repeat(73), "", "a".repeat(73)}) {
+            var request = post("/api/staff/auth/login")
+                    .servletPath("/api/staff/auth/login").session(session).with(client())
+                    .header("X-CSRF-TOKEN", token)
+                    .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                    .param("username", "doctor");
+            if (password != null) request.param("password", password);
+            mockMvc.perform(request).andExpect(status().isUnauthorized());
+        }
+        mockMvc.perform(post("/api/staff/auth/login")
+                        .servletPath("/api/staff/auth/login").session(session).with(client())
+                        .header("X-CSRF-TOKEN", token)
+                        .param("username", "doctor").param("password", DOCTOR_PASSWORD))
+                .andExpect(status().isTooManyRequests());
+    }
+
+    @Test
     void receptionCanViewDashboardsButCannotModifyAvailability() throws Exception {
         MockHttpSession session = newSession();
         login(session, "reception", RECEPTION_PASSWORD);

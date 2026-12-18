@@ -244,6 +244,19 @@ class DatabasePermissionTests {
     }
 
     @Test
+    void applicationCannotAcknowledgeUnreadAppointment() throws SQLException {
+        UUID id = createAppointment();
+        try (Connection connection = app()) {
+            assertRejected(connection,
+                    "UPDATE public.appointment_requests SET read_status = TRUE WHERE appointment_id = '" + id + "'", DENIED);
+        }
+        assertNull(getTimestamp(id, "picked_up_at"));
+        assertNull(getTimestamp(id, "last_acknowledged_at"));
+        assertEquals("ACKNOWLEDGED", acknowledge(id));
+        assertNotNull(getTimestamp(id, "picked_up_at"));
+    }
+
+    @Test
     void applicationHasReadStatusUpdatePrivilege() throws SQLException {
         try (Connection connection = app();
              Statement statement = connection.createStatement();
