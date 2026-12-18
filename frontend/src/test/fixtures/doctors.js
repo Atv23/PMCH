@@ -1,12 +1,12 @@
 export const doctors = [
   {
-    id: 'DOC001',
-    name: 'Demo Doctor A',
-    specialization: 'Obstetrics and Gynaecology',
+    id: "DOC001",
+    name: "Dr. Pragya Pandey",
+    specialization: "Obstetrics and Gynaecology",
   },
   {
-    id: 'DOC002',
-    name: 'Demo Doctor B',
-    specialization: 'Paediatrics',
+    id: "DOC002",
+    name: "Dr. Madhukar Pandey",
+    specialization: "Paediatrics",
   },
 ];
