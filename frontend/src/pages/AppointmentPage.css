@@ -129,9 +129,9 @@
   .manage-appointment-button {
     width: 100%;
   }
+}
 
-
-  /* Doctor unavailability and hospital closures */
+/* Doctor unavailability and hospital closures */
 
 .time-slot-option.unavailable {
   cursor: not-allowed;

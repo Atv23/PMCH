@@ -1,7 +1,7 @@
-
 package com.pmch.backend.service;
 
 import com.pmch.backend.repository.AppointmentRepository;
+import com.pmch.backend.repository.DoctorAvailabilityBlockRepository;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,41 +13,63 @@ import org.springframework.stereotype.Service;
 @Service
 public class AppointmentCleanupService {
 
-    private static final Logger logger =
-            LoggerFactory.getLogger(
-                    AppointmentCleanupService.class
-            );
+        private static final Logger logger = LoggerFactory.getLogger(
+                        AppointmentCleanupService.class);
 
-    private final AppointmentRepository appointmentRepository;
-    private final int retentionHours;
+        private final AppointmentRepository appointmentRepository;
 
-    public AppointmentCleanupService(
-            AppointmentRepository appointmentRepository,
-            @Value("${pmch.cleanup.retention-hours}")
-            int retentionHours) {
+        private final DoctorAvailabilityBlockRepository availabilityBlockRepository;
 
-        if (retentionHours <= 0) {
-            throw new IllegalArgumentException(
-                    "Appointment retention hours must be positive."
-            );
+        private final int retentionHours;
+
+        private final int availabilityRetentionHours;
+
+        public AppointmentCleanupService(
+                        AppointmentRepository appointmentRepository,
+                        DoctorAvailabilityBlockRepository availabilityBlockRepository,
+                        @Value("${pmch.cleanup.retention-hours}") int retentionHours,
+                        @Value("${pmch.cleanup.availability-retention-hours}") int availabilityRetentionHours) {
+
+                if (retentionHours <= 0) {
+                        throw new IllegalArgumentException(
+                                        "Appointment retention hours must be positive.");
+                }
+
+                if (availabilityRetentionHours <= 0) {
+                        throw new IllegalArgumentException(
+                                        "Availability retention hours must be positive.");
+                }
+
+                this.appointmentRepository = appointmentRepository;
+                this.availabilityBlockRepository = availabilityBlockRepository;
+                this.retentionHours = retentionHours;
+                this.availabilityRetentionHours = availabilityRetentionHours;
         }
 
-        this.appointmentRepository = appointmentRepository;
-        this.retentionHours = retentionHours;
-    }
+        @Scheduled(fixedDelayString = "${pmch.cleanup.interval-ms}")
+        public void cleanupExpiredAppointments() {
 
-    @Scheduled(fixedDelayString = "${pmch.cleanup.interval-ms}")
-    public void cleanupExpiredAppointments() {
+                int deletedCount = appointmentRepository
+                                .deleteExpiredReadAppointments(retentionHours);
 
-        int deletedCount =
-                appointmentRepository
-                        .deleteExpiredReadAppointments(retentionHours);
-
-        if (deletedCount > 0) {
-            logger.info(
-                    "Appointment cleanup completed. Deleted requests: {}",
-                    deletedCount
-            );
+                if (deletedCount > 0) {
+                        logger.info(
+                                        "Appointment cleanup completed. Deleted requests: {}",
+                                        deletedCount);
+                }
         }
-    }
+
+        @Scheduled(fixedDelayString = "${pmch.cleanup.interval-ms}")
+        public void cleanupExpiredAvailabilityBlocks() {
+
+                int deletedCount = availabilityBlockRepository
+                                .deleteExpiredAvailabilityBlocks(
+                                                availabilityRetentionHours);
+
+                if (deletedCount > 0) {
+                        logger.info(
+                                        "Availability cleanup completed. Deleted blocks: {}",
+                                        deletedCount);
+                }
+        }
 }
