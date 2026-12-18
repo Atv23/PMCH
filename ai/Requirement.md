@@ -1,8 +1,8 @@
 # Hospital Appointment Application --- Requirements
 
 > **Document:** `Requirement.md`\
-> **Document version:** 0.5\
-> **Last updated:** 10 December 2026\
+> **Document version:** 0.6\
+> **Last updated:** 18 December 2026\
 > **Status:** Revised local development requirements\
 > **Purpose:** Portable project context for future ChatGPT sessions and
 > ongoing requirements updates.
@@ -88,12 +88,11 @@ at the hospital are not yet known.
 
 ## 4. Vendor Integration Requirements
 
-- Direct PostgreSQL access, not REST delivery.
-- Dedicated `pmch_vendor` login; SELECT on `vendor.appointment_requests` only for appointment retrieval. Expose exactly appointment_id, patient_id, first_name, last_name, appointment_time, doctor_id, read_status. Both unread and acknowledged requests remain visible until cleanup. Internal timestamps are excluded.
-- Use appointment UUID as the vendor import deduplication key. Import durably before acknowledging; failed import must leave the request unread.
-- `vendor.acknowledge_appointment(uuid)` returns `ACKNOWLEDGED`, `ALREADY_ACKNOWLEDGED`, or `NOT_FOUND` (missing or cleaned up). Repeated calls preserve first pickup. Pickup is not appointment confirmation.
-- No vendor insert, delete, arbitrary update, status reset or timestamp manipulation. Separate migration owner and application runtime accounts. Runtime may insert approved fields, read requests and execute controlled cleanup, but not directly delete or update requests.
-- Production connectivity and actual vendor compatibility require confirmation before deployment.
+- Vendor reads PostgreSQL directly, not through REST APIs.
+- Required fields: PatientId, first name, last name, AppointmentTime, DoctorId, ReadStatus.
+- ReadStatus is a per-request boolean, initially false. Vendor marks it true after reading the request; this authorizes subsequent cleanup, not appointment confirmation.
+- Use a restricted database account/view and allow only approved status updates. A unique appointment ID is an internal request key and may be exposed for precise row updates.
+- Production connectivity and permissions are deployment tasks, not local development blockers.
 
 ## 5. Patient Identity and Patient ID
 
@@ -333,7 +332,7 @@ The current technical design uses a 16-character Crockford Base32 HMAC Patient I
 
 The retention period defaults to 12 hours and the cleanup execution interval defaults to 5 minutes.
 
-Production security, network-level database restrictions, actual vendor compatibility, connectivity, backup handling, doctor configuration and hosting remain outstanding.
+Production security, restricted database permissions, connectivity, backup handling, doctor configuration and hosting remain outstanding implementation or deployment tasks.
 
 International mobile number support may be considered later if required.
 
@@ -376,8 +375,23 @@ Do not reopen settled identity, email or mobile-storage decisions.
 
 **0.4 — 9 December 2026:** Confirm official hospital website scope, provisional configurable scheduling, visible appointment reference, responsive navigation and branding direction, and revised eight-checkpoint roadmap.
 
-**0.5 — 10 December 2026:** Confirm restricted vendor view, UUID acknowledgement and deduplication contract, separate database roles and controlled application cleanup. The cleanup function accepts positive whole-hour retention supplied by the backend; a compromised runtime could request a shorter positive period but cannot delete unread requests through it.
-
 **Document maintenance:** Update the version, date, confirmed decisions,
 and change log whenever requirements or design decisions change. Keep
 unresolved items in the Open Points section until explicitly confirmed.
+
+## 17. Confirmed revisions through CP7 (v0.6)
+
+This section supersedes conflicting earlier requirements. Earlier sections remain historical context.
+
+- Vendor contract confirmed in v0.5 (10 December): restricted vendor view, UUID deduplication and acknowledgement after durable import, separate migration/runtime/vendor roles and controlled cleanup. Current vendor view exposes appointment_id, patient_id, first_name, last_name, appointment_time, doctor_id, read_status, old_appointment_time and appointment_cancelled_time. No internal audit timestamps. Pickup is not confirmation. Patient cancellation/rescheduling changes must be made available to vendor; preserve first pickup, track latest acknowledgement, and reset unread status when applicable. No direct vendor mutation beyond approved acknowledgement.
+- Appointment data model extends original table with idempotency key (retry deduplication while retained), original appointment time (initial preference), old appointment time (previous preference), cancellation time (cancellation marker), latest acknowledgement timestamp (retention clock). All share temporary request retention; no separate permanent registry. Cleanup only read requests with past appointment time and latest acknowledgement at least configured retention old; minimum 12 hours. Never automatically delete unread requests.
+- Backend scheduling is authoritative: Asia/Kolkata, regular 10:00–16:00, Sunday 11:00–13:00, 15-minute slots, 30-minute booking lead, 3-day advance setting, 180-minute modification lead. DOC001 Dr. Pragya Pandey, obstetrics/gynaecology; DOC002 Dr. Madhukar Pandey, paediatrics. No frontend fallback. Appointment requests are not confirmations.
+- Staff Login at far right of header, not footer. Shared preliminary password popup grants five-minute server-side access to role login; separate BCrypt-protected doctor and reception accounts, server sessions with 30-minute inactivity, CSRF and independent rate limits. Not MFA. Logout on navigation outside staff portal within website; both passwords required again. External navigation/closure cannot guarantee logout. Independent sessions must remain isolated.
+- Both staff roles view chronological appointments, default today, date/doctor/status filters, manual refresh, patient name/ID and appointment details. Both view availability and staff-only reasons. Reception read-only; doctor creates/removes full-day, partial-day and multi-day blocks for either doctor or hospital-wide, including beyond booking window. Existing affected appointments remain intact and are highlighted by derived indicator. No staff appointment modification, payment management or permanent patient history.
+- Availability table fields: id UUID (block identity), doctor_id nullable (null hospital-wide), start_time/end_time (blocked interval), optional reason (staff-only explanation), created_by/created_at (creation audit), removed_by/removed_at (irreversible removal audit). Retain active future/ongoing blocks; permanently delete expired blocks 12 hours after end and removed blocks 12 hours after removal, even for future scheduled blocks. Controlled cleanup only; no direct runtime DELETE or vendor access. No indefinite history.
+- Prevent booking/rescheduling into overlapping blocks including concurrent writes. Unavailable grey and disabled, booked red and disabled; unavailable takes precedence if both. Cancellation remains possible.
+- CP8 production deployment and actual vendor connectivity next. Hospital approval, encrypted transport, network restrictions, backups, privacy and abuse protection remain mandatory before real patient data.
+
+**Change log 0.5 — 10 December 2026:** Restricted vendor contract, separate roles and controlled cleanup.
+
+**Change log 0.6 — 18 December 2026:** Appointment lifecycle, updated scheduling and retention, staff portal, availability management and audit/retention rules.

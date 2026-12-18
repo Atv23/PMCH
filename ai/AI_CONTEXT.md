@@ -2,7 +2,7 @@
 
 > Read this file first when continuing work on this repository in a new ChatGPT session.
 >
-> Last reviewed: 10 December 2026
+> Last reviewed: 18 December 2026
 
 ## 1. Repository and project
 
@@ -31,9 +31,9 @@ The checkpoint is the source of truth for **what has actually been implemented**
 
 PMCH is the official hospital website under development. Its appointment subsystem is a temporary request collection and forwarding workflow, not a permanent patient registry. UI inputs: first name, last name, mobile number, doctor and requested appointment time. No email. Generate a deterministic HMAC-SHA256 Patient ID from normalized name and mobile; never persist mobile or a permanent mapping. Changed name/mobile may generate a new ID. Identical inputs are not proof of unique medical identity.
 
-Vendor reads PostgreSQL directly through `vendor.appointment_requests`, exposing the approved fields and appointment UUID. Acknowledge only after durable import using `vendor.acknowledge_appointment(uuid)`; deduplicate by UUID. ReadStatus is per request and authorizes deletion after a configurable retention period, defaulting to 12 hours from first read. Unread requests remain. Read is not appointment confirmation.
+Vendor reads PostgreSQL directly through `vendor.appointment_requests`, exposing the approved fields and appointment UUID. Acknowledge only after durable import using `vendor.acknowledge_appointment(uuid)`; deduplicate by UUID. ReadStatus is per request and authorizes deletion after a configurable retention period, minimum 12 hours from latest acknowledgement, and only after appointment time has passed. Unread requests remain. Read is not appointment confirmation.
 
-The implemented design uses a single temporary appointment_requests table, a 16-character Crockford Base32 HMAC-based Patient ID, a database-managed first-read timestamp and scheduled backend cleanup.
+The implemented design uses a single temporary appointment_requests table, a 16-character Crockford Base32 HMAC-based Patient ID, a database-managed first-read timestamp and scheduled backend cleanup. Staff portal uses preliminary access verification, role-based server sessions and doctor availability blocks with controlled retention.
 
 ## 4. Technology and current implementation
 
@@ -101,7 +101,7 @@ After every developer push, inspect the latest remote commit and report findings
 
 - Work incrementally. Give one practical next step and wait for its result when appropriate. Prefer source review and automated tests over repetitive manual checks. For substantial multi-part file edits provide complete replacements; otherwise give exact search anchors and replacement code. Do not introduce an empty first line in supplied code.
 - Do not start frontend or hosting work ahead of the agreed backend milestone unless the developer changes priority.
-- Keep development local for now. Domain registration and production hosting are deliberately deferred and do not block coding.
+- CP8 is the production deployment milestone; use dummy data until security, vendor connectivity and hospital approval are verified.
 - Use dummy patient data only during development.
 - Never commit database passwords, credentials, API keys, or real patient data.
 - Keep backend secrets out of frontend code.
@@ -110,7 +110,7 @@ After every developer push, inspect the latest remote commit and report findings
 - Use deterministic HMAC identity as specified in Requirement.md; no permanent patient lookup or mobile storage. Keep the key private and stable; do not log raw mobile or request payloads.
 - Keep vendor pickup/read status separate from hospital appointment confirmation.
 - Do not modify a Flyway migration that has already been applied. Add a new versioned migration (V2, V3, etc.) for schema changes.
-- The current V2 schema does not contain a general updated_at column. Cleanup must use the first-read timestamp, not submission time.
+- Preserve first pickup; cleanup uses latest acknowledgement and past appointment time. V14 enforces minimum 12-hour retention. Availability blocks expire 12 hours after end or removal. Never automatically delete unread requests.
 - Never regenerate PATIENT_ID_SECRET casually. Changing the secret or identity normalization algorithm changes generated Patient IDs.
 - Run integration tests only against the disposable local `pmch_test_db` containing dummy data; use explicit datasource and Flyway URLs. See docs/psql.md.
 - Reducing the configured retention period may make existing read requests immediately eligible for deletion.
@@ -133,3 +133,7 @@ At the end of each major checkpoint (not at intermediate steps):
 - Commit and push documentation separately after implementation verification and remote review.
 
 When starting a new session, do not ask the developer to repeat information already documented here or in the latest checkpoint. Verify the live files first.
+
+## 10. Current testing exception
+
+Developer explicitly deferred adding, updating and running automated tests until production deployment and vendor unblocking. Record skipped tests and stale test compilation as debt, not success. Essential deployment smoke checks and security verification remain mandatory. Staff credential hashes are backend-only; rotate exposed credentials before production. Preserve PATIENT_ID_SECRET. Agree purpose, retention and deletion of every new persistent table/field before implementation; indefinite business-data retention requires explicit approval.
