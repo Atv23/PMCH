@@ -114,4 +114,29 @@ public interface AppointmentRepository
             @Param("appointmentId") UUID appointmentId,
             @Param("newAppointmentTime") OffsetDateTime newAppointmentTime,
             @Param("leadMinutes") int leadMinutes);
+
+    @Query(value = """
+            SELECT *
+            FROM public.appointment_requests
+            WHERE appointment_time >= :startTime
+              AND appointment_time < :endTime
+              AND (:doctorId = 'ALL' OR doctor_id = :doctorId)
+              AND (
+                  :status = 'ALL'
+                  OR (
+                      :status = 'REQUESTED'
+                      AND appointment_cancelled_time IS NULL
+                  )
+                  OR (
+                      :status = 'CANCELLED'
+                      AND appointment_cancelled_time IS NOT NULL
+                  )
+              )
+            ORDER BY appointment_time, doctor_id, appointment_id
+            """, nativeQuery = true)
+    List<Appointment> findStaffAppointments(
+            @Param("startTime") OffsetDateTime startTime,
+            @Param("endTime") OffsetDateTime endTime,
+            @Param("doctorId") String doctorId,
+            @Param("status") String status);
 }
