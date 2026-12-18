@@ -129,4 +129,26 @@
   .manage-appointment-button {
     width: 100%;
   }
+
+
+  /* Doctor unavailability and hospital closures */
+
+.time-slot-option.unavailable {
+  cursor: not-allowed;
+}
+
+.time-slot-option.unavailable .time-slot,
+.time-slot-option.unavailable input:disabled + .time-slot,
+.time-slot-option.unavailable:hover .time-slot {
+  background: #e5e7eb;
+  border-color: #d1d5db;
+  color: #6b7280;
+  cursor: not-allowed;
+  box-shadow: none;
+  opacity: 1;
+}
+
+.time-slot-option.unavailable .slot-status {
+  color: #6b7280;
+  font-weight: 600;
 }

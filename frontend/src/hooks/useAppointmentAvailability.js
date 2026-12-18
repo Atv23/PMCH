@@ -27,7 +27,7 @@ export default function useAppointmentAvailability(
 
     async function loadAvailability() {
       try {
-        const bookedSlots = await fetchAppointmentAvailability(
+        const availability = await fetchAppointmentAvailability(
           doctorId,
           date,
           controller.signal,
@@ -36,7 +36,8 @@ export default function useAppointmentAvailability(
         if (!controller.signal.aborted) {
           setResult({
             key: requestKey,
-            bookedSlots,
+            bookedSlots: availability.bookedSlots,
+            unavailableSlots: availability.unavailableSlots,
             error: "",
           });
         }
@@ -45,6 +46,7 @@ export default function useAppointmentAvailability(
           setResult({
             key: requestKey,
             bookedSlots: [],
+            unavailableSlots: [],
             error:
               "Unable to retrieve appointment availability. Please try again.",
           });
@@ -66,6 +68,7 @@ export default function useAppointmentAvailability(
 
   return {
     bookedSlots: currentResult?.bookedSlots ?? [],
+    unavailableSlots: currentResult?.unavailableSlots ?? [],
     loading: Boolean(enabled && !currentResult),
     error: currentResult?.error ?? "",
     ready: Boolean(currentResult && !currentResult.error),

@@ -3,11 +3,7 @@ const REQUEST_TIMEOUT_MS = 15000;
 
 const TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 
-export async function fetchAppointmentAvailability(
-  doctorId,
-  date,
-  signal,
-) {
+export async function fetchAppointmentAvailability(doctorId, date, signal) {
   const controller = new AbortController();
 
   function abortRequest() {
@@ -28,17 +24,14 @@ export async function fetchAppointmentAvailability(
       date,
     });
 
-    const response = await fetch(
-      `${AVAILABILITY_ENDPOINT}?${params}`,
-      {
-        method: "GET",
-        headers: {
-          Accept: "application/json",
-        },
-        cache: "no-store",
-        signal: controller.signal,
+    const response = await fetch(`${AVAILABILITY_ENDPOINT}?${params}`, {
+      method: "GET",
+      headers: {
+        Accept: "application/json",
       },
-    );
+      cache: "no-store",
+      signal: controller.signal,
+    });
 
     if (!response.ok) {
       throw new Error("Unable to retrieve appointment availability.");
@@ -50,15 +43,21 @@ export async function fetchAppointmentAvailability(
       result?.doctorId !== doctorId ||
       result?.date !== date ||
       !Array.isArray(result?.bookedSlots) ||
+      !Array.isArray(result?.unavailableSlots) ||
       !result.bookedSlots.every(
-        (slot) =>
-          typeof slot === "string" && TIME_PATTERN.test(slot),
+        (slot) => typeof slot === "string" && TIME_PATTERN.test(slot),
+      ) ||
+      !result.unavailableSlots.every(
+        (slot) => typeof slot === "string" && TIME_PATTERN.test(slot),
       )
     ) {
       throw new Error("Invalid appointment availability response.");
     }
 
-    return result.bookedSlots;
+    return {
+      bookedSlots: result.bookedSlots,
+      unavailableSlots: result.unavailableSlots,
+    };
   } finally {
     clearTimeout(timeout);
     signal?.removeEventListener("abort", abortRequest);

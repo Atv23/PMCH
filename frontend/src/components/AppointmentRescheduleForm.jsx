@@ -34,8 +34,7 @@ export default function AppointmentRescheduleForm({
 
   const slots = generateTimeSlots(date, settings);
 
-  const validDate =
-    Boolean(date) && date >= today && date <= maximumDate;
+  const validDate = Boolean(date) && date >= today && date <= maximumDate;
 
   const availability = useAppointmentAvailability(
     appointment.doctorId,
@@ -44,6 +43,9 @@ export default function AppointmentRescheduleForm({
   );
 
   const bookedSlots = new Set(availability.bookedSlots);
+  const unavailableSlots = new Set(availability.unavailableSlots);
+
+  const blockedSlots = new Set([...bookedSlots, ...unavailableSlots]);
 
   const selectedSlot = slots.find((slot) => slot.value === time);
 
@@ -52,7 +54,7 @@ export default function AppointmentRescheduleForm({
     validDate &&
     availability.ready &&
     Boolean(selectedSlot) &&
-    !bookedSlots.has(time);
+    !blockedSlots.has(time);
 
   function handleDateChange(event) {
     setDate(event.target.value);
@@ -67,11 +69,7 @@ export default function AppointmentRescheduleForm({
       return;
     }
 
-    const appointmentTime = buildAppointmentDateTime(
-      date,
-      time,
-      settings,
-    );
+    const appointmentTime = buildAppointmentDateTime(date, time, settings);
 
     if (
       !window.confirm(
@@ -93,8 +91,8 @@ export default function AppointmentRescheduleForm({
       <h2>Reschedule Appointment</h2>
 
       <p>
-        Select a new appointment date and time. Your patient details
-        and doctor will remain unchanged.
+        Select a new appointment date and time. Your patient details and doctor
+        will remain unchanged.
       </p>
 
       <fieldset className="form-section" disabled={busy}>
@@ -117,10 +115,7 @@ export default function AppointmentRescheduleForm({
         <fieldset className="time-selection">
           <legend>
             New appointment time (
-            {settings.timezone === "Asia/Kolkata"
-              ? "IST"
-              : settings.timezone}
-            )
+            {settings.timezone === "Asia/Kolkata" ? "IST" : settings.timezone})
           </legend>
 
           {!date && (
@@ -131,8 +126,8 @@ export default function AppointmentRescheduleForm({
 
           {date && (!validDate || slots.length === 0) && (
             <p className="time-placeholder">
-              No remaining appointment slots for this date.
-              Please select another date.
+              No remaining appointment slots for this date. Please select
+              another date.
             </p>
           )}
 
@@ -161,29 +156,33 @@ export default function AppointmentRescheduleForm({
               <div className="time-slot-grid">
                 {slots.map((slot) => {
                   const isBooked = bookedSlots.has(slot.value);
+                  const isUnavailable = unavailableSlots.has(slot.value);
+                  const isBlocked = isBooked || isUnavailable;
 
                   return (
                     <label
                       key={slot.value}
                       className={`time-slot-option ${
-                        isBooked ? "booked" : ""
+                        isUnavailable ? "unavailable" : isBooked ? "booked" : ""
                       }`}
                     >
                       <input
                         type="radio"
                         name="reschedule-time"
                         value={slot.value}
-                        checked={time === slot.value && !isBooked}
-                        disabled={isBooked}
+                        checked={time === slot.value && !isBlocked}
+                        disabled={isBlocked}
                         onChange={() => setTime(slot.value)}
                       />
 
                       <span className="time-slot">
                         <span>{slot.label}</span>
 
-                        {isBooked && (
+                        {isUnavailable ? (
+                          <span className="slot-status">Unavailable</span>
+                        ) : isBooked ? (
                           <span className="slot-status">Booked</span>
-                        )}
+                        ) : null}
                       </span>
                     </label>
                   );
@@ -191,9 +190,9 @@ export default function AppointmentRescheduleForm({
               </div>
 
               <p className="selected-time" aria-live="polite">
-                {slots.every((slot) => bookedSlots.has(slot.value))
-                  ? "All remaining slots are booked."
-                  : selectedSlot && !bookedSlots.has(time)
+                {slots.every((slot) => blockedSlots.has(slot.value))
+                  ? "All remaining slots are unavailable."
+                  : selectedSlot && !blockedSlots.has(time)
                     ? `Selected time: ${selectedSlot.label}`
                     : "Select your preferred time."}
               </p>
@@ -208,21 +207,17 @@ export default function AppointmentRescheduleForm({
             </>
           )}
 
-          {time && (!selectedSlot || bookedSlots.has(time)) && (
+          {time && (!selectedSlot || blockedSlots.has(time)) && (
             <p className="field-error" role="alert">
-              Your selected time is no longer available.
-              Please select another time.
+              Your selected time is no longer available. Please select another
+              time.
             </p>
           )}
         </fieldset>
       </fieldset>
 
       <div className="management-actions">
-        <button
-          type="submit"
-          className="primary-button"
-          disabled={!canSubmit}
-        >
+        <button type="submit" className="primary-button" disabled={!canSubmit}>
           {busy ? "Rescheduling..." : "Confirm Reschedule"}
         </button>
 

@@ -130,6 +130,9 @@ export default function AppointmentForm({ settings }) {
   );
 
   const bookedSlots = new Set(availability.bookedSlots);
+  const unavailableSlots = new Set(availability.unavailableSlots);
+
+  const blockedSlots = new Set([...bookedSlots, ...unavailableSlots]);
 
   const availableSessions = sessions.filter(
     (session) => getSessionSlots(timeSlots, session).length > 0,
@@ -149,13 +152,13 @@ export default function AppointmentForm({ settings }) {
 
   const selectedTimeExpired = Boolean(form.appointmentTime) && !selectedSlot;
 
-  const selectedTimeBooked =
-    Boolean(form.appointmentTime) && bookedSlots.has(form.appointmentTime);
+  const selectedTimeBlocked =
+    Boolean(form.appointmentTime) && blockedSlots.has(form.appointmentTime);
 
-  const allSlotsBooked =
+  const allSlotsBlocked =
     availability.ready &&
     timeSlots.length > 0 &&
-    timeSlots.every((slot) => bookedSlots.has(slot.value));
+    timeSlots.every((slot) => blockedSlots.has(slot.value));
 
   function handleChange(event) {
     if (submissionLock.current) {
@@ -170,7 +173,7 @@ export default function AppointmentForm({ settings }) {
 
     if (
       name === "appointmentTime" &&
-      (!availability.ready || bookedSlots.has(value))
+      (!availability.ready || blockedSlots.has(value))
     ) {
       return;
     }
@@ -256,7 +259,7 @@ export default function AppointmentForm({ settings }) {
     if (
       !submissionKey.current &&
       !validationErrors.appointmentTime &&
-      (!availability.ready || selectedTimeBooked)
+      (!availability.ready || selectedTimeBlocked)
     ) {
       validationErrors.appointmentTime =
         "Please select a verified available appointment time.";
@@ -642,21 +645,29 @@ export default function AppointmentForm({ settings }) {
                 <div className="time-slot-grid">
                   {visibleSlots.map((slot) => {
                     const isBooked = bookedSlots.has(slot.value);
+                    const isUnavailable = unavailableSlots.has(slot.value);
+                    const isBlocked = isBooked || isUnavailable;
 
                     return (
                       <label
                         key={slot.value}
-                        className={`time-slot-option ${isBooked ? "booked" : ""}`}
+                        className={`time-slot-option ${
+                          isUnavailable
+                            ? "unavailable"
+                            : isBooked
+                              ? "booked"
+                              : ""
+                        }`}
                       >
                         <input
                           type="radio"
                           name="appointmentTime"
                           value={slot.value}
                           checked={
-                            form.appointmentTime === slot.value && !isBooked
+                            form.appointmentTime === slot.value && !isBlocked
                           }
                           onChange={handleChange}
-                          disabled={isBooked}
+                          disabled={isBlocked}
                           required
                           {...getFieldAccessibility("appointmentTime")}
                         />
@@ -664,9 +675,11 @@ export default function AppointmentForm({ settings }) {
                         <span className="time-slot">
                           <span>{slot.label}</span>
 
-                          {isBooked && (
+                          {isUnavailable ? (
+                            <span className="slot-status">Unavailable</span>
+                          ) : isBooked ? (
                             <span className="slot-status">Booked</span>
-                          )}
+                          ) : null}
                         </span>
                       </label>
                     );
@@ -674,9 +687,9 @@ export default function AppointmentForm({ settings }) {
                 </div>
 
                 <p className="selected-time" aria-live="polite">
-                  {allSlotsBooked
-                    ? "All remaining slots are booked. Please select another date."
-                    : selectedSlot && !selectedTimeBooked
+                  {allSlotsBlocked
+                    ? "All remaining slots are unavailable. Please select another date."
+                    : selectedSlot && !selectedTimeBlocked
                       ? `Selected time: ${selectedSlot.label}`
                       : "Select your preferred time."}
                 </p>
@@ -691,7 +704,7 @@ export default function AppointmentForm({ settings }) {
               </>
             )}
 
-            {(selectedTimeExpired || selectedTimeBooked) &&
+            {(selectedTimeExpired || selectedTimeBlocked) &&
               !isSubmitting &&
               !hasPendingSubmission && (
                 <p className="field-error" role="alert">
@@ -758,8 +771,8 @@ export default function AppointmentForm({ settings }) {
           (!hasPendingSubmission &&
             (availability.loading ||
               Boolean(availability.error) ||
-              selectedTimeBooked ||
-              allSlotsBooked))
+              selectedTimeBlocked ||
+              allSlotsBlocked))
         }
       >
         {isSubmitting
