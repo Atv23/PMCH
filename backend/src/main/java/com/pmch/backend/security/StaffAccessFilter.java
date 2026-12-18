@@ -4,26 +4,23 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.util.WebUtils;
 
 import java.io.IOException;
 
-public final class StaffAccessFilter
-        extends OncePerRequestFilter {
+public final class StaffAccessFilter extends OncePerRequestFilter {
 
     private final StaffAccessService accessService;
 
-    public StaffAccessFilter(
-            StaffAccessService accessService) {
-
+    public StaffAccessFilter(StaffAccessService accessService) {
         this.accessService = accessService;
     }
 
     @Override
-    protected boolean shouldNotFilter(
-            HttpServletRequest request) {
-
+    protected boolean shouldNotFilter(HttpServletRequest request) {
         return !("POST".equals(request.getMethod())
                 && "/api/staff/auth/login".equals(
                         request.getServletPath()));
@@ -36,23 +33,35 @@ public final class StaffAccessFilter
             FilterChain filterChain)
             throws ServletException, IOException {
 
-        if (!accessService.hasAccess(request)) {
+        HttpSession session = request.getSession(false);
 
-            response.setStatus(
-                    HttpServletResponse.SC_FORBIDDEN);
-
-            response.setContentType("application/json");
-            response.setCharacterEncoding("UTF-8");
-            response.setHeader("Cache-Control", "no-store");
-
-            response.getWriter().write(
-                    """
-                    {"message":"Preliminary staff access verification required."}
-                    """);
-
+        if (session == null) {
+            rejectAccess(response);
             return;
         }
 
-        filterChain.doFilter(request, response);
+        synchronized (WebUtils.getSessionMutex(session)) {
+
+            if (!accessService.hasAccess(request)) {
+                rejectAccess(response);
+                return;
+            }
+
+            filterChain.doFilter(request, response);
+        }
+    }
+
+    private void rejectAccess(HttpServletResponse response)
+            throws IOException {
+
+        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+        response.setContentType("application/json");
+        response.setCharacterEncoding("UTF-8");
+        response.setHeader("Cache-Control", "no-store");
+
+        response.getWriter().write(
+                """
+                {"message":"Preliminary staff access verification required."}
+                """);
     }
 }

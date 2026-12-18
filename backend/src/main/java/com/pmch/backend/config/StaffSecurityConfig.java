@@ -24,6 +24,7 @@ import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
+import org.springframework.web.util.HttpSessionMutexListener;
 
 import java.io.IOException;
 
@@ -34,6 +35,11 @@ public class StaffSecurityConfig {
     private static final String LOGIN_URL = "/api/staff/auth/login";
 
     private static final String LOGOUT_URL = "/api/staff/auth/logout";
+
+    @Bean
+    public HttpSessionMutexListener httpSessionMutexListener() {
+        return new HttpSessionMutexListener();
+    }
 
     @Bean
     public PasswordEncoder passwordEncoder() {

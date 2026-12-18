@@ -168,10 +168,18 @@ export function fetchStaffAccount(signal) {
   return staffRequest("/auth/me", { signal });
 }
 
+let logoutInProgress = null;
+
 export function logoutStaff() {
-  return staffWriteRequest("/auth/logout", {
-    method: "POST",
-  });
+  if (!logoutInProgress) {
+    logoutInProgress = staffWriteRequest("/auth/logout", {
+      method: "POST",
+    }).finally(() => {
+      logoutInProgress = null;
+    });
+  }
+
+  return logoutInProgress;
 }
 
 export function fetchStaffAppointments(

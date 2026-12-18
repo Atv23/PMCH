@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.util.WebUtils;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -80,7 +81,7 @@ public class StaffAccessService {
 
         HttpSession session = request.getSession(true);
 
-        synchronized (session) {
+        synchronized (WebUtils.getSessionMutex(session)) {
 
             session.setAttribute(
                     ACCESS_EXPIRY_ATTRIBUTE,
@@ -96,7 +97,7 @@ public class StaffAccessService {
             return false;
         }
 
-        synchronized (session) {
+        synchronized (WebUtils.getSessionMutex(session)) {
 
             Object expiry =
                     session.getAttribute(ACCESS_EXPIRY_ATTRIBUTE);
@@ -119,7 +120,7 @@ public class StaffAccessService {
 
         if (session != null) {
 
-            synchronized (session) {
+            synchronized (WebUtils.getSessionMutex(session)) {
 
                 session.removeAttribute(ACCESS_EXPIRY_ATTRIBUTE);
             }
