@@ -2,14 +2,14 @@
 
 > Read this file first when continuing work on this repository in a new ChatGPT session.
 >
-> Last reviewed: 18 December 2026
+> Last reviewed: 20 December 2026
 
 ## 1. Repository and project
 
 - GitHub repository: https://github.com/Atv23/PMCH
 - Default branch: `main`
 - Local Windows project root: `A:\Projects\PMCH_web`
-- Project: official PMCH mother and child care hospital website, initially focused on appointment requests.
+- Project: official PMCCH (Pragya Mother & Child Care Hospital) website, initially focused on appointment requests.
 - The developer works primarily in Windows PowerShell and VS Code, and also uses Vim. Keep editor-generated undo, swap and backup files out of Git.
 - Prefer concise, practical, one-step-at-a-time guidance. Avoid asking multiple questions or repeating settled decisions.
 - Provide each PowerShell and SQL command on a single line.
@@ -43,7 +43,7 @@ The implemented design uses a single temporary appointment_requests table, a 16-
 | Backend | Java 21 + Spring Boot 4.2.0 |
 | Build | Maven Wrapper |
 | Persistence | Spring Data JPA |
-| Database | PostgreSQL 19 locally |
+| Database | PostgreSQL 19 locally; 16.16 on VPS |
 | Schema migrations | Flyway |
 | Source control | GitHub |
 
@@ -106,7 +106,7 @@ After every developer push, inspect the latest remote commit and report findings
 - Never commit database passwords, credentials, API keys, or real patient data.
 - Keep backend secrets out of frontend code.
 - Use least-privilege database access. The vendor must not receive administrator credentials or unrestricted database permissions.
-- Use the agreed local PostgreSQL read/status contract; defer production connectivity and permissions setup.
+- Use the agreed PostgreSQL read/status contract; vendor network access remains disabled until actual integration is approved and verified.
 - Use deterministic HMAC identity as specified in Requirement.md; no permanent patient lookup or mobile storage. Keep the key private and stable; do not log raw mobile or request payloads.
 - Keep vendor pickup/read status separate from hospital appointment confirmation.
 - Do not modify a Flyway migration that has already been applied. Add a new versioned migration (V2, V3, etc.) for schema changes.
@@ -114,9 +114,9 @@ After every developer push, inspect the latest remote commit and report findings
 - Never regenerate PATIENT_ID_SECRET casually. Changing the secret or identity normalization algorithm changes generated Patient IDs.
 - Run integration tests only against the disposable local `pmch_test_db` containing dummy data; use explicit datasource and Flyway URLs. See docs/psql.md.
 - Reducing the configured retention period may make existing read requests immediately eligible for deletion.
-- Production deployment requires hospital approval and a review of privacy, security, backups, data location, connectivity, and uptime.
+- Public go-live requires hospital approval and a review of privacy, security, backups, data location, connectivity, and uptime.
 
-The frontend uses React Router, native Fetch, a Vite development proxy and Temporal polyfill. Scheduling is authoritative in backend application.properties and exposed through GET /api/appointments/settings; no frontend fallback. Production routing and security are separate deployment tasks.
+The frontend uses React Router, native Fetch, a Vite development proxy and Temporal polyfill. Scheduling is authoritative in backend application.properties and exposed through GET /api/appointments/settings; no frontend fallback. Production routing uses Nginx and a loopback-only backend; see CP8 for deployment evidence.
 
 ## 8. Current next step
 
@@ -134,6 +134,12 @@ At the end of each major checkpoint (not at intermediate steps):
 
 When starting a new session, do not ask the developer to repeat information already documented here or in the latest checkpoint. Verify the live files first.
 
-## 10. Current testing exception
+## 10. Testing and deployed environment
 
-Developer explicitly deferred adding, updating and running automated tests until production deployment and vendor unblocking. Record skipped tests and stale test compilation as debt, not success. Essential deployment smoke checks and security verification remain mandatory. Staff credential hashes are backend-only; rotate exposed credentials before production. Preserve PATIENT_ID_SECRET. Agree purpose, retention and deletion of every new persistent table/field before implementation; indefinite business-data retention requires explicit approval.
+The CP7 testing exception was superseded in CP8.1. Maintain automated regression coverage; use disposable local dummy-data databases. Do not run integration tests against the VPS database. Record actual results and distinguish source review from developer-run tests. Rotate any exposed credentials before public launch; preserve PATIENT_ID_SECRET. Agree purpose, retention and deletion for new persistent fields.
+
+- Private deployment: `https://pragyahospital.in`, Ubuntu 24.04 LTS Mumbai VPS, Nginx, Java 21, PostgreSQL 16, systemd. Keep Basic Auth enabled until public launch approval. No real patient data yet.
+- Terminal 1: Windows PowerShell, local repository. Terminal 2: Ubuntu SSH, non-root sudo administrator. Identify terminal and working directory before commands; use single-line executable commands and Vim for server configuration. Prefer consolidated verification and ZIPs for substantial changes.
+- Use `pmcch` for new infrastructure identifiers; retain existing repository, package, database and role identifiers. Runtime service `pmcch-backend`, JAR `/opt/pmcch/backend/backend.jar`, frontend `/var/www/pmcch`, site `/etc/nginx/sites-available/pmcch`. Secrets in root-only `/etc/pmcch/backend.env` and `/etc/pmcch/migration.env`; never display values. Flyway runs separately from runtime.
+- Local encrypted backup service/timer `pmcch-backup`, daily 03:00 IST, `/var/backups/pmcch`. Independent backup and recovery remain launch prerequisites. See CP8 for evidence and limitations.
+- No further planned application changes unless genuine defects or approved requirements warrant them. Do not reopen completed work unnecessarily.

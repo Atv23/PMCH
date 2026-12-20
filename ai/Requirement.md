@@ -1,9 +1,9 @@
 # Hospital Appointment Application --- Requirements
 
 > **Document:** `Requirement.md`\
-> **Document version:** 0.6\
-> **Last updated:** 18 December 2026\
-> **Status:** Revised local development requirements\
+> **Document version:** 0.7\
+> **Last updated:** 20 December 2026\
+> **Status:** Private deployment; public launch pending\
 > **Purpose:** Portable project context for future ChatGPT sessions and
 > ongoing requirements updates.
 
@@ -395,3 +395,17 @@ This section supersedes conflicting earlier requirements. Earlier sections remai
 **Change log 0.5 — 10 December 2026:** Restricted vendor contract, separate roles and controlled cleanup.
 
 **Change log 0.6 — 18 December 2026:** Appointment lifecycle, updated scheduling and retention, staff portal, availability management and audit/retention rules.
+
+## 18. Confirmed deployment decisions (v0.7)
+
+This section supersedes conflicting earlier hosting and testing assumptions; prior sections remain historical context.
+
+- Official hospital name: Pragya Mother & Child Care Hospital (PMCCH). Existing repository and application identifiers remain unchanged.
+- Restore automated regression tests before deployment; use dummy data until public launch prerequisites are met.
+- Selected single Mumbai Linux VPS with Nginx, Java 21 and PostgreSQL, and hospital website domain `pragyahospital.in`. Low recurring cost remains a constraint; monthly VPS billing, no AWS billing commitment at present. Private testing uses HTTPS and Basic Auth.
+- Separate migration and runtime credentials; backend and database listen only on loopback until approved vendor connectivity is established. Vendor access must be restricted to the existing view and acknowledgement function, encrypted and network-restricted. Actual import/acknowledgement compatibility must be verified before public launch.
+- Public appointment API abuse protection and staff login rate limiting are required. Initial public limits are configurable (120 read and 10 write requests per IP per 15 minutes); tune against real shared-IP usage. Application must not acknowledge vendor pickup; minimum retention remains 12 hours. No change to identity or patient storage contract.
+- Automated encrypted local database backups are configured daily at 03:00 IST; current local retention target 24 hours, pruning only after successful backup. This is an interim operational choice, not hospital approval of production backup retention. Independent off-server backup and secure recovery of keys, stable Patient ID secret, credentials and configuration are required before public launch. AWS is not mandatory; paid storage deferred. Backup retention must not create a permanent patient registry. Hospital must approve retention and operational responsibilities.
+- Public launch requires actual vendor connectivity, successful backend dependency assessment, independent recovery capability and hospital approval of privacy, security, retention, data location and operations. No real patient data or removal of private testing gate before approval.
+
+**Change log 0.7 — 20 December 2026:** Private deployment architecture, restored testing requirement, abuse protection, interim backup approach and outstanding launch prerequisites.
