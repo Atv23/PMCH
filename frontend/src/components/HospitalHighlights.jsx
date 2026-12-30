@@ -1,7 +1,8 @@
 import "./HospitalHighlights.css";
 export default function HospitalHighlights() {
   return (
-    <section className="hospital-highlights" aria-label="Our approach to care">
+    <section className="hospital-highlights" aria-labelledby="why-us">
+      <h2 className="brand-heading" id="why-us">Why Choose Us</h2>
       <div className="container highlights-grid">
         <div className="highlight-item">
           <svg

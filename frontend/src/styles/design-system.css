@@ -1,0 +1,94 @@
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+/* Opt in per public component. Keep appointment and staff defaults independent. */
+:root {
+  --brand-navy: #081d36;
+  --brand-teal: #004d56;
+  --brand-pink: #e5005a;
+  --brand-pink-deep: #b60049;
+  --mother-surface: #ffe5f0;
+  --child-surface: #e1f3ff;
+  --ortho-surface: #ddf8ef;
+
+  --brand-font: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+  --type-display: clamp(1.75rem, 1rem + 3vw, 3.5rem);
+  --type-heading: clamp(1.375rem, 1rem + 1.5vw, 2.25rem);
+  --type-body: clamp(1rem, 0.925rem + 0.3vw, 1.125rem);
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --page-gutter: clamp(1rem, 4vw, 4rem);
+  --section-gap: clamp(2rem, 5vw, 5rem);
+  --card-radius: clamp(1rem, 2vw, 2rem);
+  --card-shadow: 0 6px 20px rgb(8 29 54 / 10%);
+  --motion-ui: 180ms ease;
+}
+
+.brand-section {
+  font-family: var(--brand-font);
+  font-size: var(--type-body);
+  line-height: 1.55;
+  color: var(--brand-navy);
+}
+
+.brand-container {
+  width: min(100% - 2 * var(--page-gutter), 90rem);
+  margin-inline: auto;
+}
+
+.brand-title,
+.brand-heading {
+  margin: 0;
+  font: 800 var(--type-heading) / 1.2 var(--brand-font);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.brand-title {
+  font-size: var(--type-display);
+  line-height: 1.1;
+}
+
+.brand-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  padding: 0.75rem clamp(1rem, 3vw, 2.25rem);
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(var(--brand-pink), var(--brand-pink-deep));
+  color: var(--color-surface);
+  font: 700 var(--type-body) / 1.35 var(--brand-font);
+  text-align: center;
+  box-shadow: 0 4px 12px rgb(182 0 73 / 20%);
+  transition: transform var(--motion-ui), box-shadow var(--motion-ui);
+}
+
+.brand-cta:focus-visible {
+  outline: 3px solid var(--brand-navy);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px white;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .brand-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgb(182 0 73 / 28%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-ui: 0s;
+  }
+}

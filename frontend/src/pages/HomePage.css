@@ -1,173 +1,58 @@
-/* Homepage hero */
-
+.hospital-home {
+  background: linear-gradient(170deg, white 60%, #f2fbff);
+}
 .home-hero {
   position: relative;
-  display: flex;
-  align-items: center;
-  min-height: 440px;
-  overflow: hidden;
-  background: #ffffff;
+  background: radial-gradient(ellipse at top left, #d3f3fb, transparent 45%), white;
 }
-
-.hero-image {
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: 65%;
-  overflow: hidden;
-}
-
-.hero-image img {
-  display: block;
-  width: 100%;
+.hero-photo { position: absolute; inset: 0; overflow: hidden; }
+.hero-photo img {
+  width: 59%;
   height: 100%;
+  margin-left: auto;
   object-fit: cover;
-  object-position: center;
+  object-position: 50% 59%;
+  mask-image: linear-gradient(90deg, transparent, black 32%);
 }
-
-.hero-image::after {
+.hero-waves {
   position: absolute;
-  inset: 0;
-  content: "";
-  background: linear-gradient(
-    to right,
-    #ffffff 0%,
-    rgb(255 255 255 / 95%) 10%,
-    rgb(255 255 255 / 60%) 25%,
-    rgb(255 255 255 / 0%) 55%
-  );
+  inset: auto 0 -1px;
+  width: 100%;
+  height: 22%;
 }
-
-.hero-container {
+.hero-copy {
   position: relative;
-  z-index: 1;
-  width: calc(100% - 96px);
-  max-width: 1600px;
-  padding-block: 48px;
+  padding-block: clamp(44px, 5vw, 84px) clamp(88px, 8vw, 136px);
 }
-
-.hero-content {
-  width: 50%;
-  max-width: 680px;
-}
-
-.home-hero h1 {
-  margin: 0 0 24px;
-  color: var(--color-primary);
-  font-size: clamp(32px, 3.5vw, 56px);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.8px;
-}
-
-.hero-description {
-  max-width: 520px;
-  margin: 0 0 28px;
-  color: var(--color-text-muted);
-  font-size: 18px;
-  line-height: 1.7;
-}
-
-.hero-button {
-  gap: 12px;
-  min-height: 54px;
-  font-size: 16px;
-}
-
-.hero-button svg {
-  width: 24px;
-  height: 24px;
-  flex-shrink: 0;
-}
-
-/* Responsive homepage hero */
-
-@media (max-width: 1024px) {
-  .home-hero {
-    min-height: 380px;
-  }
-
-  .hero-container {
-    width: calc(100% - 48px);
-  }
-
-  .hero-description {
-    font-size: 16px;
-  }
-}
-
-@media (max-width: 768px) {
-  .home-hero {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    min-height: auto;
-    height: auto;
-    overflow: visible;
-  }
-
-  .hero-container {
-    position: relative;
-    order: 1;
-    flex-shrink: 0;
-    width: calc(100% - 32px);
-    max-width: none;
-    padding-block: 28px 24px;
-  }
-
-  .hero-content {
+.hero-copy h1 { font-size: clamp(2rem, 3.65vw, 4rem); letter-spacing: -0.045em; }
+.hero-copy span, .hero-flourish { color: var(--brand-pink); }
+.hero-copy em { color: #007c99; font-style: normal; }
+.hero-flourish { display: block; width: min(16vw, 200px); margin: 12px 0; }
+.hero-copy p { width: min(40%, 430px); margin: 0 0 24px; font-weight: 500; }
+.hero-copy .brand-cta { min-height: 54px; }
+@media (max-width: 760px) {
+  .hero-photo { position: relative; height: clamp(165px, 55vw, 310px); }
+  .hero-photo img { width: 100%; mask-image: none; }
+  .hero-waves { height: 25%; }
+  .hero-copy {
     width: 100%;
-    max-width: none;
+    padding: 12px 12px 24px;
+    background: linear-gradient(#d4f6fa, white 36px);
     text-align: center;
   }
-
-  .home-hero h1 {
-    font-size: clamp(26px, 5vw, 40px);
-    margin-bottom: 16px;
-    letter-spacing: -0.5px;
-  }
-
-  .hero-description {
-    max-width: 480px;
-    margin: 0 auto 24px;
-    font-size: 15px;
-    line-height: 1.6;
-  }
-
-  .hero-button {
-    min-height: 48px;
-    font-size: 15px;
-  }
-
-  .hero-image {
-    position: relative;
-    inset: auto;
-    order: 2;
-    flex-shrink: 0;
-    width: 100%;
-    height: 240px;
-    overflow: hidden;
-  }
-
-  .hero-image img {
-    object-fit: cover;
-    object-position: center;
-  }
-
-  .hero-image::after {
-    background: linear-gradient(
-      to bottom,
-      #ffffff 0%,
-      transparent 20%
-    );
-  }
+  .hero-copy h1 { font-size: clamp(1.4rem, 6.7vw, 2.25rem); }
+  .wide-break { display: none; }
+  .hero-flourish { width: 32%; margin: 8px auto 12px; }
+  .hero-copy p { width: min(92%, 380px); margin: 0 auto 18px; font-size: 0.9rem; line-height: 1.4; }
+  .hero-copy .brand-cta { min-height: 46px; padding: 10px 24px; }
 }
 
-@media (max-width: 480px) {
-  .hero-image {
-    height: 180px;
-  }
-
-  .hero-container {
-    padding-block: 24px 20px;
-  }
+@media (min-width: 961px) and (max-height: 860px) {
+  .hero-copy { padding-block: 4vh 8vh; }
+  .hero-copy h1 { font-size: clamp(2rem, min(3.65vw, 5.7vh), 3rem); }
+  .hero-copy p { font-size: 1rem; margin-bottom: 16px; line-height: 1.4; }
+  .hero-copy .brand-cta { min-height: 48px; }
+  .hero-flourish { margin-block: 8px; }
+  .care-sections { padding-top: 14px; }
+  .care-card { min-height: 130px; padding-block: 14px; }
 }

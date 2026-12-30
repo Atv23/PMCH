@@ -1,11 +1,69 @@
 .site-footer {
-  padding-block: 20px;
-  background: var(--color-primary);
-  color: white;
-  text-align: center;
-  font-size: 14px;
+  background: linear-gradient(115deg, #003c46, var(--brand-teal));
+  color: #edfafa;
+  font: 500 0.875rem/1.5 var(--brand-font);
 }
-
-.site-footer p {
-  margin: 0;
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 0.85fr 1.4fr;
+  gap: 2vw;
+  padding-block: 32px 24px;
+}
+.footer-identity a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: white;
+  border-radius: 12px;
+}
+.footer-identity img { height: clamp(35px, 3.3vw, 48px); width: auto; }
+.footer-identity p { margin: 8px 0 0; font-weight: 600; }
+.footer-identity span { margin-inline: 6px; color: #94e5df; }
+.footer-grid h2 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  color: #a6f1ed;
+}
+.footer-grid nav a { display: block; width: fit-content; padding-block: 5px; }
+.footer-grid a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.footer-grid a:focus-visible { outline-color: white; }
+.footer-line { display: flex; gap: 9px; margin-top: 8px; overflow-wrap: anywhere; }
+.footer-line svg { flex: none; color: #a6f1ed; margin-top: 2px; }
+.footer-line address { font-style: normal; }
+.footer-line a[href^="tel"] { white-space: nowrap; }
+.footer-base {
+  border-top: 1px solid #ffffff40;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 14px;
+  font-size: 0.75rem;
+  color: #cce6e6;
+}
+.footer-base small { font-size: inherit; }
+@media (min-width: 98rem) {
+  .site-footer .brand-container {
+    width: calc(100% - 2 * var(--page-gutter));
+  }
+  .footer-grid {
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+  }
+}
+@media (max-width: 960px) {
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 18px; }
+}
+@media (max-width: 600px) {
+  .site-footer { font-size: clamp(0.75rem, 3.4vw, 0.875rem); }
+  .footer-grid { grid-template-columns: 1.2fr 1fr; gap: 14px 8px; padding-block: 18px; }
+  .footer-identity, .footer-grid section { grid-column: 1 / -1; }
+  .footer-identity { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .footer-identity a { padding: 6px 8px; }
+  .footer-identity img { height: 30px; }
+  .footer-identity p { margin: 0; text-align: right; }
+  .footer-identity span { margin: 0; }
+  .footer-grid h2 { margin-bottom: 4px; font-size: 0.9rem; }
+  .footer-grid nav a { padding-block: 7px; }
+  .footer-base { flex-direction: column-reverse; text-align: center; font-size: 0.7rem; padding-block: 10px 0; }
 }

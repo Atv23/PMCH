@@ -1,21 +1,47 @@
-import { useRef, useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import DesktopLinks from "./DesktopLinks";
+import MobileBar from "./MobileBar";
+import { useEffect, useRef, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { hospital } from "../config/hospital";
 import { fetchStaffAccount } from "../api/staffApi";
 import StaffAccessModal from "./StaffAccessModal";
 import "./Header.css";
 
 export default function Header() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [panel, setPanel] = useState(null);
+  const isMenuOpen = panel === "More";
   const [isStaffAccessOpen, setIsStaffAccessOpen] = useState(false);
   const [checkingStaffAccount, setCheckingStaffAccount] = useState(false);
 
-  const menuButtonRef = useRef(null);
+  const opener = useRef(null);
+  const { hash, pathname } = useLocation();
   const navigate = useNavigate();
 
   function closeMenu() {
-    setIsMenuOpen(false);
+    setPanel(null);
   }
+
+  function togglePanel(name, event) {
+    opener.current = event.currentTarget;
+    setPanel(current => current === name ? null : name);
+  }
+
+  useEffect(() => {
+    if (!panel) return;
+    const media = window.matchMedia?.("(max-width: 900px)");
+    media?.addEventListener("change", closeMenu);
+    function escape(event) {
+      if (event.key === "Escape") {
+        closeMenu();
+        opener.current?.focus();
+      }
+    }
+    document.addEventListener("keydown", escape);
+    return () => {
+      media?.removeEventListener("change", closeMenu);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [panel]);
 
   async function handleStaffLoginClick() {
     if (checkingStaffAccount || isStaffAccessOpen) {
@@ -44,15 +70,9 @@ export default function Header() {
     setIsStaffAccessOpen(false);
   }
 
-  function handleKeyDown(event) {
-    if (event.key === "Escape" && isMenuOpen) {
-      closeMenu();
-      menuButtonRef.current?.focus();
-    }
-  }
-
   return (
-    <header className="site-header" onKeyDown={handleKeyDown}>
+    <header className="site-header">
+      {panel && <div className="mobile-shade" aria-hidden="true" onClick={closeMenu} />}
       <div className="container header-content">
         <Link
           to="/"
@@ -73,57 +93,27 @@ export default function Header() {
           />
         </Link>
 
-        <div className="header-contact">
-          <div className="header-contact-item">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.69 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.33 1.85.56 2.81.69A2 2 0 0 1 22 16.92z" />
+        <div className="header-tools">
+          <a className="reception" href={`tel:+91${hospital.contact.phone}`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 3h4l2 5-3 2a17 17 0 0 0 7 7l2-3 5 2v4a2 2 0 0 1-2 2A19 19 0 0 1 2 5a2 2 0 0 1 2-2Z" />
             </svg>
-
-            <div className="header-contact-details">
-              <span>Reception</span>
-              <a href={`tel:+91${hospital.contact.phone}`}>
-                +91 {hospital.contact.phone}
-              </a>
-            </div>
-          </div>
-
-          <div className="header-contact-item">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="5" y="2" width="14" height="20" rx="2" />
-              <path d="M9 18h6M9 6h6M9 10h1M14 10h1M9 14h1M14 14h1" />
+            <span><small>Reception</small>+91 {hospital.contact.phone}</span>
+          </a>
+          <div className="header-language" role="group" aria-label="Language">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <ellipse cx="12" cy="12" rx="4.5" ry="10" />
+              <path d="M2 12h20" />
             </svg>
-
-            <div className="header-contact-details">
-              <span>Telephone</span>
-              <a
-                href={`tel:+91${hospital.contact.telephone
-                  .replace(/\D/g, "")
-                  .replace(/^0/, "")}`}
-              >
-                {hospital.contact.telephone}
-              </a>
-            </div>
+            <span lang="en" aria-current="true">English</span>
+            <button type="button" lang="hi" aria-disabled="true" aria-description="जल्द उपलब्ध होगी">
+              हिन्दी
+            </button>
           </div>
         </div>
 
         <button
-          ref={menuButtonRef}
           type="button"
           className={`menu-toggle ${isMenuOpen ? "open" : ""}`}
           aria-label={
@@ -131,7 +121,7 @@ export default function Header() {
           }
           aria-expanded={isMenuOpen}
           aria-controls="main-navigation"
-          onClick={() => setIsMenuOpen((previous) => !previous)}
+          onClick={event => togglePanel("More", event)}
         >
           <span className="menu-icon" aria-hidden="true">
             <span />
@@ -147,23 +137,16 @@ export default function Header() {
           className={`container main-nav ${isMenuOpen ? "open" : ""}`}
           aria-label="Main navigation"
         >
-          <NavLink to="/" end onClick={closeMenu}>
+          <Link className="desktop-only" to="/" aria-current={pathname === "/" && !hash ? "page" : undefined} onClick={closeMenu}>
             Home
-          </NavLink>
-
-          <Link to="/#mother-care" onClick={closeMenu}>
-            Mother Care
           </Link>
 
-          <Link to="/#child-care" onClick={closeMenu}>
-            Child Care
-          </Link>
-
-          <NavLink to="/appointment" onClick={closeMenu}>
+          <DesktopLinks />
+          <NavLink className={pathname === "/" ? "mobile-link" : "desktop-only"} to="/appointment" onClick={closeMenu}>
             Book Appointment
           </NavLink>
 
-          <Link to="/#contact" onClick={closeMenu}>
+          <Link aria-current={hash === "#contact" ? "location" : undefined} to="/#contact" onClick={closeMenu}>
             Contact Us
           </Link>
           <button
@@ -190,6 +173,7 @@ export default function Header() {
           </button>
         </nav>
       </div>
+      <MobileBar panel={panel} togglePanel={togglePanel} closeMenu={closeMenu} />
       {isStaffAccessOpen && (
         <StaffAccessModal
           onAuthorized={handleStaffAccessAuthorized}
