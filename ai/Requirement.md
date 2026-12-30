@@ -1,7 +1,7 @@
 # Hospital Appointment Application --- Requirements
 
 > **Document:** `Requirement.md`\
-> **Document version:** 0.8\
+> **Document version:** 0.9\
 > **Last updated:** 30 December 2026\
 > **Status:** Private deployment; public launch pending\
 > **Purpose:** Shared requirements for ChatGPT planning and local Codex implementation.
@@ -10,7 +10,7 @@
 
 ## Reading the current requirements
 
-Apply Sections 17, 18 and 19 in sequence. Later decisions supersede earlier statements on the same subject. Earlier requirements still apply where unchanged.
+Apply Sections 17 through 20 in sequence. Later decisions supersede earlier statements on the same subject. Earlier requirements still apply where unchanged.
 
 - Section 17 covers appointment lifecycle, backend scheduling, staff access and availability. Preserve first pickup. Cleanup requires read status, a past appointment time and at least the configured retention since latest acknowledgement (minimum 12 hours).
 - Sections 18 and 19 cover PMCCH branding, private deployment, interim vendor connectivity, recovery risks and the localhost-only frontend refresh. CP9 remains open.
@@ -428,3 +428,11 @@ This section supersedes conflicting network, backup and development-scope decisi
 - Keep private website authentication and dummy-only policy until launch prerequisites and hospital approval are satisfied. Current backend stack uses Spring Boot 4.2.1; see CHECKPOINT.md for implementation evidence.
 
 **Change log 0.8 - 30 December 2026:** Interim vendor network and backup decisions, pending hospital risk acceptance, parallel local static frontend scope.
+
+## 20. Frontend refresh decisions (v0.9)
+
+- Retain the two-tier desktop header with Reception and language selection, Staff Login in navigation only and News as the short label. On phones use exactly five fixed items in order: Branches, Book, raised Home, Specialities and More. The hamburger and More share secondary links.
+- The homepage features a single booking CTA, three speciality cards and a compact Why Choose Us section. Keep Manage Appointment in the shared footer. See [frontend handover](FRONTEND_REFRESH.md) for layout details.
+- Provide a Hindi equivalent for every English user-facing string across the website, including patient and staff workflows. Language switching is planned. Existing scheduling, privacy and authentication contracts remain unchanged.
+
+**Change log 0.9 - 30 December 2026:** Confirmed shared navigation, homepage, footer and site-wide bilingual scope.
