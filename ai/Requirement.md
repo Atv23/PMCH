@@ -1,8 +1,8 @@
 # Hospital Appointment Application --- Requirements
 
 > **Document:** `Requirement.md`\
-> **Document version:** 0.7\
-> **Last updated:** 20 December 2026\
+> **Document version:** 0.8\
+> **Last updated:** 30 December 2026\
 > **Status:** Private deployment; public launch pending\
 > **Purpose:** Portable project context for future ChatGPT sessions and
 > ongoing requirements updates.
@@ -409,3 +409,15 @@ This section supersedes conflicting earlier hosting and testing assumptions; pri
 - Public launch requires actual vendor connectivity, successful backend dependency assessment, independent recovery capability and hospital approval of privacy, security, retention, data location and operations. No real patient data or removal of private testing gate before approval.
 
 **Change log 0.7 — 20 December 2026:** Private deployment architecture, restored testing requirement, abuse protection, interim backup approach and outstanding launch prerequisites.
+
+## 19. Interim production readiness decisions (v0.8)
+
+This section supersedes conflicting network, backup and development-scope decisions in earlier sections. Hospital approval is not implied.
+
+- Developer approved interim public IPv4 PostgreSQL vendor access because a fixed vendor public IP is unavailable. TLS/SCRAM required, hostname verification recommended, restricted view/acknowledgement only, five authenticated connections and password-failure banning. Private networking/VPN or allowlisting remains preferred and deferred for investigation. Hospital must approve the interim exposure before real patient data.
+- Developer selected VPS-only daily encrypted database backups (03:00 IST, pruning older than 24 hours after successful backup); no routine laptop downloads or paid off-server storage at present. Offline encrypted configuration/schema recovery package and key custody are maintained separately. Complete VPS loss may lose all appointment data including unread requests. Hospital must explicitly accept this risk or require independent data backup before launch. Full replacement VPS restoration is untested.
+- Actual vendor durable import, acknowledgement and lifecycle verification remain mandatory. Resolve the stale-read acknowledgement race before public launch; no revised contract has yet been approved. Existing identity, retention, scheduling and staff requirements remain unchanged.
+- Static hospital content and visual improvements may proceed locally on a separate branch while vendor testing is pending. No invented hospital facts, functional changes or production deployment without separate approval. Preserve existing appointment/staff workflows and regression coverage.
+- Keep private website authentication and dummy-only policy until launch prerequisites and hospital approval are satisfied. Current backend stack uses Spring Boot 4.2.1; see CHECKPOINT.md for implementation evidence.
+
+**Change log 0.8 â€” 30 December 2026:** Interim vendor network and backup decisions, pending hospital risk acceptance, parallel local static frontend scope.

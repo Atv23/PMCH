@@ -2,7 +2,7 @@
 
 > Read this file first when continuing work on this repository in a new ChatGPT session.
 >
-> Last reviewed: 20 December 2026
+> Last reviewed: 30 December 2026
 
 ## 1. Repository and project
 
@@ -40,7 +40,7 @@ The implemented design uses a single temporary appointment_requests table, a 16-
 | Layer | Technology |
 |---|---|
 | Frontend | React + Vite |
-| Backend | Java 21 + Spring Boot 4.2.0 |
+| Backend | Java 21 + Spring Boot 4.2.1 |
 | Build | Maven Wrapper |
 | Persistence | Spring Data JPA |
 | Database | PostgreSQL 19 locally; 16.16 on VPS |
@@ -106,7 +106,7 @@ After every developer push, inspect the latest remote commit and report findings
 - Never commit database passwords, credentials, API keys, or real patient data.
 - Keep backend secrets out of frontend code.
 - Use least-privilege database access. The vendor must not receive administrator credentials or unrestricted database permissions.
-- Use the agreed PostgreSQL read/status contract; vendor network access remains disabled until actual integration is approved and verified.
+- Use the agreed PostgreSQL read/status contract; interim public IPv4 vendor access is enabled with TLS/SCRAM and restricted permissions; actual integration and hospital risk approval remain pending. See CP9.
 - Use deterministic HMAC identity as specified in Requirement.md; no permanent patient lookup or mobile storage. Keep the key private and stable; do not log raw mobile or request payloads.
 - Keep vendor pickup/read status separate from hospital appointment confirmation.
 - Do not modify a Flyway migration that has already been applied. Add a new versioned migration (V2, V3, etc.) for schema changes.
@@ -124,7 +124,7 @@ Follow the current tracker in `ai/CHECKPOINT.md`; do not duplicate its changing 
 
 ## 9. Keeping project context current
 
-At the end of each major checkpoint (not at intermediate steps):
+At the end of each major checkpoint (not at intermediate steps, except an explicitly approved cross-session handover such as CP9):
 
 - Keep `ai/CHECKPOINT.md` concise: roadmap, current implementation, verification summary, outstanding issues and next step.
 - Create or finalize `ai/checkpoints/CHECKPOINT-N.md` when a major checkpoint ends; record objective, scope, implementation, files, decisions, verification, commits and limitations there. Preserve completed milestone records; do not append all history to the central tracker.
@@ -141,5 +141,5 @@ The CP7 testing exception was superseded in CP8.1. Maintain automated regression
 - Private deployment: `https://pragyahospital.in`, Ubuntu 24.04 LTS Mumbai VPS, Nginx, Java 21, PostgreSQL 16, systemd. Keep Basic Auth enabled until public launch approval. No real patient data yet.
 - Terminal 1: Windows PowerShell, local repository. Terminal 2: Ubuntu SSH, non-root sudo administrator. Identify terminal and working directory before commands; use single-line executable commands and Vim for server configuration. Prefer consolidated verification and ZIPs for substantial changes.
 - Use `pmcch` for new infrastructure identifiers; retain existing repository, package, database and role identifiers. Runtime service `pmcch-backend`, JAR `/opt/pmcch/backend/backend.jar`, frontend `/var/www/pmcch`, site `/etc/nginx/sites-available/pmcch`. Secrets in root-only `/etc/pmcch/backend.env` and `/etc/pmcch/migration.env`; never display values. Flyway runs separately from runtime.
-- Local encrypted backup service/timer `pmcch-backup`, daily 03:00 IST, `/var/backups/pmcch`. Independent backup and recovery remain launch prerequisites. See CP8 for evidence and limitations.
-- No further planned application changes unless genuine defects or approved requirements warrant them. Do not reopen completed work unnecessarily.
+- Local encrypted backup service/timer `pmcch-backup`, daily 03:00 IST, `/var/backups/pmcch`. Offline configuration recovery verified; independent daily data backup deferred by developer, hospital data-loss risk acceptance pending. Full VPS restore untested. See CP8 for evidence and limitations.
+- No further planned functional changes unless genuine defects or approved requirements warrant them. Approved parallel static frontend improvements are localhost-only on a separate branch; preserve functional workflows and do not deploy without review. Do not reopen completed work unnecessarily.
