@@ -1,6 +1,6 @@
 # AI Context — PMCH Hospital Appointment Website
 
-> Read this file first when continuing work on this repository in a new ChatGPT session.
+> Read `AGENTS.md` first. This document describes the local Codex workflow and the handover from the ChatGPT Project.
 >
 > Last reviewed: 30 December 2026
 
@@ -13,17 +13,19 @@
 - The developer works primarily in Windows PowerShell and VS Code, and also uses Vim. Keep editor-generated undo, swap and backup files out of Git.
 - Prefer concise, practical, one-step-at-a-time guidance. Avoid asking multiple questions or repeating settled decisions.
 - Provide each PowerShell and SQL command on a single line.
-- When updating documentation, provide complete replacement Markdown files, preferably downloadable, rather than partial edits or appends.
+- Edit approved documents directly and summarize changes for local review.
 
 ## 2. Read these project documents
 
 Read these in order before making substantial changes:
 
-1. `ai/AI_CONTEXT.md` — session entry point, repository workflow, and working rules.
-2. `ai/CHECKPOINT.md` — latest verified implementation status, completed work, open work, and next step.
-3. `ai/Requirement.md` — functional/business requirements, confirmed decisions, assumptions, and unresolved questions.
-4. `docs/psql.md` — local PostgreSQL, backend, Flyway, and Git commands.
-5. Relevant `ai/checkpoints/CHECKPOINT-N.md` files — detailed milestone history; read only those needed for the task.
+1. `AGENTS.md` - local instructions and approval boundaries.
+2. `ai/AI_CONTEXT.md` — session entry point, repository workflow, and working rules.
+3. `ai/CHECKPOINT.md` — latest verified implementation status, completed work, open work, and next step.
+4. `ai/Requirement.md` — functional/business requirements, confirmed decisions, assumptions, and unresolved questions.
+5. `ai/FRONTEND_REFRESH.md` - design handover and session plan for frontend work.
+6. `docs/psql.md` — local PostgreSQL, backend, Flyway, and Git commands.
+7. Relevant `ai/checkpoints/CHECKPOINT-N.md` files — detailed milestone history; read only those needed for the task.
 
 The checkpoint is the source of truth for **what has actually been implemented**. The requirements document is the source of truth for **what the application is expected to do**. Do not treat a proposed requirement as an implemented feature.
 
@@ -49,59 +51,26 @@ The implemented design uses a single temporary appointment_requests table, a 16-
 
 Current implementation status is maintained in [CHECKPOINT.md](CHECKPOINT.md). Detailed historical evidence is in `checkpoints/CHECKPOINT-N.md`.
 
-Do not assume the local database is accessible from this session. Verify repository files through GitHub and ask the developer to run local commands when runtime/database state needs checking.
+Verify local prerequisites before running approved checks. The CP5 database guide contains historical grants, migration counts and cleanup rules. Cross-check current migrations and configuration before using it.
 
 Local database roles: `postgres` administrator, `pmch_migrator` schema owner/Flyway, `pmch_app` runtime, `pmch_vendor` restricted view and acknowledgement. Runtime cleanup calls `public.cleanup_expired_appointments(integer)` without direct DELETE. Use DB_PASSWORD for app, FLYWAY_DB_PASSWORD for migrations and VENDOR_DB_PASSWORD for vendor tests only. See docs/psql.md for provisioning.
 
-## 5. How to inspect the live repository
+## 5. Responsibilities and local review
 
-The developer pushes changes from their local VS Code/PowerShell Git setup. The GitHub integration can inspect the repository after the push.
+The ChatGPT Project handles requirements gathering, UI design and planning. Bring approved decisions and references into the local handover. Codex inspects the actual local files, implements approved changes, runs local checks, debugs and maintains documentation. Flag missing inputs and conflicts before changing affected behavior.
 
-Repository: `Atv23/PMCH`  
-Branch: `main`
+Codex may run read-only local Git commands to inspect the branch, status, history and diffs. Do not change Git state or track remotes. Only the developer commits and pushes. Historical remote reviews remain evidence for their recorded milestones.
 
-When asked to check the latest code:
+## 6. Phased implementation
 
-1. Fetch the current files from the repository's default branch (or the explicitly named branch).
-2. Read AI_CONTEXT.md, CHECKPOINT.md and Requirement.md in that order to understand context.
-3. Fetch the relevant source files, configuration, migrations, and tests. Do not rely on old chat snippets when live files are available.
-4. For a change review, inspect the current file contents and, where possible, compare the relevant commit/branch or review the user's `git diff` output.
-5. Report concrete findings with file paths and line references where available. Distinguish verified facts from assumptions.
-6. Do not claim to monitor GitHub continuously. Re-fetch the repository whenever the developer asks for a live check.
-
-Useful GitHub file links:
-
-- [Repository](https://github.com/Atv23/PMCH)
-- [Requirements](https://github.com/Atv23/PMCH/blob/main/ai/Requirement.md)
-- [Checkpoint](https://github.com/Atv23/PMCH/blob/main/ai/CHECKPOINT.md)
-- [Backend Maven configuration](https://github.com/Atv23/PMCH/blob/main/backend/pom.xml)
-- [Datasource configuration](https://github.com/Atv23/PMCH/blob/main/backend/src/main/resources/application.properties)
-- [Initial database migration](https://github.com/Atv23/PMCH/blob/main/backend/src/main/resources/db/migration/V1__create_initial_schema.sql)
-- [Developer commands](https://github.com/Atv23/PMCH/blob/main/docs/psql.md)
-
-## 6. Local change-review workflow
-
-The developer edits and tests locally, then shares the current Git state when a review is needed.
-
-Ask for these PowerShell outputs when relevant:
-
-```powershell
-git status
-git diff HEAD
-```
-
-- `git status` identifies modified, added, deleted, and untracked files.
-- `git diff HEAD` shows tracked working-tree changes relative to HEAD, including staged changes.
-- New untracked files do not appear in `git diff HEAD`; ask for their contents or inspect them from the pushed repository after the developer commits and pushes.
-- If needed, use `git diff --cached` for staged-only changes and `git ls-files --others --exclude-standard` to list untracked files.
-
-After every developer push, inspect the latest remote commit and report findings before proceeding. Review all relevant additions, modifications, and deletions. Check for accidental secrets, generated files, unrelated changes, migration mistakes, and compatibility issues. Do not ask the developer to paste passwords or real patient information.
+1. Check the local branch, status and relevant source. Preserve existing edits. Review tracked diffs and inspect untracked files directly.
+2. Present a numbered implementation plan covering scope, affected files, dependencies, checks and acceptance criteria for each phase.
+3. Wait for approval and complete only the authorized phase or substep. Prefer automated regression checks.
+4. Report changes by path, actual results, omitted checks, blockers and assumptions. Wait for approval before advancing.
 
 ## 7. Important development rules
 
-- Work incrementally. Give one practical next step and wait for its result when appropriate. Prefer source review and automated tests over repetitive manual checks. For substantial multi-part file edits provide complete replacements; otherwise give exact search anchors and replacement code. Do not introduce an empty first line in supplied code.
-- Do not start frontend or hosting work ahead of the agreed backend milestone unless the developer changes priority.
-- CP8 is the production deployment milestone; use dummy data until security, vendor connectivity and hospital approval are verified.
+- CP8 closed private deployment. CP9 remains open alongside the approved localhost-only frontend refresh.
 - Use dummy patient data only during development.
 - Never commit database passwords, credentials, API keys, or real patient data.
 - Keep backend secrets out of frontend code.
@@ -130,16 +99,16 @@ At the end of each major checkpoint (not at intermediate steps, except an explic
 - Create or finalize `ai/checkpoints/CHECKPOINT-N.md` when a major checkpoint ends; record objective, scope, implementation, files, decisions, verification, commits and limitations there. Preserve completed milestone records; do not append all history to the central tracker.
 - Update `ai/Requirement.md` only when a business requirement, confirmed decision, assumption, or open question changes. Do not use it as a running code-progress log.
 - Update this `ai/AI_CONTEXT.md` only when repository workflow, project-wide working rules, architecture pointers, or other session-entry information changes.
-- Commit and push documentation separately after implementation verification and remote review.
+- Keep documentation and implementation changes separate for developer review. Record only verified evidence and identify its source.
 
-When starting a new session, do not ask the developer to repeat information already documented here or in the latest checkpoint. Verify the live files first.
+When starting a new session, do not ask the developer to repeat information already documented here or in the latest checkpoint. Read the current local files first.
 
 ## 10. Testing and deployed environment
 
 The CP7 testing exception was superseded in CP8.1. Maintain automated regression coverage; use disposable local dummy-data databases. Do not run integration tests against the VPS database. Record actual results and distinguish source review from developer-run tests. Rotate any exposed credentials before public launch; preserve PATIENT_ID_SECRET. Agree purpose, retention and deletion for new persistent fields.
 
 - Private deployment: `https://pragyahospital.in`, Ubuntu 24.04 LTS Mumbai VPS, Nginx, Java 21, PostgreSQL 16, systemd. Keep Basic Auth enabled until public launch approval. No real patient data yet.
-- Terminal 1: Windows PowerShell, local repository. Terminal 2: Ubuntu SSH, non-root sudo administrator. Identify terminal and working directory before commands; use single-line executable commands and Vim for server configuration. Prefer consolidated verification and ZIPs for substantial changes.
+- Terminal 1: Windows PowerShell, local repository. Terminal 2: Ubuntu SSH, non-root sudo administrator. Identify terminal and working directory before commands; use single-line executable commands and Vim for server configuration.
 - Use `pmcch` for new infrastructure identifiers; retain existing repository, package, database and role identifiers. Runtime service `pmcch-backend`, JAR `/opt/pmcch/backend/backend.jar`, frontend `/var/www/pmcch`, site `/etc/nginx/sites-available/pmcch`. Secrets in root-only `/etc/pmcch/backend.env` and `/etc/pmcch/migration.env`; never display values. Flyway runs separately from runtime.
 - Local encrypted backup service/timer `pmcch-backup`, daily 03:00 IST, `/var/backups/pmcch`. Offline configuration recovery verified; independent daily data backup deferred by developer, hospital data-loss risk acceptance pending. Full VPS restore untested. See CP8 for evidence and limitations.
-- No further planned functional changes unless genuine defects or approved requirements warrant them. Approved parallel static frontend improvements are localhost-only on a separate branch; preserve functional workflows and do not deploy without review. Do not reopen completed work unnecessarily.
+- No further planned functional changes unless genuine defects or approved requirements warrant them. Approved parallel static frontend improvements are localhost-only on `main`. Preserve functional workflows. Deployment is outside this workstream. Do not reopen completed work unnecessarily.
