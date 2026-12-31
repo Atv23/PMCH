@@ -1,7 +1,7 @@
 # Hospital Appointment Application --- Requirements
 
 > **Document:** `Requirement.md`\
-> **Document version:** 0.15\
+> **Document version:** 0.16\
 > **Last updated:** 31 December 2026\
 > **Status:** Private deployment; public launch pending\
 > **Purpose:** Shared requirements for ChatGPT planning and local Codex implementation.
@@ -429,7 +429,7 @@ This section supersedes conflicting network, backup and development-scope decisi
 
 **Change log 0.8 - 30 December 2026:** Interim vendor network and backup decisions, pending hospital risk acceptance, parallel local static frontend scope.
 
-## 20. Frontend refresh decisions (v0.15)
+## 20. Frontend refresh decisions (v0.16)
 
 - Retain the two-tier desktop header with Reception and language selection, Staff Login in navigation only and Updates as the short label. On phones use exactly five fixed items in order: Branches, Book, raised Home, Specialities and More. The hamburger and More share secondary links.
 - The homepage features a single booking CTA, three speciality cards and a compact Why Choose Us section. Keep Manage Appointment in the shared footer. See [frontend handover](FRONTEND_REFRESH.md) for layout details.
@@ -442,6 +442,11 @@ This section supersedes conflicting network, backup and development-scope decisi
 - The shared English/Hindi Facilities page at `/facilities` uses colour-coded icons throughout, without photos or centre-specific listings. Support search, category filters, feature tags and optional facility-specific details. Link ambulance enquiries to reception for now. Preserve the existing booking flow.
 - The bilingual Gallery at `/gallery` uses mosaic album covers with photo counts, category filters and a segmented All media / Photos / Videos switch. Each album opens its own grid with an enlarged viewer. Keep the selected filters on return. Local sample illustrations and video placeholders require replacement before publication.
 - Updates at `/news` features the newest matching item, filters for notices, services and articles, and an expanded reader. The recruitment banner links to `/careers`. Keep the temporary Careers page until vacancies and application instructions are approved. Footer Quick Links contains only Mother Care, Child Care and Careers.
+
+- Contact Us at `/contact` provides bilingual branch information, Enquiry and Feedback. Require a callback number for enquiries. Allow anonymous feedback and keep visitor email optional for both. Exclude medical records and emergencies.
+- Send only contact submissions via authenticated backend SMTP to a configured recipient. Validate and limit submissions server-side. Keep drafts in memory and report success only after SMTP acceptance. No form database, appointment email or credentials in the frontend. Mailbox access and retention require review before launch.
+
+**Change log 0.16 - 31 December 2026:** Approved Contact Us and contact-only email. Careers design selection follows.
 
 **Change log 0.15 - 31 December 2026:** Approved Updates, Careers entry points and revised footer links. Contact Us design selection follows.
 

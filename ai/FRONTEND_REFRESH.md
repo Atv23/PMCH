@@ -1,6 +1,6 @@
 # Parallel frontend refresh — design and implementation handover
 
-Session 7 completed locally on 31 December 2026. Next is Session 8, Contact Us design selection. Work on localhost using main under [AGENTS.md](../AGENTS.md). CP9 remains open. No production deployment.
+Session 8 completed locally on 31 December 2026. Next is Session 9, Careers design selection. Work on localhost using main under [AGENTS.md](../AGENTS.md). CP9 remains open. No production deployment.
 
 ## FR1 — agreed direction
 Official PMCCH (Pragya Mother & Child Care Hospital) common website for Lanka and Ramnagar branches. Three specialities: Mother Care, Child Care, Orthopaedics. No promotion of other hospitals. Confirm official names, Hindi branding, logo, tagline, contacts and branch/service details before publication. Existing PMCC abbreviation in frontend needs review against PMCCH. Preserve existing routes `/`, `/appointment`, `/appointment/manage`, `/staff` and all behavior; inspect actual source first. Adding branch/speciality selection to booking is outside scope unless separately approved.
@@ -101,10 +101,19 @@ Frontend commit `f8961c730ea3dbaaeb2582de6422fc7cc1e460a2`. Two local commits au
 - The recruitment banner below the featured story and the footer link to `/careers`, a bilingual coming-soon page. Full Careers work remains pending. Footer Quick Links contains Mother Care, Child Care and Careers only. Orthopaedics remains under Specialities and Updates remains in the main navigation.
 - 343/343 tests passed across 24 files after the footer change. Lint, build and Git whitespace checks passed. Vite warned about the 662.23 kB main bundle (189.59 kB gzip). Browser checks covered the viewer, Hindi filters and Careers navigation. Physical devices and live backend workflows remain unverified.
 
-## Session 8 - Contact Us design selection
+## Session 8 - Contact Us approved locally, 31 December 2026
 
-Compare bilingual contact layouts locally. Reuse reception details and the Lanka address from `frontend/src/config/hospital.js`. Confirm Ramnagar details, hours, landmarks, map pins and any WhatsApp or social links separately. Keep missing details marked and inactive. Preserve the existing `/#contact` destination until integration is approved.
+Implementation `5c41830a23d8b2e6bcff1c72c24b3bcc9320d1e3`. Two local commits authorized for Session 8 only.
+
+- Design A at `/contact` includes English/Hindi branch details, enquiry with required phone and feedback with optional identity. Confirm missing branch details, hours, landmarks, map pins and social channels before publication.
+- `POST /api/contact` validates submissions, checks a hidden field and limits both forms together to five attempts per IP and 60 overall per 15 minutes per process, with three concurrent sends. Check proxy client addresses before rollout. No database or appointment changes.
+- Start from `backend` for the ignored `.env.contact.properties` file. Configure `contact.mail.` keys enabled, host, port, from, username, password and to privately. Defaults to disabled. Restart after changes. The developer confirmed both dummy messages in a personal inbox via the controller and Gmail. The subsequent hospital recipient has not been tested. Use loopback SMTP for regression tests. Keep dummy-only restrictions despite removal of the preview banner.
+- Closure checks passed for lint, build (668.91 kB main bundle warning), 347 frontend tests in 25 files, three isolated ContactControllerTest tests and Git whitespace. No database integration suite or deployment.
+
+## Session 9 - Careers design selection
+
+Compare bilingual layouts for the existing `/careers` route linked from Updates and the footer. Keep sample roles clearly marked in local previews. Obtain roles, eligibility, work arrangements, deadlines and an approved application channel before publishing. Keep the coming-soon state available. No CV collection or use of the contact mailbox for applications without approval.
 
 Branches overview, Lanka and Ramnagar pages and branch filters are deferred pending a decision on shared versus branch-specific information. Never reuse Lanka details for Ramnagar.
 
-Later work includes Careers, appointment and staff visual consistency, bilingual accessibility and final responsive and regression checks. Developer-only Git rules continue to apply to future sessions.
+Later work includes appointment and staff visual consistency, bilingual accessibility and final responsive and regression checks. Developer-only Git rules continue to apply to future sessions.
