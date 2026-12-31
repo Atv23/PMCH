@@ -1,4 +1,5 @@
 import { useLanguage } from "../i18n/useLanguage";
+import { isSpecialityLocation, specialities } from "../config/specialities";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
@@ -56,17 +57,18 @@ function Dropdown({ label, children, active }) {
 
 export default function DesktopLinks() {
   const { t } = useLanguage();
-  const { hash, key } = useLocation();
+  const location = useLocation();
   return (
-    <div className="desktop-links" key={key}>
+    <div className="desktop-links" key={location.key}>
       <Dropdown label="Branches">
         <Upcoming>{t("Lanka")}</Upcoming>
         <Upcoming>{t("Ramnagar")}</Upcoming>
       </Dropdown>
-      <Dropdown label="Specialities" active={["#mother-care", "#child-care", "#orthopaedics"].includes(hash)}>
-        <Link to="/#mother-care">{t("Mother Care")}</Link>
-        <Link to="/#child-care">{t("Child Care")}</Link>
-        <Link to="/#orthopaedics">{t("Orthopaedics")}</Link>
+      <Dropdown label="Specialities" active={isSpecialityLocation(location)}>
+        <Link to="/specialities">{t("specialities.all")}</Link>
+        {specialities.map(({ id, name }) => (
+          <Link key={id} to={"/specialities/" + id}>{t(name)}</Link>
+        ))}
       </Dropdown>
       <Upcoming>{t("Doctors")}</Upcoming>
       <Upcoming>{t("Facilities")}</Upcoming>

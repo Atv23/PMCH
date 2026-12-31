@@ -91,7 +91,7 @@ describe('Hospital header', () => {
     expect(care).toHaveAttribute('aria-expanded', 'false');
   });
 
-  it('dismisses on outside clicks and follows existing care anchors', async () => {
+  it('dismisses on outside clicks and opens the specialities overview', async () => {
     const user = userEvent.setup();
     renderHeader();
     const care = within(getNavigation()).getByRole('button', { name: 'Specialities' });
@@ -100,7 +100,7 @@ describe('Hospital header', () => {
     expect(care).toHaveAttribute('aria-expanded', 'false');
     await user.click(care);
     await user.tab();
-    expect(document.activeElement).toHaveAttribute('href', '/#mother-care');
+    expect(document.activeElement).toHaveAttribute('href', '/specialities');
     await user.keyboard('{Enter}');
     expect(within(getNavigation()).getByRole('button', { name: 'Specialities' })).toHaveClass('active');
     expect(within(getNavigation()).getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current');

@@ -12,14 +12,14 @@ it("offers a single booking action and three speciality cards", () => {
   const highlights = screen.getByRole("region", { name: "Why Choose Us" });
   expect(within(highlights).getAllByRole("heading", { level: 3 })).toHaveLength(6);
   const section = screen.getByRole("region", { name: "Specialities" });
-  expect(within(section).getAllByRole("link").map(link => link.hash))
-    .toEqual(["#mother-care", "#child-care", "#orthopaedics"]);
+  expect(within(section).getAllByRole("link").map(link => link.pathname))
+    .toEqual(["/specialities/mother-care", "/specialities/child-care", "/specialities/orthopaedics"]);
 });
 
 it("opens speciality information and retains the contact destination", async () => {
   const user = userEvent.setup();
-  render(<MemoryRouter><HomePage /><Footer /></MemoryRouter>);
-  await user.click(within(screen.getByRole("region", { name: "Specialities" })).getByRole("link", { name: /Orthopaedics/ }));
+  render(<MemoryRouter initialEntries={["/#orthopaedics"]}><HomePage /><Footer /></MemoryRouter>);
+  expect(screen.getByRole("link", { name: "View services" })).toHaveAttribute("href", "/specialities/orthopaedics");
   await user.click(within(screen.getByRole("region", { name: "Specialities" })).getByRole("link", { name: "Contact Us" }));
   expect(screen.getByRole("region", { name: "Contact Us" })).toHaveAttribute("id", "contact");
 });

@@ -1,0 +1,188 @@
+.specialities-page {
+  background: white;
+  padding: 30px 0 48px;
+}
+
+.specialities-page[data-care="mother-care"], .speciality-tabs [data-care="mother-care"] {
+  --tint: #ffecf2;
+  --accent: #a82659;
+  --petal: #ed87a6;
+}
+
+.specialities-page[data-care="child-care"], .speciality-tabs [data-care="child-care"] {
+  --tint: #e4f3ff;
+  --accent: #185b90;
+  --petal-light: #f6fbff;
+  --petal: #65aaf0;
+  --leaf-light: #a8d6fc;
+  --leaf: #216ab1;
+}
+
+.specialities-page[data-care="orthopaedics"], .speciality-tabs [data-care="orthopaedics"] {
+  --tint: #e0f8ef;
+  --accent: #00645c;
+}
+
+.speciality-wrap { width: min(1120px, 92%); margin: auto; }
+.specialities-page :is(h1, h2) { margin: 0; line-height: 1.2; letter-spacing: -.03em; }
+.specialities-page h1 { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 22px; }
+.specialities-page h2 { font-size: clamp(1.3rem, 2.1vw, 1.7rem); }
+.specialities-page p { margin: 10px 0 0; color: #40566a; }
+.specialities-page :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+.speciality-tabs, .visit-steps, .speciality-services {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 16px;
+}
+
+.speciality-tabs a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--tint);
+  padding: 16px;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  font-size: clamp(1rem, 1.6vw, 1.25rem);
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--brand-navy);
+}
+
+.speciality-tabs a:is([aria-current], :hover) { color: var(--accent); border-color: currentColor; }
+.speciality-tabs svg { flex: none; color: var(--accent); }
+.speciality-tabs small { display: block; font-size: .78rem; font-weight: 500; margin-top: 5px; color: #40556a; }
+.speciality-tabs b { margin-left: auto; }
+.speciality-hero {
+  display: grid;
+  grid-template-columns: 1.15fr .85fr;
+  align-items: center;
+  background: var(--tint);
+  border-radius: 30px;
+  margin: 24px 0;
+}
+
+.speciality-hero > div { padding: clamp(26px, 4vw, 54px); padding-right: 0; }
+.speciality-hero h2 { font-size: clamp(2rem, 4vw, 3.4rem); text-wrap: balance; }
+.speciality-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  font-size: .95rem;
+  font-weight: 800;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+
+span.speciality-kicker::before { content: ""; width: 25px; height: 3px; background: currentColor; }
+.speciality-art { color: var(--accent); width: 100%; max-height: 375px; }
+.speciality-action {
+  display: inline-block;
+  padding: 13px 20px;
+  border-radius: 28px;
+  background: var(--accent);
+  color: white;
+  font-weight: 750;
+  font-size: .95rem;
+}
+
+.speciality-action:hover { color: white; filter: brightness(.9); }
+.speciality-hero .speciality-action { margin-top: 22px; }
+.fertility-feature {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border: 1px solid #efbfd4;
+  background: #fffbfc;
+  padding: 24px;
+  border-radius: 20px;
+}
+
+.fertility-feature p { max-width: 58ch; }
+.fertility-feature a { flex: none; }
+.speciality-services { margin-top: 30px; gap: 24px; }
+.speciality-services h2 { color: var(--accent); }
+.speciality-services ul { margin: 14px 0 0; padding: 0; list-style: none; }
+.speciality-services li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  border-top: 1px solid #dbe6e8;
+  padding: 12px 0;
+}
+
+.speciality-services li::before {
+  content: "";
+  flex: 0 0 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.specialities-page .speciality-location { font-size: .925rem; margin-top: 18px; }
+.speciality-location a, .visit-answer a { color: var(--brand-teal); text-decoration: underline; font-weight: 700; }
+.visit-guide { margin-top: 36px; }
+.visit-steps { margin: 12px 0 20px; }
+.visit-steps button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid #d8e3e5;
+  padding: 14px 4px;
+  text-align: left;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.visit-steps button:is([aria-pressed="true"], :hover) { border-color: var(--accent); color: var(--accent); }
+.visit-steps span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  background: var(--tint);
+  color: var(--accent);
+  font-size: .88rem;
+}
+
+.visit-answer { background: #f4f9f9; padding: 24px; border-radius: 18px; }
+.visit-answer a { display: inline-block; margin-top: 12px; }
+
+@media (max-width: 900px) {
+  .speciality-tabs a { gap: 8px; padding: 12px 6px; justify-content: center; }
+  .speciality-tabs svg { width: 30px; height: 30px; }
+  .speciality-tabs b, .speciality-tabs small { display: none; }
+  .speciality-tabs, .visit-steps { gap: 8px; }
+  .speciality-services { grid-auto-flow: row; gap: 18px; }
+  .fertility-feature { flex-direction: column; align-items: flex-start; }
+}
+
+@media (max-width: 640px) {
+  .specialities-page { padding-block: 20px 30px; }
+  .specialities-page h1 { margin-bottom: 15px; }
+  .speciality-tabs a { flex-direction: column; padding: 10px 1px; font-size: clamp(.69rem, 3vw, .9rem); }
+  .speciality-hero {
+    grid-template-columns: minmax(0, 1fr) clamp(84px, 29vw, 158px);
+    border-radius: 20px;
+    margin: 16px 0;
+    padding: 20px clamp(14px, 4vw, 24px);
+  }
+  .speciality-hero > div { display: contents; }
+  .speciality-hero .speciality-kicker { margin-bottom: 6px; font-size: .85rem; }
+  .speciality-hero h2 { font-size: clamp(1.4rem, 6.5vw, 2rem); overflow-wrap: anywhere; }
+  .speciality-art { grid-area: 1 / 2; }
+  .speciality-hero :is(p, .speciality-action) { grid-column: 1 / -1; justify-self: start; }
+  .speciality-hero .speciality-action { margin-top: 16px; }
+  .speciality-action { font-size: .875rem; padding: 12px 16px; }
+  .fertility-feature, .visit-answer { padding: 18px; }
+  .visit-steps button { flex-direction: column; align-items: flex-start; font-size: .85rem; gap: 6px; }
+}

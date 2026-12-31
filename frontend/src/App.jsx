@@ -11,6 +11,7 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 import HomePage from "./pages/HomePage";
 import AboutPage from "./pages/AboutPage";
+import { specialities } from "./config/specialities";
 import AppointmentPage from "./pages/AppointmentPage";
 import ManageAppointmentPage from "./pages/ManageAppointmentPage";
 import StaffPortalPage from "./pages/StaffPortalPage";
@@ -48,6 +49,11 @@ const router = createBrowserRouter([
         path: "/about",
         element: <AboutPage />,
       },
+      ...["", ...specialities.map(({ id }) => "/" + id), "/mother-care/infertility"]
+        .map(suffix => ({
+          path: "/specialities" + suffix,
+          lazy: async () => ({ Component: (await import("./pages/SpecialitiesPage")).default }),
+        })),
       {
         path: "/appointment",
         element: <AppointmentPage />,

@@ -2,23 +2,7 @@ import { useLanguage } from "../i18n/useLanguage";
 import { Link, useLocation } from "react-router-dom";
 import "./CareSections.css";
 
-const specialities = [
-  {
-    id: "mother-care",
-    name: "Mother Care",
-    summary: "Obstetrics and Gynaecology",
-  },
-  {
-    id: "child-care",
-    name: "Child Care",
-    summary: "Paediatrics and Newborn Care",
-  },
-  {
-    id: "orthopaedics",
-    name: "Orthopaedics",
-    summary: "Bone, Joint and Spine Care",
-  },
-];
+import { specialities } from "../config/specialities";
 
 export default function CareSections() {
   const { t } = useLanguage();
@@ -28,7 +12,7 @@ export default function CareSections() {
     <section className="care-sections" aria-label={t("Specialities")}>
       <div className="brand-container care-grid">
         {specialities.map(({ id, name, summary }) => (
-          <Link key={id} id={id} to={"#" + id} className={"care-card " + id}
+          <Link key={id} id={id} to={"/specialities/" + id} className={"care-card " + id}
             aria-current={selected?.id === id ? "location" : undefined}>
             <span className="care-icon">
               <img src={`/home/${id}-icon.png`} alt="" width="554" height="554" />
@@ -47,6 +31,7 @@ export default function CareSections() {
       {selected && (
         <div className="brand-container care-detail">
           <strong>{t(selected.name)}</strong> · {t(selected.summary)}
+          <Link to={"/specialities/" + selected.id}>{t("specialities.details")}</Link>
           <Link to="/#contact">{t("Contact Us")}</Link>
         </div>
       )}

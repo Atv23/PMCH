@@ -10,9 +10,9 @@ it("links to patient services and specialities from inner routes without staff a
     "Book Appointment": "/appointment",
     "Manage Appointment": "/appointment/manage",
     "Contact Us": "/#contact",
-    "Mother Care": "/#mother-care",
-    "Child Care": "/#child-care",
-    Orthopaedics: "/#orthopaedics",
+    "Mother Care": "/specialities/mother-care",
+    "Child Care": "/specialities/child-care",
+    Orthopaedics: "/specialities/orthopaedics",
   })) {
     expect(screen.getByRole("link", { name })).toHaveAttribute("href", url);
   }

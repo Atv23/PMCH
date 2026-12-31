@@ -38,9 +38,9 @@ export default function Footer() {
 
         <nav aria-label={t("Quick links")}>
           <h2>{t("Quick Links")}</h2>
-          <Link to="/#mother-care">{t("Mother Care")}</Link>
-          <Link to="/#child-care">{t("Child Care")}</Link>
-          <Link to="/#orthopaedics">{t("Orthopaedics")}</Link>
+          <Link to="/specialities/mother-care">{t("Mother Care")}</Link>
+          <Link to="/specialities/child-care">{t("Child Care")}</Link>
+          <Link to="/specialities/orthopaedics">{t("Orthopaedics")}</Link>
         </nav>
 
         <section id="contact" aria-labelledby="footer-contact-title">

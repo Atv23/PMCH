@@ -1,4 +1,5 @@
 import { useLanguage } from "../i18n/useLanguage";
+import { isSpecialityLocation, specialities } from "../config/specialities";
 import { useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import "./MobileBar.css";
@@ -16,7 +17,7 @@ export default function MobileBar({ panel, togglePanel, closeMenu }) {
   const { pathname, hash } = useLocation();
   const sheet = useRef(null);
   const active = pathname === "/appointment" ? "Book"
-    : ["#mother-care", "#child-care", "#orthopaedics"].includes(hash) ? "Specialities"
+    : isSpecialityLocation({ pathname, hash }) ? "Specialities"
     : pathname === "/" && !hash ? "Home" : "More";
 
   useEffect(() => {
@@ -58,9 +59,10 @@ export default function MobileBar({ panel, togglePanel, closeMenu }) {
             <div>{t("Lanka")} <small>{t("Coming soon")}</small></div>
             <div>{t("Ramnagar")} <small>{t("Coming soon")}</small></div>
           </> : <>
-            <Link to="/#mother-care" onClick={closeMenu}>{t("Mother Care")}</Link>
-            <Link to="/#child-care" onClick={closeMenu}>{t("Child Care")}</Link>
-            <Link to="/#orthopaedics" onClick={closeMenu}>{t("Orthopaedics")}</Link>
+            <Link to="/specialities" onClick={closeMenu}>{t("specialities.all")}</Link>
+            {specialities.map(({ id, name }) => (
+              <Link key={id} to={"/specialities/" + id} onClick={closeMenu}>{t(name)}</Link>
+            ))}
           </>}
         </section>
       )}
