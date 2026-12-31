@@ -1,6 +1,6 @@
 # Parallel frontend refresh — design and implementation handover
 
-Session 9 approved locally on 31 December 2026. Next is Session 10, Branches design selection. Work on localhost using main under [AGENTS.md](../AGENTS.md). CP9 remains open. No production deployment.
+Session 10 approved locally on 31 December 2026. Next is Session 11, Appointment design selection. Work on localhost using main under [AGENTS.md](../AGENTS.md). CP9 remains open. No production deployment.
 
 ## FR1 — agreed direction
 Official PMCCH (Pragya Mother & Child Care Hospital) common website for Lanka and Ramnagar branches. Three specialities: Mother Care, Child Care, Orthopaedics. No promotion of other hospitals. Confirm official names, Hindi branding, logo, tagline, contacts and branch/service details before publication. Existing PMCC abbreviation in frontend needs review against PMCCH. Preserve existing routes `/`, `/appointment`, `/appointment/manage`, `/staff` and all behavior; inspect actual source first. Adding branch/speciality selection to booking is outside scope unless separately approved.
@@ -120,8 +120,16 @@ Implementation `d51c54a73bd18f2ec9953154f0b2dbb00535e291`. Two local commits aut
 - Local sending can reach the hospital even from sample roles. Use dummy data and mock or loopback mail for tests. No live job applications sent. No appointment or database changes.
 - Session checks passed for 353 frontend tests in 26 files, lint, build (673.91 kB bundle warning) and four isolated ContactControllerTest tests including Hindi subject and byte-for-byte attachment checks.
 
-## Session 10 - Branches design selection
+## Session 10 - Branches approved locally, 31 December 2026
 
-Compare Branch guide, Compare centres and Directions first. Keep one hospital-wide Facilities link. Reuse Contact Us data and existing desktop and mobile branch entries. Only Lanka has a configured address and online booking. Show reception as shared unless separate contacts are confirmed. Await Ramnagar address, approved map pins, landmarks, photos, hours and consultant schedules. Do not infer local availability or change booking. Branch filters remain deferred. Await selection before implementing.
+Implementation `3b0bf97887561494023e29d678ff8fb51842f1c7`. Two local commits authorized for Session 10 only.
+
+- Branch guide A at `/branches/lanka` and `/branches/ramnagar` links from desktop, mobile and footer. Contact Us reads the selected branch from the query string. Shared reception and email appear on separate lines. Facilities remain hospital-wide.
+- Lanka has an address and online booking. Ramnagar directs patients to reception. Both Google Maps links run searches. Replace with verified pins and add approved photos to `frontend/src/config/hospital.js`. Four sample illustrations per branch appear in development only. Obtain Ramnagar address, landmarks, entrances, transport, hours and consultant schedules. Branch filters remain deferred.
+- 357/357 frontend tests in 27 files, lint, build and Git whitespace checks passed. Vite warned about the 677.51 kB main bundle (193.24 kB gzip). Browser checks covered switching branches and Hindi reception text. No backend changes or deployment.
+
+## Session 11 - Appointment design selection
+
+Review the current single-page form alongside minor bilingual changes that surface Lanka eligibility earlier and keep Manage Appointment easy to find. Await selection before editing. Preserve the request and confirmation distinction, reception payment guidance, settings, availability, retry, validation, ID handling and management flows. No booking or staff behavior changes.
 
 Later work includes appointment and staff visual consistency, bilingual accessibility and final responsive and regression checks. Developer-only Git rules continue to apply to future sessions.

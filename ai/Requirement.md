@@ -1,7 +1,7 @@
 # Hospital Appointment Application --- Requirements
 
 > **Document:** `Requirement.md`\
-> **Document version:** 0.17\
+> **Document version:** 0.18\
 > **Last updated:** 31 December 2026\
 > **Status:** Private deployment; public launch pending\
 > **Purpose:** Shared requirements for ChatGPT planning and local Codex implementation.
@@ -429,7 +429,7 @@ This section supersedes conflicting network, backup and development-scope decisi
 
 **Change log 0.8 - 30 December 2026:** Interim vendor network and backup decisions, pending hospital risk acceptance, parallel local static frontend scope.
 
-## 20. Frontend refresh decisions (v0.17)
+## 20. Frontend refresh decisions (v0.18)
 
 - Retain the two-tier desktop header with Reception and language selection, Staff Login in navigation only and Updates as the short label. On phones use exactly five fixed items in order: Branches, Book, raised Home, Specialities and More. The hamburger and More share secondary links.
 - The homepage features a single booking CTA, three speciality cards and a compact Why Choose Us section. Keep Manage Appointment in the shared footer. See [frontend handover](FRONTEND_REFRESH.md) for layout details.
@@ -437,7 +437,7 @@ This section supersedes conflicting network, backup and development-scope decisi
 - The common `/about` page shows the hospital introduction, exterior photograph, vision and mission. The remaining information uses expandable sections in order of introduction video, story, historical and inauguration photos, registrations, accreditations and awards. Keep unverified text and media clearly marked for local review only. Omit unsupported sections before publication.
 
 - Specialities includes Mother Care with obstetrics, gynaecology and a dedicated infertility treatment page, Child Care and Orthopaedics. Each view includes Planning Your Visit followed by Meet Your Specialists. Keep unverified specialist profiles clearly marked locally with booking disabled. Verify service availability before publication.
-- Design bilingual branch pages for Lanka and Ramnagar. Share one hospital-wide Facilities page. Show only confirmed local addresses, directions, contacts, hours and schedules. Online booking remains Lanka-only.
+- The bilingual Lanka and Ramnagar guides share hospital facilities and reception contacts. Include separate branch galleries, clearly labelled map searches until pins are verified and branch-aware Contact Us links. Use local samples only in development. Online booking remains Lanka-only. Direct Ramnagar enquiries to reception.
 - The bilingual Doctors directory at `/doctors` uses searchable cards with speciality filters. Show centre and qualifications on directory and speciality cards. Place experience in the detailed profile. Mark sample profiles clearly and keep booking disabled for them.
 - The shared English/Hindi Facilities page at `/facilities` uses colour-coded icons throughout, without photos or centre-specific listings. Support search, category filters, feature tags and optional facility-specific details. Link ambulance enquiries to reception for now. Preserve the existing booking flow.
 - The bilingual Gallery at `/gallery` uses mosaic album covers with photo counts, category filters and a segmented All media / Photos / Videos switch. Each album opens its own grid with an enlarged viewer. Keep the selected filters on return. Local sample illustrations and video placeholders require replacement before publication.
@@ -446,6 +446,8 @@ This section supersedes conflicting network, backup and development-scope decisi
 
 - Contact Us at `/contact` provides bilingual branch information, Enquiry and Feedback. Require a callback number for enquiries. Allow anonymous feedback and keep visitor email optional for both. Exclude medical records and emergencies.
 - Send contact submissions and job applications via authenticated backend SMTP to the configured hospital recipient. Validate and limit submissions server-side. Keep drafts in memory and report success only after SMTP acceptance. No form database, appointment email or credentials in the frontend. Mailbox access, attachment handling and retention require review before launch.
+
+**Change log 0.18 - 31 December 2026:** Approved both branch guides. Appointment design selection follows.
 
 **Change log 0.17 - 31 December 2026:** Approved bilingual Careers and application email. Branch design selection follows with shared facilities.
 
