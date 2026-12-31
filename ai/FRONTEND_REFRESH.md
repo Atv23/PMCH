@@ -1,13 +1,13 @@
 # Parallel frontend refresh — design and implementation handover
 
-Session 6 completed locally on 31 December 2026. Next is Session 7, News design selection. Work on localhost using main under [AGENTS.md](../AGENTS.md). CP9 remains open. No production deployment.
+Session 7 completed locally on 31 December 2026. Next is Session 8, Contact Us design selection. Work on localhost using main under [AGENTS.md](../AGENTS.md). CP9 remains open. No production deployment.
 
 ## FR1 — agreed direction
 Official PMCCH (Pragya Mother & Child Care Hospital) common website for Lanka and Ramnagar branches. Three specialities: Mother Care, Child Care, Orthopaedics. No promotion of other hospitals. Confirm official names, Hindi branding, logo, tagline, contacts and branch/service details before publication. Existing PMCC abbreviation in frontend needs review against PMCCH. Preserve existing routes `/`, `/appointment`, `/appointment/manage`, `/staff` and all behavior; inspect actual source first. Adding branch/speciality selection to booking is outside scope unless separately approved.
 
 ### Navigation and common design
-- Above 900px retain the white branding row with Reception and English/Hindi, then the teal navigation row with Staff Login at the far right. Use News as the short label.
-- At 900px and below, the bordered hamburger and More share About Us, Doctors, Facilities, Gallery, News, Contact Us and Staff Login. Keep the 56px bar plus safe area with Branches, Book, raised Home, Specialities and More in that order. Both bars and the hamburger menu use #007c85.
+- Above 900px retain the white branding row with Reception and English/Hindi, then the teal navigation row with Staff Login at the far right. Use Updates as the short label.
+- At 900px and below, the bordered hamburger and More share About Us, Doctors, Facilities, Gallery, Updates, Contact Us and Staff Login. Keep the 56px bar plus safe area with Branches, Book, raised Home, Specialities and More in that order. Both bars and the hamburger menu use #007c85.
 - Reuse locally bundled Plus Jakarta Sans, navy headings, pink CTA, pastel speciality colours and compact inner-page layouts.
 
 ### FR1.3 — approved homepage concept
@@ -24,12 +24,12 @@ Official logo/name, desktop full navigation and compact mobile header; actual ho
 | Doctors | Common directory with branch/speciality filters; one profile per doctor even if both branches. Directory: portrait, name, qualifications, speciality, centre. Profile adds experience, expertise, awards, languages and branch-wise OPD timings. |
 | Facilities | Shared bilingual icon gallery with 23 cards, five categories, search and selective expandable details. No photographs or branch breakdown. |
 | Gallery | Bilingual mosaic, topic filters, segmented media switch, albums with photo counts and enlarged viewer. Branch filters deferred. |
-| News & Announcements | New services/technology, official updates and articles with photos; dedicated article pages if useful. |
+| Updates & Announcements | New services/technology, official updates and articles with photos; dedicated article pages if useful. |
 | Contact Us | Both branches' address, landmarks, reception, email, hours, maps/directions; approved WhatsApp/social channels. |
 | Careers | Vacancies and application instructions, footer access. |
 | Appointment/staff | Existing booking, manage, login and dashboard; visual consistency only. |
 
-Footer: branding, quick links, branches, patient services (Book/Manage), Careers/News, contacts/social, copyright and approved legal links. The proposed footer Staff Login conflicts with [Requirement.md](Requirement.md) Section 17. Keep the existing header-only placement pending an explicit decision. Use a single underlying source for branch details, doctor profiles/OPD times, contacts, speciality services and facilities; reference rather than duplicate. Do not add unnecessary dependencies or CMS without approval.
+Footer: branding, quick links, branches, patient services (Book/Manage), Careers, contacts/social, copyright and approved legal links. The proposed footer Staff Login conflicts with [Requirement.md](Requirement.md) Section 17. Keep the existing header-only placement pending an explicit decision. Use a single underlying source for branch details, doctor profiles/OPD times, contacts, speciality services and facilities; reference rather than duplicate. Do not add unnecessary dependencies or CMS without approval.
 
 ## Content collection and verification
 Await hospital-provided official identity, high-resolution logo, tagline, establishment year, vision/mission, registrations/accreditations/awards; both branches' contact/address/maps/hours/OPD, departments, services, doctors, facilities, emergency/pharmacy/parking/bed capacity; doctor qualifications, experience, expertise, awards, languages, branch schedules; careers, WhatsApp/social links. Collect authentic exterior, signage, interiors, consultation rooms, wards, critical care, OT/labour rooms, lab/ultrasound/equipment, pharmacy/emergency/ambulance, staff portraits/group, historical/events/awards photos and videos. Only consented media. Infertility consultation does not imply IVF. Orthopaedics poster names Dr Amit Jaiswal and Dr Samay Jaiswal and VELYS Hip Navigation; verify actual PMCCH association, branch and in-house availability before publishing; do not copy other hospital claims or statistics. Existing source lists Dr Pragya Pandey and Dr Madhukar Pandey; verify current details. Do not invent missing facts. Generated mockups are illustrative, not evidence.
@@ -93,10 +93,18 @@ Frontend commit `21e8f0d95e1bfe490fc2bbe498972db7de3a029c`. Two local commits au
 - `frontend/src/config/gallery.js` defines ten albums and two video placeholders. The exterior has six sample views and the other albums have three each. All 35 SVGs in `frontend/public/gallery/samples` are local illustrations. Video playback is not implemented. Replace samples with approved media, verify consent, captions and accessibility, and omit empty categories before publication.
 - 341/341 tests passed across 23 files. Lint, build and whitespace checks passed. Vite warned about the 656.05 kB main bundle (188.22 kB gzip). Local browser checks covered desktop and narrow layouts, language switching, albums, media selection and keyboard navigation. Physical devices and live backend workflows remain unverified.
 
-## Session 7 - News design selection
+## Session 7 - Updates approved locally, 31 December 2026
 
-Keep News as the short navigation label. Compare bilingual layouts for official notices, service and technology updates and articles. Use clearly marked local examples only. Confirm copy, dates, images and publication permissions before release. Wait for layout selection and phased approval before integrating.
+Frontend commit `f8961c730ea3dbaaeb2582de6422fc7cc1e460a2`. Two local commits authorized for Session 7 only.
+
+- Desktop and mobile menus show Updates / अपडेट at `/news`. Design A features the latest matching story, category filters and an article dialog. The six entries in `frontend/src/config/news.js`, dates and illustrations are samples only. Require approved bilingual copy, dates and media before publication.
+- The recruitment banner below the featured story and the footer link to `/careers`, a bilingual coming-soon page. Full Careers work remains pending. Footer Quick Links contains Mother Care, Child Care and Careers only. Orthopaedics remains under Specialities and Updates remains in the main navigation.
+- 343/343 tests passed across 24 files after the footer change. Lint, build and Git whitespace checks passed. Vite warned about the 662.23 kB main bundle (189.59 kB gzip). Browser checks covered the viewer, Hindi filters and Careers navigation. Physical devices and live backend workflows remain unverified.
+
+## Session 8 - Contact Us design selection
+
+Compare bilingual contact layouts locally. Reuse reception details and the Lanka address from `frontend/src/config/hospital.js`. Confirm Ramnagar details, hours, landmarks, map pins and any WhatsApp or social links separately. Keep missing details marked and inactive. Preserve the existing `/#contact` destination until integration is approved.
 
 Branches overview, Lanka and Ramnagar pages and branch filters are deferred pending a decision on shared versus branch-specific information. Never reuse Lanka details for Ramnagar.
 
-Later work includes Contact Us, Careers, appointment and staff visual consistency, bilingual accessibility and final responsive and regression checks. Developer-only Git rules continue to apply to future sessions.
+Later work includes Careers, appointment and staff visual consistency, bilingual accessibility and final responsive and regression checks. Developer-only Git rules continue to apply to future sessions.

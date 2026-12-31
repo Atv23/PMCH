@@ -1,7 +1,7 @@
 # Hospital Appointment Application --- Requirements
 
 > **Document:** `Requirement.md`\
-> **Document version:** 0.14\
+> **Document version:** 0.15\
 > **Last updated:** 31 December 2026\
 > **Status:** Private deployment; public launch pending\
 > **Purpose:** Shared requirements for ChatGPT planning and local Codex implementation.
@@ -429,9 +429,9 @@ This section supersedes conflicting network, backup and development-scope decisi
 
 **Change log 0.8 - 30 December 2026:** Interim vendor network and backup decisions, pending hospital risk acceptance, parallel local static frontend scope.
 
-## 20. Frontend refresh decisions (v0.14)
+## 20. Frontend refresh decisions (v0.15)
 
-- Retain the two-tier desktop header with Reception and language selection, Staff Login in navigation only and News as the short label. On phones use exactly five fixed items in order: Branches, Book, raised Home, Specialities and More. The hamburger and More share secondary links.
+- Retain the two-tier desktop header with Reception and language selection, Staff Login in navigation only and Updates as the short label. On phones use exactly five fixed items in order: Branches, Book, raised Home, Specialities and More. The hamburger and More share secondary links.
 - The homepage features a single booking CTA, three speciality cards and a compact Why Choose Us section. Keep Manage Appointment in the shared footer. See [frontend handover](FRONTEND_REFRESH.md) for layout details.
 - Provide English and Hindi together for all existing and future pages, including patient and staff workflows, validation, errors and accessible labels. Use the shared dictionaries and switch without losing the route, entered data or staff session. Default to English and store only the language preference for this feature. Existing scheduling, privacy and authentication contracts remain unchanged.
 - The common `/about` page shows the hospital introduction, exterior photograph, vision and mission. The remaining information uses expandable sections in order of introduction video, story, historical and inauguration photos, registrations, accreditations and awards. Keep unverified text and media clearly marked for local review only. Omit unsupported sections before publication.
@@ -441,6 +441,9 @@ This section supersedes conflicting network, backup and development-scope decisi
 - The bilingual Doctors directory at `/doctors` uses searchable cards with speciality filters. Show centre and qualifications on directory and speciality cards. Place experience in the detailed profile. Mark sample profiles clearly and keep booking disabled for them.
 - The shared English/Hindi Facilities page at `/facilities` uses colour-coded icons throughout, without photos or centre-specific listings. Support search, category filters, feature tags and optional facility-specific details. Link ambulance enquiries to reception for now. Preserve the existing booking flow.
 - The bilingual Gallery at `/gallery` uses mosaic album covers with photo counts, category filters and a segmented All media / Photos / Videos switch. Each album opens its own grid with an enlarged viewer. Keep the selected filters on return. Local sample illustrations and video placeholders require replacement before publication.
+- Updates at `/news` features the newest matching item, filters for notices, services and articles, and an expanded reader. The recruitment banner links to `/careers`. Keep the temporary Careers page until vacancies and application instructions are approved. Footer Quick Links contains only Mother Care, Child Care and Careers.
+
+**Change log 0.15 - 31 December 2026:** Approved Updates, Careers entry points and revised footer links. Contact Us design selection follows.
 
 **Change log 0.14 - 31 December 2026:** Approved Gallery albums and the segmented media switch. News design selection follows.
 
