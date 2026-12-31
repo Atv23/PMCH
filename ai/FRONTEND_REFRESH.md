@@ -1,6 +1,6 @@
 # Parallel frontend refresh — design and implementation handover
 
-Session 3 completed locally on 31 December 2026. Next is Session 4, Doctors design selection. Work on localhost using main under [AGENTS.md](../AGENTS.md). CP9 remains open. No production deployment.
+Session 4 completed locally on 31 December 2026. Next is Session 5, Facilities design selection. Work on localhost using main under [AGENTS.md](../AGENTS.md). CP9 remains open. No production deployment.
 
 ## FR1 — agreed direction
 Official PMCCH (Pragya Mother & Child Care Hospital) common website for Lanka and Ramnagar branches. Three specialities: Mother Care, Child Care, Orthopaedics. No promotion of other hospitals. Confirm official names, Hindi branding, logo, tagline, contacts and branch/service details before publication. Existing PMCC abbreviation in frontend needs review against PMCCH. Preserve existing routes `/`, `/appointment`, `/appointment/manage`, `/staff` and all behavior; inspect actual source first. Adding branch/speciality selection to booking is outside scope unless separately approved.
@@ -21,7 +21,7 @@ Official logo/name, desktop full navigation and compact mobile header; actual ho
 | Branch detail | Official name, exterior photo, address/landmarks/map, reception/email, hospital and OPD hours, departments/services, doctor profile links, facilities/bed capacity, emergency, pharmacy, parking, photos and optional virtual tour. |
 | Specialities overview | Three speciality cards linking to dedicated pages. |
 | Speciality detail | Overview, confirmed consultations/treatments/procedures, advanced treatments, equipment, specialists/profile links, branch availability, relevant facilities/photos, applicable consultation/enquiry options. |
-| Doctors | Common directory with branch/speciality filters; one profile per doctor even if both branches. Directory: portrait, name, qualifications, speciality, experience, branches. Profile adds expertise, awards, languages and branch-wise OPD timings. |
+| Doctors | Common directory with branch/speciality filters; one profile per doctor even if both branches. Directory: portrait, name, qualifications, speciality, centre. Profile adds experience, expertise, awards, languages and branch-wise OPD timings. |
 | Facilities | Accommodation, NICU/PICU/ICU, OT, labour rooms, lab/ultrasound, equipment, emergency/ambulance, pharmacy, waiting/parking, consultation rooms; descriptions/photos/branch availability only if confirmed. |
 | Gallery | Premises, interiors, facilities, team, history, events, awards, videos; branch/type filters and enlarged viewer. |
 | News & Announcements | New services/technology, official updates and articles with photos; dedicated article pages if useful. |
@@ -70,10 +70,17 @@ Design A is approved in English and Hindi. Home cards, header, mobile navigation
 - Pink, blue and teal lotus artwork sits beside the heading on small screens. Planning Your Visit retains its step when changing language. Meet Your Specialists uses nine marked local slots in `frontend/src/config/specialists.js`. No staff identifiers, real portraits or active booking/profile actions.
 - 333/333 tests passed across 20 files. Lint and build passed. Vite warned about the 637.06 kB main bundle (183.31 kB gzip). Local browser checks covered navigation, language switching, keyboard scrolling and desktop and 320 px layouts. Physical devices and live backend workflows remain unverified.
 
-## Session 4 - Doctors design selection
+## Session 4 - Doctors approved locally, 31 December 2026
 
-Compare bilingual cards, compact directory and split profile layouts with speciality filtering and search. Wait for selection and phased approval before integrating. Reuse specialist data with one profile per doctor. Require verified qualifications, experience, languages, expertise, schedules and consented images before publication. Preserve booking and staff workflows.
+Frontend commit `a9b634f8096c30c351e9fdae1e05e6ca7296baf3`. Two local commits authorized for Session 4 only.
+
+- Layout A at `/doctors` uses nine local specialist placeholders, English/Hindi search, speciality filters and responsive cards. The directory and speciality cards show qualifications and centre. Confirm centre assignments before publication. Experience appears inside the directory profile with expertise, languages, awards and OPD details. Booking remains disabled for placeholders.
+- 335/335 tests passed across 21 files. Lint and build passed with the existing Vite warning (638.61 kB main bundle). Browser checks covered filters, profile opening and dismissal. The SVG cross is centred in its 44 px button with zero measured offset on both axes. Physical devices and live backend workflows remain unverified.
+
+## Session 5 - Facilities design selection
+
+Compare bilingual designs locally before implementation. Confirm facility names, descriptions, consented photos, service availability and location before publication. Do not imply capacity, emergency coverage or equipment availability from design examples.
 
 Branches overview, Lanka and Ramnagar pages and branch filters are deferred pending a decision on shared versus branch-specific information. Never reuse Lanka details for Ramnagar.
 
-Later work includes Facilities, Gallery, News, Contact Us, Careers, appointment and staff visual consistency, bilingual accessibility and final responsive and regression checks. Developer-only Git rules continue to apply to future sessions.
+Later work includes Gallery, News, Contact Us, Careers, appointment and staff visual consistency, bilingual accessibility and final responsive and regression checks. Developer-only Git rules continue to apply to future sessions.
