@@ -159,9 +159,7 @@ export default function Header() {
             {t("Book Appointment")}
           </NavLink>
 
-          <Link aria-current={hash === "#contact" ? "location" : undefined} to="/#contact" onClick={closeMenu}>
-            {t("Contact Us")}
-          </Link>
+          <NavLink to="/contact" onClick={closeMenu}>{t("Contact Us")}</NavLink>
           <button
             type="button"
             className="staff-login-nav-button"

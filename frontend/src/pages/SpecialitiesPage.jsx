@@ -61,7 +61,7 @@ function VisitGuide() {
       <div className="visit-answer" id="visit-answer" aria-live="polite">
         <strong>{t("specialities.ask")}</strong>
         <p>{t("specialities." + step + "Text")}</p>
-        {step === "next" && <Link to="/#contact">{t("Contact Us")} →</Link>}
+        {step === "next" && <Link to="/contact">{t("Contact Us")} →</Link>}
       </div>
     </section>
   );
@@ -126,7 +126,7 @@ export default function SpecialitiesPage() {
             </section>
           ))}
         </div>
-        <p className="speciality-location">{label("location")} <Link to="/#contact">{t("Contact Us")}</Link></p>
+        <p className="speciality-location">{label("location")} <Link to="/contact">{t("Contact Us")}</Link></p>
         <VisitGuide key={pathname} />
         <Specialists key={topic || id} speciality={topic || id} />
       </div>

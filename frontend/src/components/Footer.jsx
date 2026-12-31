@@ -33,7 +33,7 @@ export default function Footer() {
           <h2>{t("Patient Services")}</h2>
           <Link to="/appointment">{t("Book Appointment")}</Link>
           <Link to="/appointment/manage">{t("Manage Appointment")}</Link>
-          <Link to="/#contact">{t("Contact Us")}</Link>
+          <Link to="/contact">{t("Contact Us")}</Link>
         </nav>
 
         <nav aria-label={t("Quick links")}>

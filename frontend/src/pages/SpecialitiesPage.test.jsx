@@ -74,7 +74,7 @@ it.each(["mother-care", "child-care", "orthopaedics", "mother-care/infertility"]
     await user.click(screen.getByRole("button", { name: "Next steps" }));
     rerender(page(path, "hi"));
     expect(screen.getByRole("button", { name: "अगला कदम" })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("link", { name: /संपर्क करें →/ })).toHaveAttribute("href", "/#contact");
+    expect(screen.getByRole("link", { name: /संपर्क करें →/ })).toHaveAttribute("href", "/contact");
     expect(container.textContent).not.toMatch(/specialities\.|[A-Za-z]{3}/);
   },
 );

@@ -32,7 +32,7 @@ export default function CareSections() {
         <div className="brand-container care-detail">
           <strong>{t(selected.name)}</strong> · {t(selected.summary)}
           <Link to={"/specialities/" + selected.id}>{t("specialities.details")}</Link>
-          <Link to="/#contact">{t("Contact Us")}</Link>
+          <Link to="/contact">{t("Contact Us")}</Link>
         </div>
       )}
     </section>

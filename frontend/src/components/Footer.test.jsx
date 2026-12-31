@@ -9,7 +9,7 @@ it("links to patient services and specialities from inner routes without staff a
   for (const [name, url] of Object.entries({
     "Book Appointment": "/appointment",
     "Manage Appointment": "/appointment/manage",
-    "Contact Us": "/#contact",
+    "Contact Us": "/contact",
     "Mother Care": "/specialities/mother-care",
     "Child Care": "/specialities/child-care",
     Careers: "/careers",

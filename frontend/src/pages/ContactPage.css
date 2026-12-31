@@ -1,0 +1,89 @@
+.contact-page {
+  width: min(1120px, 92%);
+  margin: 28px auto 60px;
+  color: #10283e;
+  line-height: 1.6;
+}
+.contact-page h1, .contact-page h2 { margin: 0; line-height: 1.3; }
+.contact-page h1 { font-size: clamp(30px, 4vw, 44px); }
+.contact-page h2 { font-size: 23px; }
+.contact-page p { margin: 6px 0 14px; color: #496375; }
+.contact-page a { color: #005d62; text-decoration: none; font-weight: 750; overflow-wrap: anywhere; }
+.contact-page a:hover { text-decoration: underline; }
+.contact-page :focus-visible { outline: 3px solid #205ca6; outline-offset: 3px; }
+.contact-channels { display: grid; grid-template-columns: 1fr 1fr 1.42fr; gap: 16px; margin: 22px 0; }
+.contact-channels a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 18px;
+  padding: 20px;
+  background: #e0f6f0;
+}
+.contact-channels a:nth-child(2) { background: #e6f1ff; color: #21557e; }
+.contact-channels a:last-child { background: #ffe9f0; color: #883855; }
+.contact-channels small { display: block; font-size: 13px; font-weight: 600; }
+.contact-channels svg { padding: 9px; flex: none; background: #fffc; border-radius: 50%; }
+.contact-location {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  border: 1px solid #d5e7e6;
+  box-shadow: 0 8px 24px #133c4e09;
+  border-radius: 21px;
+  background: white;
+  overflow: hidden;
+}
+.contact-map { display: grid; place-items: center; position: relative; min-height: 230px; }
+.contact-map svg { position: absolute; height: 100%; width: 100%; inset: 0; }
+.contact-map small {
+  position: absolute;
+  bottom: 10px;
+  background: white;
+  color: #516a76;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+.contact-branch-info { padding: 24px; }
+.contact-tabs { display: flex; gap: 6px; margin-bottom: 20px; padding: 4px; border-radius: 15px; background: #ecf5f4; }
+.contact-page button {
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  color: #00575b;
+  background: transparent;
+  min-height: 44px;
+  padding: 10px 8px;
+  font-weight: 700;
+  font-size: 14px;
+  border-radius: 12px;
+}
+.contact-tabs button { flex: 1; }
+.contact-tabs [aria-pressed=true] { color: white; background: #00696b; }
+.contact-page button:disabled { background: #f1f3f5; color: #556977; cursor: default; padding-inline: 14px; border-radius: 28px; }
+.contact-hours { padding: 12px 0; border-block: 1px solid #e1eceb; font-size: 14px; }
+.contact-actions, .contact-book { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.contact-actions button:enabled:hover { text-decoration: underline; }
+.contact-branch-info [role=status] { font-size: 14px; color: #005d62; }
+.contact-book {
+  background: linear-gradient(115deg, #073d48, #006f74);
+  color: white;
+  border-radius: 20px;
+  margin-top: 22px;
+  padding: 24px;
+  justify-content: space-between;
+}
+.contact-book a { background: white; padding: 11px 16px; border-radius: 28px; font-size: 14px; }
+.contact-book a:focus-visible { outline-color: white; }
+@media (max-width: 930px) {
+  .contact-channels { grid-template-columns: 1fr 1fr; }
+  .contact-channels a:last-child { grid-column: 1 / -1; }
+  .contact-location { grid-template-columns: 1fr; }
+  .contact-map { min-height: 195px; }
+}
+@media (max-width: 620px) {
+  .contact-channels { grid-template-columns: 1fr; gap: 9px; margin: 14px 0; }
+  .contact-channels a { padding: 12px 15px; font-size: 14px; }
+  .contact-map { min-height: 156px; }
+  .contact-branch-info, .contact-book { padding: 17px; }
+}
