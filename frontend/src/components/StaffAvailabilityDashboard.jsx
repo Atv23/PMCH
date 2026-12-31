@@ -1,3 +1,4 @@
+import { useLanguage } from "../i18n/useLanguage";
 import { useEffect, useState } from "react";
 import { Temporal } from "@js-temporal/polyfill";
 
@@ -13,6 +14,7 @@ export default function StaffAvailabilityDashboard({
   isDoctor,
   onSessionExpired,
 }) {
+  const { language, t } = useLanguage();
   const timezone = settings.timezone;
 
   const [today] = useState(() =>
@@ -130,14 +132,14 @@ export default function StaffAvailabilityDashboard({
   }
 
   function formatDateTime(value) {
-    return new Intl.DateTimeFormat("en-IN", {
+    return new Intl.DateTimeFormat(language === "hi" ? "hi-IN" : "en-IN", {
       timeZone: timezone,
       day: "numeric",
       month: "short",
       year: "numeric",
       hour: "numeric",
       minute: "2-digit",
-      hour12: true,
+      hour12: language !== "hi",
     }).format(new Date(value));
   }
 
@@ -301,9 +303,9 @@ export default function StaffAvailabilityDashboard({
     <div className="staff-card staff-availability-dashboard">
       <div className="staff-availability-heading">
         <div>
-          <h2>Doctor Availability</h2>
+          <h2>{t("Doctor Availability")}</h2>
 
-          <p>Active unavailability and hospital closures.</p>
+          <p>{t("Active unavailability and hospital closures.")}</p>
         </div>
 
         {isDoctor ? (
@@ -313,24 +315,24 @@ export default function StaffAvailabilityDashboard({
             onClick={openForm}
             disabled={busy || showForm}
           >
-            + Block availability
+            {t("+ Block availability")}
           </button>
         ) : (
           <span className="staff-read-only-label">
-            Read-only access
+            {t("Read-only access")}
           </span>
         )}
       </div>
 
       {message && (
         <p className="staff-success" role="status">
-          {message}
+          {t(message)}
         </p>
       )}
 
       {actionError && (
         <p className="staff-error" role="alert">
-          {actionError}
+          {t(actionError)}
         </p>
       )}
 
@@ -339,12 +341,12 @@ export default function StaffAvailabilityDashboard({
           className="staff-block-form"
           onSubmit={handleCreateBlock}
         >
-          <h3>New Availability Block</h3>
+          <h3>{t("New Availability Block")}</h3>
 
           <fieldset disabled={busy}>
             <div className="staff-block-form-grid">
               <div className="staff-field">
-                <label htmlFor="block-doctor">Applies to</label>
+                <label htmlFor="block-doctor">{t("Applies to")}</label>
 
                 <select
                   id="block-doctor"
@@ -355,16 +357,16 @@ export default function StaffAvailabilityDashboard({
                 >
                   {settings.doctors.map((doctor) => (
                     <option key={doctor.id} value={doctor.id}>
-                      {doctor.name}
+                      {t(doctor.name)}
                     </option>
                   ))}
 
-                  <option value="HOSPITAL">Hospital-wide</option>
+                  <option value="HOSPITAL">{t("Hospital-wide")}</option>
                 </select>
               </div>
 
               <div className="staff-field">
-                <label htmlFor="block-type">Block type</label>
+                <label htmlFor="block-type">{t("Block type")}</label>
 
                 <select
                   id="block-type"
@@ -373,13 +375,13 @@ export default function StaffAvailabilityDashboard({
                     setBlockType(event.target.value)
                   }
                 >
-                  <option value="PARTIAL">Specific time range</option>
-                  <option value="FULL">Full day(s)</option>
+                  <option value="PARTIAL">{t("Specific time range")}</option>
+                  <option value="FULL">{t("Full day(s)")}</option>
                 </select>
               </div>
 
               <div className="staff-field">
-                <label htmlFor="block-start-date">Start date</label>
+                <label htmlFor="block-start-date">{t("Start date")}</label>
 
                 <input
                   id="block-start-date"
@@ -399,7 +401,7 @@ export default function StaffAvailabilityDashboard({
               </div>
 
               <div className="staff-field">
-                <label htmlFor="block-end-date">End date</label>
+                <label htmlFor="block-end-date">{t("End date")}</label>
 
                 <input
                   id="block-end-date"
@@ -417,7 +419,7 @@ export default function StaffAvailabilityDashboard({
                 <>
                   <div className="staff-field">
                     <label htmlFor="block-start-time">
-                      Start time
+                      {t("Start time")}
                     </label>
 
                     <input
@@ -433,7 +435,7 @@ export default function StaffAvailabilityDashboard({
 
                   <div className="staff-field">
                     <label htmlFor="block-end-time">
-                      End time
+                      {t("End time")}
                     </label>
 
                     <input
@@ -452,13 +454,13 @@ export default function StaffAvailabilityDashboard({
 
             {blockType === "FULL" && (
               <p className="staff-dashboard-note">
-                Both selected dates are included in the block.
+                {t("Both selected dates are included in the block.")}
               </p>
             )}
 
             <div className="staff-field staff-reason-field">
               <label htmlFor="block-reason">
-                Reason (optional, staff only)
+                {t("Reason (optional, staff only)")}
               </label>
 
               <textarea
@@ -467,7 +469,7 @@ export default function StaffAvailabilityDashboard({
                 maxLength={500}
                 value={reason}
                 onChange={(event) => setReason(event.target.value)}
-                placeholder="Reason for unavailability"
+                placeholder={t("Reason for unavailability")}
               />
 
               <span className="staff-character-count">
@@ -476,18 +478,16 @@ export default function StaffAvailabilityDashboard({
             </div>
 
             <div className="staff-block-warning">
-              Existing appointments will not be cancelled or
-              rescheduled automatically. Affected appointments
-              will be highlighted in the appointment dashboard.
+              {t("Existing appointments will not be cancelled or rescheduled automatically. Affected appointments will be highlighted in the appointment dashboard.")}
             </div>
 
             <p className="staff-dashboard-note">
-              All dates and times use {timezone}.
+              {t("All dates and times use {zone}.", { zone: t(timezone) })}{" "}
             </p>
 
             <div className="staff-action-buttons">
               <button type="submit" className="primary-button">
-                {busy ? "Saving..." : "Save block"}
+                {busy ? t("Saving...") : t("Save block")}
               </button>
 
               <button
@@ -495,7 +495,7 @@ export default function StaffAvailabilityDashboard({
                 className="staff-secondary-button"
                 onClick={closeForm}
               >
-                Cancel
+                {t("Cancel")}
               </button>
             </div>
           </fieldset>
@@ -504,7 +504,7 @@ export default function StaffAvailabilityDashboard({
 
       <div className="staff-availability-filters">
         <div className="staff-field">
-          <label htmlFor="availability-start-date">From date</label>
+          <label htmlFor="availability-start-date">{t("From date")}</label>
 
           <input
             id="availability-start-date"
@@ -516,7 +516,7 @@ export default function StaffAvailabilityDashboard({
         </div>
 
         <div className="staff-field">
-          <label htmlFor="availability-end-date">To date</label>
+          <label htmlFor="availability-end-date">{t("To date")}</label>
 
           <input
             id="availability-end-date"
@@ -534,60 +534,59 @@ export default function StaffAvailabilityDashboard({
           onClick={handleRefresh}
           disabled={loading || busy}
         >
-          {loading ? "Loading..." : "Refresh"}
+          {loading ? t("Loading...") : t("Refresh")}
         </button>
       </div>
 
       {loading && (
         <p className="staff-loading" role="status">
-          Loading availability blocks...
+          {t("Loading availability blocks...")}
         </p>
       )}
 
       {!loading && error && (
         <p className="staff-error" role="alert">
-          {error}
+          {t(error)}
         </p>
       )}
 
       {!loading && !error && (
         <div className="staff-block-list">
           <p className="staff-result-count">
-            {blocks.length} active availability{" "}
-            {blocks.length === 1 ? "block" : "blocks"}
+            {t(blocks.length === 1 ? "{count} active availability block" : "{count} active availability blocks",
+              { count: blocks.length })}
           </p>
 
           {blocks.length === 0 && (
             <p className="staff-empty-state">
-              No active availability blocks in this date range.
+              {t("No active availability blocks in this date range.")}
             </p>
           )}
 
           {blocks.map((block) => (
             <div className="staff-block-item" key={block.id}>
               <div className="staff-block-details">
-                <h3>{getDoctorName(block.doctorId)}</h3>
+                <h3>{t(getDoctorName(block.doctorId))}</h3>
 
                 {block.hospitalWide && (
                   <span className="staff-closure-label">
-                    Hospital closure
+                    {t("Hospital closure")}
                   </span>
                 )}
 
                 <dl>
-                  <dt>From</dt>
+                  <dt>{t("From")}</dt>
                   <dd>{formatDateTime(block.startTime)}</dd>
 
-                  <dt>Until</dt>
+                  <dt>{t("Until")}</dt>
                   <dd>{formatDateTime(block.endTime)}</dd>
 
-                  <dt>Reason</dt>
-                  <dd>{block.reason || "No reason provided"}</dd>
+                  <dt>{t("Reason")}</dt>
+                  <dd>{block.reason || t("No reason provided")}</dd>
                 </dl>
 
                 <p className="staff-block-audit">
-                  Created by {block.createdBy} on{" "}
-                  {formatDateTime(block.createdAt)}
+                  {t("Created by {user} on {date}", { user: block.createdBy, date: formatDateTime(block.createdAt) })}
                 </p>
               </div>
 
@@ -596,8 +595,7 @@ export default function StaffAvailabilityDashboard({
                   {pendingRemoval === block.id ? (
                     <div className="staff-removal-confirmation">
                       <p>
-                        Remove this block and restore availability
-                        subject to other scheduling restrictions?
+                        {t("Remove this block and restore availability subject to other scheduling restrictions?")}
                       </p>
 
                       <div className="staff-action-buttons">
@@ -609,7 +607,7 @@ export default function StaffAvailabilityDashboard({
                           }
                           disabled={busy}
                         >
-                          {busy ? "Removing..." : "Confirm removal"}
+                          {busy ? t("Removing...") : t("Confirm removal")}
                         </button>
 
                         <button
@@ -618,7 +616,7 @@ export default function StaffAvailabilityDashboard({
                           onClick={() => setPendingRemoval(null)}
                           disabled={busy}
                         >
-                          Cancel
+                          {t("Cancel")}
                         </button>
                       </div>
                     </div>
@@ -633,7 +631,7 @@ export default function StaffAvailabilityDashboard({
                         setPendingRemoval(block.id);
                       }}
                     >
-                      Remove block
+                      {t("Remove block")}
                     </button>
                   )}
                 </div>
@@ -644,8 +642,8 @@ export default function StaffAvailabilityDashboard({
       )}
 
       <p className="staff-dashboard-note">
-        All times are displayed in {timezone}.
-        Removing a block does not modify existing appointments.
+        {t("All times are displayed in {zone}.", { zone: t(timezone) })}{" "}
+        {t("Removing a block does not modify existing appointments.")}
       </p>
     </div>
   );

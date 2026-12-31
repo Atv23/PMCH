@@ -1,16 +1,19 @@
+import { useLanguage } from "../i18n/useLanguage";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 function Upcoming({ children }) {
+  const { t } = useLanguage();
   return (
     <button type="button" aria-disabled="true" className="upcoming-link"
-      aria-description="Coming soon">
+      aria-description={t("Coming soon")}>
       {children}
     </button>
   );
 }
 
 function Dropdown({ label, children, active }) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const group = useRef(null);
   const trigger = useRef(null);
@@ -39,7 +42,7 @@ function Dropdown({ label, children, active }) {
       <button type="button" ref={trigger} aria-expanded={open} aria-controls={id}
         className={active ? "active" : undefined}
         onClick={() => setOpen(!open)}>
-        {label}
+        {t(label)}
         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
           <path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" />
         </svg>
@@ -52,23 +55,23 @@ function Dropdown({ label, children, active }) {
 }
 
 export default function DesktopLinks() {
+  const { t } = useLanguage();
   const { hash, key } = useLocation();
   return (
     <div className="desktop-links" key={key}>
-      <Upcoming>About Us</Upcoming>
       <Dropdown label="Branches">
-        <Upcoming>Lanka</Upcoming>
-        <Upcoming>Ramnagar</Upcoming>
+        <Upcoming>{t("Lanka")}</Upcoming>
+        <Upcoming>{t("Ramnagar")}</Upcoming>
       </Dropdown>
       <Dropdown label="Specialities" active={["#mother-care", "#child-care", "#orthopaedics"].includes(hash)}>
-        <Link to="/#mother-care">Mother Care</Link>
-        <Link to="/#child-care">Child Care</Link>
-        <Link to="/#orthopaedics">Orthopaedics</Link>
+        <Link to="/#mother-care">{t("Mother Care")}</Link>
+        <Link to="/#child-care">{t("Child Care")}</Link>
+        <Link to="/#orthopaedics">{t("Orthopaedics")}</Link>
       </Dropdown>
-      <Upcoming>Doctors</Upcoming>
-      <Upcoming>Facilities</Upcoming>
-      <Upcoming>Gallery</Upcoming>
-      <Upcoming>News</Upcoming>
+      <Upcoming>{t("Doctors")}</Upcoming>
+      <Upcoming>{t("Facilities")}</Upcoming>
+      <Upcoming>{t("Gallery")}</Upcoming>
+      <Upcoming>{t("News")}</Upcoming>
     </div>
   );
 }

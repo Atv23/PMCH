@@ -1,3 +1,4 @@
+import { useLanguage } from "../i18n/useLanguage";
 import { useEffect, useRef, useState } from "react";
 import { StaffApiError, verifyStaffAccess } from "../api/staffApi";
 import "./StaffAccessModal.css";
@@ -6,6 +7,7 @@ export default function StaffAccessModal({
   onAuthorized,
   onCancel,
 }) {
+  const { t } = useLanguage();
   const dialogRef = useRef(null);
   const passwordRef = useRef(null);
 
@@ -109,7 +111,7 @@ export default function StaffAccessModal({
           <button
             type="button"
             className="staff-access-modal-close"
-            aria-label="Close staff access dialog"
+            aria-label={t("Close staff access dialog")}
             onClick={handleCancel}
             disabled={busy}
           >
@@ -127,15 +129,14 @@ export default function StaffAccessModal({
         </div>
 
         <h2 id="staff-access-title">
-          Restricted Staff Access
+          {t("Restricted Staff Access")}
         </h2>
 
         <p
           id="staff-access-description"
           className="staff-access-modal-description"
         >
-          Enter the staff access password to continue to
-          the staff login page.
+          {t("Enter the staff access password to continue to the staff login page.")}
         </p>
 
         <form
@@ -144,7 +145,7 @@ export default function StaffAccessModal({
         >
           <div className="staff-access-modal-field">
             <label htmlFor="staff-access-password">
-              Access password
+              {t("Access password")}
             </label>
 
             <input
@@ -152,7 +153,7 @@ export default function StaffAccessModal({
               id="staff-access-password"
               type="password"
               name="accessPassword"
-              placeholder="Enter access password"
+              placeholder={t("Enter access password")}
               autoComplete="off"
               value={password}
               onChange={(event) => {
@@ -172,7 +173,7 @@ export default function StaffAccessModal({
               className="staff-access-modal-error"
               role="alert"
             >
-              {error}
+              {t(error)}
             </p>
           )}
 
@@ -183,7 +184,7 @@ export default function StaffAccessModal({
               onClick={handleCancel}
               disabled={busy}
             >
-              Cancel
+              {t("Cancel")}
             </button>
 
             <button
@@ -191,13 +192,13 @@ export default function StaffAccessModal({
               className="primary-button"
               disabled={busy || !password}
             >
-              {busy ? "Verifying..." : "Continue"}
+              {busy ? t("Verifying...") : t("Continue")}
             </button>
           </div>
         </form>
 
         <p className="staff-access-modal-note">
-          Authorized hospital staff only.
+          {t("Authorized hospital staff only.")}
         </p>
       </div>
     </dialog>

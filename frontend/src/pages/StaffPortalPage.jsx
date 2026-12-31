@@ -1,3 +1,4 @@
+import { useLanguage } from "../i18n/useLanguage";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -15,6 +16,7 @@ import StaffAccessModal from "../components/StaffAccessModal";
 import "./StaffPortalPage.css";
 
 export default function StaffPortalPage() {
+  const { t } = useLanguage();
   const [accessAuthorized, setAccessAuthorized] = useState(false);
   const navigate = useNavigate();
   const [account, setAccount] = useState(null);
@@ -225,7 +227,7 @@ export default function StaffPortalPage() {
     return (
       <section className="container staff-section">
         <div className="staff-card staff-login-card">
-          <p role="status">Checking staff session...</p>
+          <p role="status">{t("Checking staff session...")}</p>
         </div>
       </section>
     );
@@ -235,10 +237,10 @@ export default function StaffPortalPage() {
     return (
       <section className="container staff-section">
         <div className="staff-card staff-login-card">
-          <h1>Staff Portal</h1>
+          <h1>{t("Staff Portal")}</h1>
 
           <p className="staff-error" role="alert">
-            {error}
+            {t(error)}
           </p>
 
           <button
@@ -246,7 +248,7 @@ export default function StaffPortalPage() {
             className="primary-button"
             onClick={handleRetry}
           >
-            Try again
+            {t("Try again")}
           </button>
         </div>
       </section>
@@ -260,8 +262,8 @@ export default function StaffPortalPage() {
       <section className="container staff-section">
         <div className="staff-dashboard-heading">
           <div>
-            <h1>Staff Dashboard</h1>
-            <p>Signed in as {isDoctor ? "Doctor" : "Reception"}</p>
+            <h1>{t("Staff Dashboard")}</h1>
+            <p>{t("Signed in as")} {isDoctor ? t("Doctor") : t("Reception")}</p>
           </div>
 
           <button
@@ -270,13 +272,13 @@ export default function StaffPortalPage() {
             onClick={handleLogout}
             disabled={busy}
           >
-            {busy ? "Signing out..." : "Logout"}
+            {busy ? t("Signing out...") : t("Logout")}
           </button>
         </div>
 
         {error && (
           <p className="staff-error" role="alert">
-            {error}
+            {t(error)}
           </p>
         )}
 
@@ -305,13 +307,13 @@ export default function StaffPortalPage() {
   return (
     <section className="container staff-section">
       <div className="staff-card staff-login-card">
-        <h1>Staff Login</h1>
+        <h1>{t("Staff Login")}</h1>
 
-        <p>Sign in to access the hospital staff portal.</p>
+        <p>{t("Sign in to access the hospital staff portal.")}</p>
 
         <form className="staff-login-form" onSubmit={handleLogin}>
           <div className="staff-field">
-            <label htmlFor="staff-username">Staff account</label>
+            <label htmlFor="staff-username">{t("Staff account")}</label>
 
             <select
               id="staff-username"
@@ -322,13 +324,13 @@ export default function StaffPortalPage() {
               disabled={busy}
               required
             >
-              <option value="doctor">Doctor</option>
-              <option value="reception">Reception</option>
+              <option value="doctor">{t("Doctor")}</option>
+              <option value="reception">{t("Reception")}</option>
             </select>
           </div>
 
           <div className="staff-field">
-            <label htmlFor="staff-password">Password</label>
+            <label htmlFor="staff-password">{t("Password")}</label>
 
             <input
               id="staff-password"
@@ -337,7 +339,7 @@ export default function StaffPortalPage() {
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               autoComplete="current-password"
-              placeholder="Enter your password"
+              placeholder={t("Enter your password")}
               disabled={busy}
               required
             />
@@ -345,19 +347,19 @@ export default function StaffPortalPage() {
 
           {error && (
             <p className="staff-error" role="alert">
-              {error}
+              {t(error)}
             </p>
           )}
 
           <button type="submit" className="primary-button" disabled={busy}>
-            {busy ? "Signing in..." : "Sign in"}
+            {busy ? t("Signing in...") : t("Sign in")}
           </button>
         </form>
 
-        <p className="staff-access-note">Authorized hospital staff only.</p>
+        <p className="staff-access-note">{t("Authorized hospital staff only.")}</p>
 
         <Link to="/" className="staff-return-link">
-          Return to hospital website
+          {t("Return to hospital website")}
         </Link>
       </div>
     </section>

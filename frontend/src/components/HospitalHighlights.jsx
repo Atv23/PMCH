@@ -1,8 +1,10 @@
+import { useLanguage } from "../i18n/useLanguage";
 import "./HospitalHighlights.css";
 export default function HospitalHighlights() {
+  const { t } = useLanguage();
   return (
     <section className="hospital-highlights" aria-labelledby="why-us">
-      <h2 className="brand-heading" id="why-us">Why Choose Us</h2>
+      <h2 className="brand-heading" id="why-us">{t("Why Choose Us")}</h2>
       <div className="container highlights-grid">
         <div className="highlight-item">
           <svg
@@ -20,7 +22,7 @@ export default function HospitalHighlights() {
             <circle cx="19" cy="10" r="3" />
           </svg>
 
-          <h3>Experienced Doctors</h3>
+          <h3>{t("Experienced Doctors")}</h3>
         </div>
 
         <div className="highlight-item">
@@ -37,7 +39,7 @@ export default function HospitalHighlights() {
             <path d="M3 12h5l2-4 3 8 2-4h6" />
           </svg>
 
-          <h3>Personalised Care</h3>
+          <h3>{t("Personalised Care")}</h3>
         </div>
 
         <div className="highlight-item">
@@ -54,7 +56,7 @@ export default function HospitalHighlights() {
             <path d="m9 12 2 2 4-4" />
           </svg>
 
-          <h3>Safe &amp; Hygienic</h3>
+          <h3>{t("Safe & Hygienic")}</h3>
         </div>
 
         <div className="highlight-item">
@@ -72,7 +74,7 @@ export default function HospitalHighlights() {
             <path d="m14 16 5-3a2 2 0 0 1 2 3l-7 5H8l-6-3" />
           </svg>
 
-          <h3>Compassionate Support</h3>
+          <h3>{t("Compassionate Support")}</h3>
         </div>
         <div className="highlight-item">
           <svg
@@ -90,7 +92,7 @@ export default function HospitalHighlights() {
             <path d="M5 10a7 7 0 0 1 14 0 2 2 0 0 1 0 4 7 7 0 0 1-14 0 2 2 0 0 1 0-4Z" />
           </svg>
 
-          <h3>Newborn Care</h3>
+          <h3>{t("Newborn Care")}</h3>
         </div>
 
         <div className="highlight-item">
@@ -108,7 +110,7 @@ export default function HospitalHighlights() {
             <path d="m9 15 2 2 4-4" />
           </svg>
 
-          <h3>Online Appointments</h3>
+          <h3>{t("Online Appointments")}</h3>
         </div>
       </div>
     </section>

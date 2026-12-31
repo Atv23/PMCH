@@ -1,3 +1,4 @@
+import { LanguageProvider } from "../i18n/LanguageProvider";
 import { describe, expect, it } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -19,7 +20,7 @@ function CurrentLocation() {
 function renderHeader(path = '/') {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <Header />
+      <LanguageProvider><Header /></LanguageProvider>
       <CurrentLocation />
     </MemoryRouter>
   );
@@ -38,16 +39,40 @@ function getNavigation() {
 }
 
 describe('Hospital header', () => {
-  it('shows the reception number and the pending Hindi option', () => {
+  it('shows the reception number and the language options', () => {
     renderHeader();
     const receptionLinks = screen.getAllByRole('link', { name: /Reception/ });
     expect(receptionLinks).toHaveLength(1);
     for (const link of receptionLinks) {
       expect(link).toHaveAttribute('href', `tel:+91${hospital.contact.phone}`);
     }
-    expect(screen.getByText('English')).toHaveAttribute('aria-current', 'true');
-    expect(screen.getByRole('button', { name: 'हिन्दी' }))
-      .toHaveAttribute('aria-disabled', 'true');
+    const desktop = within(screen.getAllByRole('group', { name: 'Language' })[0]);
+    expect(desktop.getByText('English')).toHaveAttribute('aria-pressed', 'true');
+    expect(desktop.getByText('हिन्दी')).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('shares language across desktop, hamburger and More without navigating', async () => {
+    const user = userEvent.setup();
+    renderHeader('/appointment');
+    const desktop = within(screen.getAllByRole('group', { name: 'Language' })[0]);
+    desktop.getByText('हिन्दी').focus();
+    await user.keyboard('{Enter}');
+    expect(desktop.getByText('हिन्दी')).toHaveAttribute('aria-pressed', 'true');
+    expect(document.documentElement.lang).toBe('hi');
+    expect(document.title).toContain('प्रज्ञा');
+    expect(screen.getByAltText('प्रज्ञा मदर एंड चाइल्ड केयर हॉस्पिटल'))
+      .toHaveAttribute('src', '/branding/name/PMCCH_Hindi_web.png');
+    await user.click(screen.getByRole('button', { name: 'मेन्यू खोलें' }));
+    const mobile = within(screen.getByRole('navigation', { name: 'मुख्य मेन्यू' }));
+    expect(mobile.getByRole('group', { name: 'भाषा' })).toBeVisible();
+    expect(mobile.getByText('हिन्दी')).toHaveAttribute('aria-pressed', 'true');
+    await user.click(mobile.getByText('English'));
+    expect(desktop.getByText('English')).toHaveAttribute('aria-pressed', 'true');
+    await user.keyboard('{Escape}');
+    expect(getMenuButton()).toHaveFocus();
+    await user.click(screen.getByText('More'));
+    expect(mobile.getByText('English')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('current-location')).toHaveTextContent('/appointment');
   });
 
   it('switches desktop dropdowns and restores focus on Escape', async () => {
@@ -268,6 +293,21 @@ describe('Hospital header', () => {
   });
 });
 describe('Phone quick navigation', () => {
+  it('opens About Us from More with the keyboard and closes the menu', async () => {
+    const user = userEvent.setup();
+    renderHeader();
+    await user.click(screen.getByText('More'));
+    const about = within(getNavigation()).getByRole('link', { name: 'About Us' });
+    expect(about).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByTestId('current-location')).toHaveTextContent('/about');
+    expect(getNavigation()).not.toHaveClass('open');
+    expect(about).toHaveAttribute('aria-current', 'page');
+    await user.click(getMenuButton());
+    await user.click(about);
+    expect(getMenuButton()).toHaveAttribute('aria-expanded', 'false');
+  });
+
   it('keeps Home centred and navigates to booking and back', async () => {
     const user = userEvent.setup();
     renderHeader();

@@ -1,3 +1,4 @@
+import { useLanguage } from "../i18n/useLanguage";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "./AppointmentPage.css";
@@ -6,6 +7,7 @@ import AppointmentForm from "../components/AppointmentForm";
 import { fetchAppointmentSettings } from "../api/appointmentSettingsApi";
 
 export default function AppointmentPage() {
+  const { t } = useLanguage();
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -52,14 +54,13 @@ export default function AppointmentPage() {
   return (
     <section className="appointment-section container">
       <div className="appointment-card">
-        <h1>Book an Appointment</h1>
+        <h1>{t("Book an Appointment")}</h1>
 
         <p>
-          Enter your details and preferred appointment date and time to submit
-          an appointment request.
+          {t("Enter your details and preferred appointment date and time to submit an appointment request.")}
         </p>
         <div className="manage-appointment-prompt">
-          <p>Already submitted an appointment request?</p>
+          <p>{t("Already submitted an appointment request?")}</p>
 
           <Link to="/appointment/manage" className="manage-appointment-button">
             <svg
@@ -79,25 +80,25 @@ export default function AppointmentPage() {
               <circle cx="18" cy="18" r="4" />
               <path d="M18 16v2l1 1" />
             </svg>
-            Manage Appointment
+            {t("Manage Appointment")}
           </Link>
         </div>
         {loading && (
           <div className="settings-loading" role="status">
-            Loading appointment settings...
+            {t("Loading appointment settings...")}
           </div>
         )}
 
         {!loading && error && (
           <div className="settings-error" role="alert">
-            <p>{error}</p>
+            <p>{t(error)}</p>
 
             <button
               type="button"
               className="primary-button"
               onClick={handleRetry}
             >
-              Try Again
+              {t("Try Again")}
             </button>
           </div>
         )}

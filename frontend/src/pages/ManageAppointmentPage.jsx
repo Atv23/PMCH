@@ -1,3 +1,4 @@
+import { useLanguage } from "../i18n/useLanguage";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -15,8 +16,8 @@ import {
   rescheduleAppointment,
 } from "../api/appointmentManagementApi";
 
-function formatDate(value) {
-  return new Intl.DateTimeFormat("en-IN", {
+function formatDate(value, language) {
+  return new Intl.DateTimeFormat(language === "hi" ? "hi-IN" : "en-IN", {
     timeZone: "Asia/Kolkata",
     day: "numeric",
     month: "long",
@@ -24,16 +25,17 @@ function formatDate(value) {
   }).format(new Date(value));
 }
 
-function formatTime(value) {
-  return new Intl.DateTimeFormat("en-IN", {
+function formatTime(value, language) {
+  return new Intl.DateTimeFormat(language === "hi" ? "hi-IN" : "en-IN", {
     timeZone: "Asia/Kolkata",
     hour: "numeric",
     minute: "2-digit",
-    hour12: true,
+    hour12: language !== "hi",
   }).format(new Date(value));
 }
 
 export default function ManageAppointmentPage() {
+  const { language, t } = useLanguage();
   const [appointmentId, setAppointmentId] = useState("");
   const [appointment, setAppointment] = useState(null);
   const [settings, setSettings] = useState(null);
@@ -140,7 +142,7 @@ export default function ManageAppointmentPage() {
 
     if (
       !window.confirm(
-        "Are you sure you want to cancel this appointment request? This action cannot be undone.",
+        t("Are you sure you want to cancel this appointment request? This action cannot be undone."),
       )
     ) {
       return;
@@ -159,7 +161,7 @@ export default function ManageAppointmentPage() {
 
         setError(
           requestError.status === 409
-            ? `${requestError.message} Please look up your appointment again.`
+            ? { reason: requestError.message }
             : "Unable to verify the cancellation result. Please look up your appointment again before taking further action.",
         );
       }
@@ -216,7 +218,7 @@ export default function ManageAppointmentPage() {
 
         setError(
           requestError.status === 409 || requestError.status === 400
-            ? `${requestError.message} Please look up your appointment again.`
+            ? { reason: requestError.message }
             : "Unable to verify the rescheduling result. Please look up your appointment again before taking further action.",
         );
       }
@@ -226,11 +228,10 @@ export default function ManageAppointmentPage() {
   return (
     <section className="appointment-section container">
       <div className="appointment-card manage-appointment-card">
-        <h1>Manage Appointment</h1>
+        <h1>{t("Manage Appointment")}</h1>
 
         <p>
-          Enter your Appointment ID to view, reschedule or cancel your
-          appointment request.
+          {t("Enter your Appointment ID to view, reschedule or cancel your appointment request.")}
         </p>
 
         <form
@@ -240,12 +241,12 @@ export default function ManageAppointmentPage() {
           aria-busy={busy}
         >
           <div className="form-field">
-            <label htmlFor="manage-appointment-id">Appointment ID</label>
+            <label htmlFor="manage-appointment-id">{t("Appointment ID")}</label>
 
             <input
               id="manage-appointment-id"
               type="text"
-              placeholder="Enter your Appointment ID"
+              placeholder={t("Enter your Appointment ID")}
               value={appointmentId}
               onChange={handleIdChange}
               maxLength={64}
@@ -258,89 +259,89 @@ export default function ManageAppointmentPage() {
 
           <button type="submit" className="primary-button" disabled={busy}>
             {action === "lookup"
-              ? "Finding Appointment..."
-              : "Find Appointment"}
+              ? t("Finding Appointment...")
+              : t("Find Appointment")}
           </button>
         </form>
 
         <p className="management-note">
-          Keep your Appointment ID confidential. Anyone with this ID can access
-          and manage your appointment request.
+          {t("Keep your Appointment ID confidential. Anyone with this ID can access and manage your appointment request.")}
         </p>
 
         {error && (
           <div className="validation-error" role="alert">
-            {error}
+            {typeof error === "string" ? t(error) : (
+              <>{t(error.reason)} {t("Please look up your appointment again.")}</>
+            )}
           </div>
         )}
 
         {message && (
           <div className="validation-success" role="status">
-            {message}
+            {t(message)}
           </div>
         )}
 
         {appointment && (
           <div className="management-details">
             <div className="management-details-heading">
-              <h2>Appointment details</h2>
+              <h2>{t("Appointment details")}</h2>
 
               <span
                 className={`management-status ${
                   appointment.status === "Cancelled" ? "cancelled" : "requested"
                 }`}
               >
-                {appointment.status}
+                {t(appointment.status)}
               </span>
             </div>
 
             <dl className="management-details-grid">
               <div>
-                <dt>Patient name</dt>
+                <dt>{t("Patient name")}</dt>
                 <dd>{appointment.patientName}</dd>
               </div>
 
               <div>
-                <dt>Doctor</dt>
-                <dd>{appointment.doctorName}</dd>
+                <dt>{t("Doctor")}</dt>
+                <dd>{t(appointment.doctorName)}</dd>
               </div>
 
               <div className="management-full-width">
-                <dt>Specialization</dt>
-                <dd>{appointment.specialization}</dd>
+                <dt>{t("Specialization")}</dt>
+                <dd>{t(appointment.specialization)}</dd>
               </div>
 
               <div>
-                <dt>Appointment date</dt>
-                <dd>{formatDate(appointment.appointmentTime)}</dd>
+                <dt>{t("Appointment date")}</dt>
+                <dd>{formatDate(appointment.appointmentTime, language)}</dd>
               </div>
 
               <div>
-                <dt>Requested time</dt>
-                <dd>{formatTime(appointment.appointmentTime)} IST</dd>
+                <dt>{t("Requested time")}</dt>
+                <dd>{formatTime(appointment.appointmentTime, language)} {t("IST")}</dd>
               </div>
 
               <div className="management-full-width">
-                <dt>Hospital branch</dt>
-                <dd>Lanka, Varanasi</dd>
+                <dt>{t("Hospital branch")}</dt>
+                <dd>{t("Lanka, Varanasi")}</dd>
               </div>
             </dl>
 
             {appointment.status === "Cancelled" ? (
               <p className="management-note">
-                This appointment request has been cancelled. It cannot be
-                modified.
+                {t("This appointment request has been cancelled. It cannot be modified.")}
               </p>
             ) : canModify ? (
               <p className="management-note">
-                Changes are permitted until{" "}
-                {formatDate(appointment.modificationDeadline)} at{" "}
-                {formatTime(appointment.modificationDeadline)} IST.
+                {t("Changes are permitted until {date} at {time} IST.", {
+                  date: formatDate(appointment.modificationDeadline, language),
+                  time: formatTime(appointment.modificationDeadline, language),
+                })}
               </p>
             ) : (
               <p className="management-note">
-                The deadline for cancelling or rescheduling this appointment has
-                passed.
+                {t("The deadline for cancelling or rescheduling this appointment has passed.")}
               </p>
             )}
 
@@ -353,8 +354,8 @@ export default function ManageAppointmentPage() {
                   onClick={handleOpenReschedule}
                 >
                   {action === "settings"
-                    ? "Loading Available Dates..."
-                    : "Reschedule Appointment"}
+                    ? t("Loading Available Dates...")
+                    : t("Reschedule Appointment")}
                 </button>
 
                 <button
@@ -363,7 +364,7 @@ export default function ManageAppointmentPage() {
                   disabled={busy}
                   onClick={handleCancel}
                 >
-                  {action === "cancel" ? "Cancelling..." : "Cancel Appointment"}
+                  {action === "cancel" ? t("Cancelling...") : t("Cancel Appointment")}
                 </button>
               </div>
             )}
@@ -381,7 +382,7 @@ export default function ManageAppointmentPage() {
         )}
 
         <Link to="/appointment" className="management-back-link">
-          Back to Appointment Booking
+          {t("Back to Appointment Booking")}
         </Link>
       </div>
     </section>

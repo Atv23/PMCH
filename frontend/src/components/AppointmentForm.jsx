@@ -1,3 +1,4 @@
+import { useLanguage } from "../i18n/useLanguage";
 import { useEffect, useRef, useState } from "react";
 import "./AppointmentForm.css";
 import DoctorSelect from "./DoctorSelect";
@@ -53,18 +54,20 @@ function getSessionSlots(slots, session) {
 }
 
 function FieldError({ name, errors }) {
+  const { t } = useLanguage();
   if (!errors[name]) {
     return null;
   }
 
   return (
     <span id={`${name}-error`} className="field-error">
-      {errors[name]}
+      {t(errors[name])}
     </span>
   );
 }
 
 export default function AppointmentForm({ settings }) {
+  const { language, t } = useLanguage();
   const [form, setForm] = useState(initialForm);
   const [selectedSession, setSelectedSession] = useState("");
   const [errors, setErrors] = useState({});
@@ -181,7 +184,7 @@ export default function AppointmentForm({ settings }) {
     if (
       submissionKey.current &&
       !window.confirm(
-        "Your previous request may already have been received. Changing your details may create another appointment request. Continue?",
+        t("Your previous request may already have been received. Changing your details may create another appointment request. Continue?"),
       )
     ) {
       return;
@@ -220,7 +223,7 @@ export default function AppointmentForm({ settings }) {
     if (
       submissionKey.current &&
       !window.confirm(
-        "Your previous request may already have been received. Changing your appointment time may create another request. Continue?",
+        t("Your previous request may already have been received. Changing your appointment time may create another request. Continue?"),
       )
     ) {
       return;
@@ -368,9 +371,9 @@ export default function AppointmentForm({ settings }) {
     return (
       <div className="submission-result">
         <div className="validation-success" role="status">
-          <h2>Appointment request submitted successfully</h2>
+          <h2>{t("Appointment request submitted successfully")}</h2>
 
-          <p>Your appointment request ID is:</p>
+          <p>{t("Your appointment request ID is:")}</p>
 
           <p className="appointment-reference">{appointmentId}</p>
 
@@ -379,12 +382,12 @@ export default function AppointmentForm({ settings }) {
             className="availability-refresh"
             onClick={handleCopyAppointmentId}
           >
-            Copy Appointment ID
+            {t("Copy Appointment ID")}
           </button>
 
           {copyMessage && (
             <p className="appointment-copy-feedback" role="status">
-              {copyMessage}
+              {t(copyMessage)}
             </p>
           )}
 
@@ -403,10 +406,9 @@ export default function AppointmentForm({ settings }) {
               </svg>
 
               <div>
-                <strong>Save your Appointment ID</strong>
+                <strong>{t("Save your Appointment ID")}</strong>
                 <span>
-                  You will need it to view, reschedule or cancel your
-                  appointment request.
+                  {t("You will need it to view, reschedule or cancel your appointment request.")}
                 </span>
               </div>
             </li>
@@ -426,8 +428,8 @@ export default function AppointmentForm({ settings }) {
               </svg>
 
               <div>
-                <strong>Keep your ID confidential</strong>
-                <span>Do not share your Appointment ID publicly.</span>
+                <strong>{t("Keep your ID confidential")}</strong>
+                <span>{t("Do not share your Appointment ID publicly.")}</span>
               </div>
             </li>
 
@@ -446,8 +448,8 @@ export default function AppointmentForm({ settings }) {
               </svg>
 
               <div>
-                <strong>Request received</strong>
-                <span>This does not confirm your appointment.</span>
+                <strong>{t("Request received")}</strong>
+                <span>{t("This does not confirm your appointment.")}</span>
               </div>
             </li>
           </ul>
@@ -458,7 +460,7 @@ export default function AppointmentForm({ settings }) {
           className="primary-button submit-button"
           onClick={handleNewRequest}
         >
-          Submit Another Appointment Request
+          {t("Submit Another Appointment Request")}
         </button>
       </div>
     );
@@ -473,17 +475,17 @@ export default function AppointmentForm({ settings }) {
       aria-busy={isSubmitting}
     >
       <fieldset className="form-section" disabled={isSubmitting}>
-        <legend>Patient details</legend>
+        <legend>{t("Patient details")}</legend>
 
         <div className="form-grid">
           <div className="form-field">
-            <label htmlFor="firstName">First name *</label>
+            <label htmlFor="firstName">{t("First name *")}</label>
 
             <input
               id="firstName"
               name="firstName"
               type="text"
-              placeholder="Enter first name"
+              placeholder={t("Enter first name")}
               value={form.firstName}
               onChange={handleChange}
               maxLength={100}
@@ -495,13 +497,13 @@ export default function AppointmentForm({ settings }) {
           </div>
 
           <div className="form-field">
-            <label htmlFor="lastName">Last name *</label>
+            <label htmlFor="lastName">{t("Last name *")}</label>
 
             <input
               id="lastName"
               name="lastName"
               type="text"
-              placeholder="Enter last name"
+              placeholder={t("Enter last name")}
               value={form.lastName}
               onChange={handleChange}
               maxLength={100}
@@ -513,13 +515,13 @@ export default function AppointmentForm({ settings }) {
           </div>
 
           <div className="form-field full-width">
-            <label htmlFor="mobileNumber">Mobile number *</label>
+            <label htmlFor="mobileNumber">{t("Mobile number *")}</label>
 
             <input
               id="mobileNumber"
               name="mobileNumber"
               type="tel"
-              placeholder="Enter mobile number"
+              placeholder={t("Enter mobile number")}
               value={form.mobileNumber}
               onChange={handleChange}
               maxLength={32}
@@ -533,12 +535,12 @@ export default function AppointmentForm({ settings }) {
       </fieldset>
 
       <fieldset className="form-section" disabled={isSubmitting}>
-        <legend>Appointment details</legend>
+        <legend>{t("Appointment details")}</legend>
 
         <div className="form-grid">
           <div className="form-field full-width">
             <label id="doctor-label" htmlFor="doctorId">
-              Select doctor *
+              {t("Select doctor *")}
             </label>
 
             <DoctorSelect
@@ -552,7 +554,7 @@ export default function AppointmentForm({ settings }) {
           </div>
 
           <div className="form-field full-width">
-            <label htmlFor="appointmentDate">Preferred date *</label>
+            <label htmlFor="appointmentDate">{t("Preferred date *")}</label>
 
             <input
               id="appointmentDate"
@@ -574,14 +576,14 @@ export default function AppointmentForm({ settings }) {
             {...getFieldAccessibility("appointmentTime")}
           >
             <legend>
-              Preferred time (
-              {settings.timezone === "Asia/Kolkata" ? "IST" : settings.timezone}
+              {t("Preferred time (")}
+              {settings.timezone === "Asia/Kolkata" ? t("IST") : settings.timezone}
               ) *
             </legend>
 
             {(!form.doctorId || !form.appointmentDate) && (
               <p className="time-placeholder">
-                Select your preferred doctor and date to view time slots.
+                {t("Select your preferred doctor and date to view time slots.")}
               </p>
             )}
 
@@ -589,27 +591,26 @@ export default function AppointmentForm({ settings }) {
               form.appointmentDate &&
               (!validBookingDate || timeSlots.length === 0) && (
                 <p className="time-placeholder">
-                  No remaining time slots for this date. Please select another
-                  date.
+                  {t("No remaining time slots for this date. Please select another date.")}
                 </p>
               )}
 
             {availability.loading && (
               <p className="time-placeholder" role="status">
-                Checking appointment availability...
+                {t("Checking appointment availability...")}
               </p>
             )}
 
             {availability.error && (
               <div className="availability-error" role="alert">
-                <p>{availability.error}</p>
+                <p>{t(availability.error)}</p>
 
                 <button
                   type="button"
                   className="availability-refresh"
                   onClick={availability.refresh}
                 >
-                  Try Again
+                  {t("Try Again")}
                 </button>
               </div>
             )}
@@ -619,7 +620,7 @@ export default function AppointmentForm({ settings }) {
                 <div
                   className="session-selector"
                   role="group"
-                  aria-label="Appointment session"
+                  aria-label={t("Appointment session")}
                 >
                   {sessions.map((session) => {
                     const hasSlots =
@@ -636,7 +637,7 @@ export default function AppointmentForm({ settings }) {
                         disabled={!hasSlots}
                         onClick={() => handleSessionChange(session.id)}
                       >
-                        {session.label}
+                        {t(session.label)}
                       </button>
                     );
                   })}
@@ -673,12 +674,12 @@ export default function AppointmentForm({ settings }) {
                         />
 
                         <span className="time-slot">
-                          <span>{slot.label}</span>
+                          <span>{language === "hi" ? slot.value : slot.label}</span>
 
                           {isUnavailable ? (
-                            <span className="slot-status">Unavailable</span>
+                            <span className="slot-status">{t("Unavailable")}</span>
                           ) : isBooked ? (
-                            <span className="slot-status">Booked</span>
+                            <span className="slot-status">{t("Booked")}</span>
                           ) : null}
                         </span>
                       </label>
@@ -688,10 +689,10 @@ export default function AppointmentForm({ settings }) {
 
                 <p className="selected-time" aria-live="polite">
                   {allSlotsBlocked
-                    ? "All remaining slots are unavailable. Please select another date."
+                    ? t("All remaining slots are unavailable. Please select another date.")
                     : selectedSlot && !selectedTimeBlocked
-                      ? `Selected time: ${selectedSlot.label}`
-                      : "Select your preferred time."}
+                      ? t("Selected time: {time}", { time: language === "hi" ? selectedSlot.value : selectedSlot.label })
+                      : t("Select your preferred time.")}
                 </p>
 
                 <button
@@ -699,7 +700,7 @@ export default function AppointmentForm({ settings }) {
                   className="availability-refresh"
                   onClick={availability.refresh}
                 >
-                  Refresh Availability
+                  {t("Refresh Availability")}
                 </button>
               </>
             )}
@@ -708,8 +709,7 @@ export default function AppointmentForm({ settings }) {
               !isSubmitting &&
               !hasPendingSubmission && (
                 <p className="field-error" role="alert">
-                  Your selected time is no longer available. Please select
-                  another time.
+                  {t("Your selected time is no longer available. Please select another time.")}
                 </p>
               )}
 
@@ -719,47 +719,45 @@ export default function AppointmentForm({ settings }) {
       </fieldset>
 
       <div className="appointment-notice">
-        <strong>Important information</strong>
+        <strong>{t("Important information")}</strong>
 
         <ul>
           <li>
-            Online appointment requests are available for the{" "}
-            <strong>Lanka, Varanasi branch only.</strong>
+            {t("Online appointment requests are available for the")}{" "}
+            <strong>{t("Lanka, Varanasi branch only.")}</strong>
           </li>
 
-          <li>Submitting a request does not confirm your appointment.</li>
+          <li>{t("Submitting a request does not confirm your appointment.")}</li>
 
           <li>
-            The actual consultation time is subject to availability and
-            confirmation at the hospital reception.
-          </li>
-
-          <li>
-            Appointment fees must be paid at the hospital reception to confirm
-            your appointment.
+            {t("The actual consultation time is subject to availability and confirmation at the hospital reception.")}
           </li>
 
           <li>
-            <strong>No online payment is required.</strong>
+            {t("Appointment fees must be paid at the hospital reception to confirm your appointment.")}
+          </li>
+
+          <li>
+            <strong>{t("No online payment is required.")}</strong>
           </li>
         </ul>
       </div>
 
       {Object.values(errors).some(Boolean) && (
         <div className="validation-error" role="alert">
-          Please correct the highlighted fields before proceeding.
+          {t("Please correct the highlighted fields before proceeding.")}
         </div>
       )}
 
       {submissionError && (
         <div className="validation-error" role="alert">
-          {submissionError}
+          {t(submissionError)}
         </div>
       )}
 
       {isSubmitting && (
         <div className="settings-loading" role="status">
-          Submitting your appointment request. Please wait...
+          {t("Submitting your appointment request. Please wait...")}
         </div>
       )}
 
@@ -776,13 +774,13 @@ export default function AppointmentForm({ settings }) {
         }
       >
         {isSubmitting
-          ? "Submitting Request..."
+          ? t("Submitting Request...")
           : hasPendingSubmission
-            ? "Retry Appointment Request"
-            : "Submit Appointment Request"}
+            ? t("Retry Appointment Request")
+            : t("Submit Appointment Request")}
       </button>
 
-      <p className="form-note">* Required fields</p>
+      <p className="form-note">{t("* Required fields")}</p>
     </form>
   );
 }

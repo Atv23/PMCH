@@ -92,3 +92,16 @@
     --motion-ui: 0s;
   }
 }
+
+:root:lang(hi) {
+  --brand-font: "Nirmala UI", "Noto Sans Devanagari", "Mangal", sans-serif;
+}
+
+:lang(hi):is(body, button, input, select, textarea) {
+  font-family: var(--brand-font);
+}
+
+:root:lang(hi) :is(h1, h2, h3, .brand-cta) {
+  letter-spacing: normal;
+  line-height: 1.35;
+}

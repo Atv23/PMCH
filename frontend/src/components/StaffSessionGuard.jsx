@@ -1,3 +1,4 @@
+import { useLanguage } from "../i18n/useLanguage";
 import { useEffect, useState } from "react";
 import { useBlocker } from "react-router-dom";
 import { logoutStaff } from "../api/staffApi";
@@ -7,6 +8,7 @@ function isStaffRoute(pathname) {
 }
 
 export default function StaffSessionGuard() {
+  const { t } = useLanguage();
   const [retryCount, setRetryCount] = useState(0);
   const [failed, setFailed] = useState(false);
 
@@ -57,8 +59,7 @@ export default function StaffSessionGuard() {
         {failed ? (
           <>
             <p>
-              Unable to end your staff session.
-              Please retry before leaving.
+              {t("Unable to end your staff session. Please retry before leaving.")}
             </p>
             <button
               type="button"
@@ -68,11 +69,11 @@ export default function StaffSessionGuard() {
                 setRetryCount((previous) => previous + 1);
               }}
             >
-              Retry logout
+              {t("Retry logout")}
             </button>
           </>
         ) : (
-          <p>Ending staff session...</p>
+          <p>{t("Ending staff session...")}</p>
         )}
       </div>
     </section>

@@ -1,3 +1,4 @@
+import { useLanguage } from "../i18n/useLanguage";
 import { useEffect, useState } from "react";
 import "./AppointmentForm.css";
 
@@ -17,6 +18,7 @@ export default function AppointmentRescheduleForm({
   onReschedule,
   onClose,
 }) {
+  const { language, t } = useLanguage();
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [, setRefreshCounter] = useState(0);
@@ -73,7 +75,7 @@ export default function AppointmentRescheduleForm({
 
     if (
       !window.confirm(
-        `Change your appointment to ${date} at ${selectedSlot.label}?`,
+        t("Change your appointment to {date} at {time}?", { date, time: language === "hi" ? selectedSlot.value : selectedSlot.label }),
       )
     ) {
       return;
@@ -88,18 +90,17 @@ export default function AppointmentRescheduleForm({
       onSubmit={handleSubmit}
       aria-busy={busy}
     >
-      <h2>Reschedule Appointment</h2>
+      <h2>{t("Reschedule Appointment")}</h2>
 
       <p>
-        Select a new appointment date and time. Your patient details and doctor
-        will remain unchanged.
+        {t("Select a new appointment date and time. Your patient details and doctor will remain unchanged.")}
       </p>
 
       <fieldset className="form-section" disabled={busy}>
-        <legend>New appointment details</legend>
+        <legend>{t("New appointment details")}</legend>
 
         <div className="form-field">
-          <label htmlFor="reschedule-date">New appointment date</label>
+          <label htmlFor="reschedule-date">{t("New appointment date")}</label>
 
           <input
             id="reschedule-date"
@@ -114,39 +115,38 @@ export default function AppointmentRescheduleForm({
 
         <fieldset className="time-selection">
           <legend>
-            New appointment time (
-            {settings.timezone === "Asia/Kolkata" ? "IST" : settings.timezone})
+            {t("New appointment time (")}
+            {settings.timezone === "Asia/Kolkata" ? t("IST") : settings.timezone})
           </legend>
 
           {!date && (
             <p className="time-placeholder">
-              Select a date to view available appointment slots.
+              {t("Select a date to view available appointment slots.")}
             </p>
           )}
 
           {date && (!validDate || slots.length === 0) && (
             <p className="time-placeholder">
-              No remaining appointment slots for this date. Please select
-              another date.
+              {t("No remaining appointment slots for this date. Please select another date.")}
             </p>
           )}
 
           {availability.loading && (
             <p className="time-placeholder" role="status">
-              Checking appointment availability...
+              {t("Checking appointment availability...")}
             </p>
           )}
 
           {availability.error && (
             <div className="availability-error" role="alert">
-              <p>{availability.error}</p>
+              <p>{t(availability.error)}</p>
 
               <button
                 type="button"
                 className="availability-refresh"
                 onClick={availability.refresh}
               >
-                Try Again
+                {t("Try Again")}
               </button>
             </div>
           )}
@@ -176,12 +176,12 @@ export default function AppointmentRescheduleForm({
                       />
 
                       <span className="time-slot">
-                        <span>{slot.label}</span>
+                        <span>{language === "hi" ? slot.value : slot.label}</span>
 
                         {isUnavailable ? (
-                          <span className="slot-status">Unavailable</span>
+                          <span className="slot-status">{t("Unavailable")}</span>
                         ) : isBooked ? (
-                          <span className="slot-status">Booked</span>
+                          <span className="slot-status">{t("Booked")}</span>
                         ) : null}
                       </span>
                     </label>
@@ -191,10 +191,10 @@ export default function AppointmentRescheduleForm({
 
               <p className="selected-time" aria-live="polite">
                 {slots.every((slot) => blockedSlots.has(slot.value))
-                  ? "All remaining slots are unavailable."
+                  ? t("All remaining slots are unavailable.")
                   : selectedSlot && !blockedSlots.has(time)
-                    ? `Selected time: ${selectedSlot.label}`
-                    : "Select your preferred time."}
+                    ? t("Selected time: {time}", { time: language === "hi" ? selectedSlot.value : selectedSlot.label })
+                    : t("Select your preferred time.")}
               </p>
 
               <button
@@ -202,15 +202,14 @@ export default function AppointmentRescheduleForm({
                 className="availability-refresh"
                 onClick={availability.refresh}
               >
-                Refresh Availability
+                {t("Refresh Availability")}
               </button>
             </>
           )}
 
           {time && (!selectedSlot || blockedSlots.has(time)) && (
             <p className="field-error" role="alert">
-              Your selected time is no longer available. Please select another
-              time.
+              {t("Your selected time is no longer available. Please select another time.")}
             </p>
           )}
         </fieldset>
@@ -218,7 +217,7 @@ export default function AppointmentRescheduleForm({
 
       <div className="management-actions">
         <button type="submit" className="primary-button" disabled={!canSubmit}>
-          {busy ? "Rescheduling..." : "Confirm Reschedule"}
+          {busy ? t("Rescheduling...") : t("Confirm Reschedule")}
         </button>
 
         <button
@@ -227,7 +226,7 @@ export default function AppointmentRescheduleForm({
           onClick={onClose}
           disabled={busy}
         >
-          Go Back
+          {t("Go Back")}
         </button>
       </div>
     </form>

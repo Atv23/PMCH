@@ -1,3 +1,4 @@
+import { useLanguage } from "../i18n/useLanguage";
 import { useEffect, useState } from "react";
 
 import {
@@ -9,6 +10,7 @@ export default function StaffAppointmentDashboard({
   settings,
   onSessionExpired,
 }) {
+  const { language, t } = useLanguage();
   const [date, setDate] = useState(() =>
     new Intl.DateTimeFormat("en-CA", {
       timeZone: settings.timezone,
@@ -87,11 +89,11 @@ export default function StaffAppointmentDashboard({
   }
 
   function formatTime(value) {
-    return new Intl.DateTimeFormat("en-IN", {
+    return new Intl.DateTimeFormat(language === "hi" ? "hi-IN" : "en-IN", {
       timeZone: settings.timezone,
       hour: "numeric",
       minute: "2-digit",
-      hour12: true,
+      hour12: language !== "hi",
     }).format(new Date(value));
   }
 
@@ -117,28 +119,28 @@ export default function StaffAppointmentDashboard({
     <div className="staff-appointment-dashboard">
       <div className="staff-summary-grid">
         <div className="staff-summary-card">
-          <span>Appointments requested</span>
+          <span>{t("Appointments requested")}</span>
           <strong>{loading || error ? "—" : requestedCount}</strong>
         </div>
 
         <div className="staff-summary-card staff-summary-affected">
-          <span>Affected appointments</span>
+          <span>{t("Affected appointments")}</span>
           <strong>{loading || error ? "—" : affectedCount}</strong>
         </div>
 
         <div className="staff-summary-card">
-          <span>Cancelled appointments</span>
+          <span>{t("Cancelled appointments")}</span>
           <strong>{loading || error ? "—" : cancelledCount}</strong>
         </div>
       </div>
 
       <div className="staff-card">
-        <h2>Appointment Requests</h2>
+        <h2>{t("Appointment Requests")}</h2>
 
         <div className="staff-filter-grid">
           <div className="staff-field">
             <label htmlFor="staff-appointment-date">
-              Appointment date
+              {t("Appointment date")}
             </label>
 
             <input
@@ -151,34 +153,34 @@ export default function StaffAppointmentDashboard({
           </div>
 
           <div className="staff-field">
-            <label htmlFor="staff-doctor-filter">Doctor</label>
+            <label htmlFor="staff-doctor-filter">{t("Doctor")}</label>
 
             <select
               id="staff-doctor-filter"
               value={doctorId}
               onChange={(event) => setDoctorId(event.target.value)}
             >
-              <option value="ALL">All doctors</option>
+              <option value="ALL">{t("All doctors")}</option>
 
               {settings.doctors.map((doctor) => (
                 <option key={doctor.id} value={doctor.id}>
-                  {doctor.name}
+                  {t(doctor.name)}
                 </option>
               ))}
             </select>
           </div>
 
           <div className="staff-field">
-            <label htmlFor="staff-status-filter">Status</label>
+            <label htmlFor="staff-status-filter">{t("Status")}</label>
 
             <select
               id="staff-status-filter"
               value={status}
               onChange={(event) => setStatus(event.target.value)}
             >
-              <option value="ALL">All statuses</option>
-              <option value="REQUESTED">Requested</option>
-              <option value="CANCELLED">Cancelled</option>
+              <option value="ALL">{t("All statuses")}</option>
+              <option value="REQUESTED">{t("Requested")}</option>
+              <option value="CANCELLED">{t("Cancelled")}</option>
             </select>
           </div>
 
@@ -188,37 +190,36 @@ export default function StaffAppointmentDashboard({
             onClick={handleRefresh}
             disabled={loading}
           >
-            {loading ? "Loading..." : "Refresh"}
+            {loading ? t("Loading...") : t("Refresh")}
           </button>
         </div>
 
         {loading && (
           <p className="staff-loading" role="status">
-            Loading appointment requests...
+            {t("Loading appointment requests...")}
           </p>
         )}
 
         {!loading && error && (
           <p className="staff-error" role="alert">
-            {error}
+            {t(error)}
           </p>
         )}
 
         {!loading && !error && (
           <>
             <p className="staff-result-count">
-              Showing {filteredAppointments.length} of{" "}
-              {appointments.length} appointments
+              {t("Showing {shown} of {total} appointments", { shown: filteredAppointments.length, total: appointments.length })}
             </p>
 
             <div className="staff-table-wrapper">
               <table className="staff-appointment-table">
                 <thead>
                   <tr>
-                    <th scope="col">Time</th>
-                    <th scope="col">Patient / ID</th>
-                    <th scope="col">Doctor</th>
-                    <th scope="col">Status</th>
+                    <th scope="col">{t("Time")}</th>
+                    <th scope="col">{t("Patient / ID")}</th>
+                    <th scope="col">{t("Doctor")}</th>
+                    <th scope="col">{t("Status")}</th>
                   </tr>
                 </thead>
 
@@ -247,7 +248,7 @@ export default function StaffAppointmentDashboard({
                         </span>
                       </td>
 
-                      <td>{appointment.doctorName}</td>
+                      <td>{t(appointment.doctorName)}</td>
 
                       <td>
                         <span
@@ -258,13 +259,13 @@ export default function StaffAppointmentDashboard({
                           }`}
                         >
                           {appointment.status === "CANCELLED"
-                            ? "Cancelled"
-                            : "Requested"}
+                            ? t("Cancelled")
+                            : t("Requested")}
                         </span>
 
                         {appointment.affectedByUnavailability && (
                           <span className="staff-affected-label">
-                            Doctor unavailable
+                            {t("Doctor unavailable")}
                           </span>
                         )}
                       </td>
@@ -274,7 +275,7 @@ export default function StaffAppointmentDashboard({
                   {filteredAppointments.length === 0 && (
                     <tr>
                       <td colSpan={4} className="staff-empty-state">
-                        No appointments for this selection.
+                        {t("No appointments for this selection.")}
                       </td>
                     </tr>
                   )}
@@ -285,8 +286,8 @@ export default function StaffAppointmentDashboard({
         )}
 
         <p className="staff-dashboard-note">
-          All times are displayed in {settings.timezone}.
-          Appointment requests are not confirmed appointments.
+          {t("All times are displayed in {zone}.", { zone: t(settings.timezone) })}{" "}
+          {t("Appointment requests are not confirmed appointments.")}
         </p>
       </div>
     </div>

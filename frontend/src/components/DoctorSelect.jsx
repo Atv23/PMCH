@@ -1,3 +1,4 @@
+import { useLanguage } from "../i18n/useLanguage";
 
 import { useState } from 'react';
 
@@ -7,6 +8,7 @@ export default function DoctorSelect({
   onChange,
   error,
 }) {
+  const { t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
 
   const selectedDoctor = doctors.find(
@@ -41,15 +43,15 @@ export default function DoctorSelect({
           {selectedDoctor ? (
             <>
               <span className="doctor-name">
-                {selectedDoctor.name}
+                {t(selectedDoctor.name)}
               </span>
 
               <span className="doctor-specialization">
-                {selectedDoctor.specialization}
+                {t(selectedDoctor.specialization)}
               </span>
             </>
           ) : (
-            <span>Choose a doctor</span>
+            <span>{t("Choose a doctor")}</span>
           )}
         </span>
 
@@ -87,11 +89,11 @@ export default function DoctorSelect({
             }}
           >
             <span className="doctor-name">
-              {doctor.name}
+              {t(doctor.name)}
             </span>
 
             <span className="doctor-specialization">
-              {doctor.specialization}
+              {t(doctor.specialization)}
             </span>
           </button>
         ))}

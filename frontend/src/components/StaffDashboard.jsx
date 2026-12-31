@@ -1,3 +1,4 @@
+import { useLanguage } from "../i18n/useLanguage";
 import { useEffect, useState } from "react";
 
 import { fetchAppointmentSettings } from "../api/appointmentSettingsApi";
@@ -6,6 +7,7 @@ import StaffAppointmentDashboard from "./StaffAppointmentDashboard";
 import StaffAvailabilityDashboard from "./StaffAvailabilityDashboard";
 
 export default function StaffDashboard({ account, onSessionExpired }) {
+  const { t } = useLanguage();
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -52,7 +54,7 @@ export default function StaffDashboard({ account, onSessionExpired }) {
   if (loading) {
     return (
       <div className="staff-card">
-        <p role="status">Loading hospital scheduling settings...</p>
+        <p role="status">{t("Loading hospital scheduling settings...")}</p>
       </div>
     );
   }
@@ -61,7 +63,7 @@ export default function StaffDashboard({ account, onSessionExpired }) {
     return (
       <div className="staff-card">
         <p className="staff-error" role="alert">
-          {error}
+          {t(error)}
         </p>
 
         <button
@@ -69,7 +71,7 @@ export default function StaffDashboard({ account, onSessionExpired }) {
           className="staff-secondary-button staff-retry-button"
           onClick={handleRetry}
         >
-          Try again
+          {t("Try again")}
         </button>
       </div>
     );
@@ -79,11 +81,11 @@ export default function StaffDashboard({ account, onSessionExpired }) {
     <div className="staff-dashboard">
       <p className="staff-dashboard-description">
         {isDoctor
-          ? "View appointment requests and manage doctor availability."
-          : "View appointment requests and doctor availability."}
+          ? t("View appointment requests and manage doctor availability.")
+          : t("View appointment requests and doctor availability.")}
       </p>
 
-      <div className="staff-dashboard-tabs" aria-label="Dashboard sections">
+      <div className="staff-dashboard-tabs" aria-label={t("Dashboard sections")}>
         <button
           type="button"
           className={
@@ -94,7 +96,7 @@ export default function StaffDashboard({ account, onSessionExpired }) {
           aria-pressed={activeTab === "appointments"}
           onClick={() => setActiveTab("appointments")}
         >
-          Appointments
+          {t("Appointments")}
         </button>
 
         <button
@@ -107,7 +109,7 @@ export default function StaffDashboard({ account, onSessionExpired }) {
           aria-pressed={activeTab === "availability"}
           onClick={() => setActiveTab("availability")}
         >
-          Availability
+          {t("Availability")}
         </button>
       </div>
 

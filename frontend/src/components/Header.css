@@ -170,7 +170,7 @@
     cursor: default;
   }
   .desktop-links > .upcoming-link::after {
-    content: "Coming soon";
+    content: attr(aria-description);
     font-size: 0.75rem;
     font-weight: 500;
   }
@@ -261,14 +261,79 @@
 
 .header-tools { display: none; }
 
+.header-language {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: white;
+}
+
+.header-language svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+.header-language button {
+  position: relative;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-size: 1rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 4px 8px;
+}
+
+.header-language button + button::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 1em;
+  border-left: 1px solid currentColor;
+  opacity: 0.35;
+}
+
+.header-language button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 8px 4px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.header-language button:hover { text-decoration: underline; }
+.header-language button[aria-pressed="true"]:hover { text-decoration: none; }
+.header-language button:focus-visible {
+  outline: 2px solid var(--brand-navy);
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .main-nav .header-language {
+    padding: 6px 16px 12px;
+    border-bottom: 1px solid rgb(255 255 255 / 35%);
+  }
+  .header-language button:focus-visible { outline-color: white; }
+}
+
 @media (min-width: 901px) {
+  .header-language button[aria-pressed="false"] { color: #526175; }
   .site-header {
     font: 700 clamp(0.8rem, 1vw, 0.95rem) / 1.4 var(--brand-font);
     color: var(--brand-navy);
     box-shadow: 0 3px 16px rgb(8 29 54 / 8%);
   }
 
-  .header-tools, .header-tools a, .header-language {
+  .header-tools, .header-tools a {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -299,30 +364,7 @@
     color: var(--brand-teal);
   }
 
-  .header-language button {
-    position: relative;
-    border: 0;
-    border-left: 1px solid var(--color-border);
-    padding: 0 0 0 12px;
-    background: transparent;
-    color: #526175;
-    font-size: 1rem;
-    cursor: help;
-  }
-
-  .header-language button:is(:hover, :focus)::after {
-    content: "Coming soon";
-    position: absolute;
-    right: 0;
-    top: 100%;
-    white-space: nowrap;
-    padding: 5px 10px;
-    border-radius: 6px;
-    font: 600 0.75rem var(--brand-font);
-    background: var(--brand-navy);
-    color: white;
-    z-index: 2;
-  }
+  .main-nav .header-language { display: none; }
 
   .main-nav {
     flex-wrap: wrap;
@@ -394,7 +436,7 @@
 
   .upcoming-link[aria-disabled] { cursor: help; }
   .upcoming-link:is(:hover, :focus)::before {
-    content: "Coming soon";
+    content: attr(aria-description);
     position: absolute;
     top: 95%;
     left: 50%;

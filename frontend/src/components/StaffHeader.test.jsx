@@ -1,3 +1,4 @@
+import { LanguageProvider } from "../i18n/LanguageProvider";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -25,7 +26,7 @@ function Location() {
 function renderHeader() {
   return render(
     <MemoryRouter initialEntries={["/"]}>
-      <Header />
+      <LanguageProvider><Header /></LanguageProvider>
       <Location />
     </MemoryRouter>,
   );

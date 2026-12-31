@@ -1,3 +1,4 @@
+import { useLanguage } from "./i18n/useLanguage";
 import {
   createBrowserRouter,
   RouterProvider,
@@ -9,6 +10,7 @@ import "./App.css";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import HomePage from "./pages/HomePage";
+import AboutPage from "./pages/AboutPage";
 import AppointmentPage from "./pages/AppointmentPage";
 import ManageAppointmentPage from "./pages/ManageAppointmentPage";
 import StaffPortalPage from "./pages/StaffPortalPage";
@@ -43,6 +45,10 @@ const router = createBrowserRouter([
         element: <HomePage />,
       },
       {
+        path: "/about",
+        element: <AboutPage />,
+      },
+      {
         path: "/appointment",
         element: <AppointmentPage />,
       },
@@ -56,14 +62,7 @@ const router = createBrowserRouter([
       },
       {
         path: "*",
-        element: (
-          <section className="container not-found">
-            <h1>Page not found</h1>
-            <Link to="/" className="primary-button">
-              Return to Home
-            </Link>
-          </section>
-        ),
+        element: <NotFound />,
       },
     ],
   },
@@ -71,4 +70,16 @@ const router = createBrowserRouter([
 
 export default function App() {
   return <RouterProvider router={router} />;
+}
+
+function NotFound() {
+  const { t } = useLanguage();
+  return (
+    <section className="container not-found">
+      <h1>{t("Page not found")}</h1>
+      <Link to="/" className="primary-button">
+        {t("Return to Home")}
+      </Link>
+    </section>
+  );
 }

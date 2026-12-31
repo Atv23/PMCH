@@ -1,3 +1,4 @@
+import { useLanguage } from "../i18n/useLanguage";
 import { useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import "./MobileBar.css";
@@ -11,6 +12,7 @@ const icons = {
 };
 
 export default function MobileBar({ panel, togglePanel, closeMenu }) {
+  const { t } = useLanguage();
   const { pathname, hash } = useLocation();
   const sheet = useRef(null);
   const active = pathname === "/appointment" ? "Book"
@@ -18,12 +20,12 @@ export default function MobileBar({ panel, togglePanel, closeMenu }) {
     : pathname === "/" && !hash ? "Home" : "More";
 
   useEffect(() => {
-    if (panel === "More") document.querySelector("#main-navigation .upcoming-link")?.focus();
+    if (panel === "More") document.querySelector('#main-navigation a[href="/about"]')?.focus();
     else sheet.current?.focus();
   }, [panel]);
 
   return (
-    <nav className="mobile-bar" aria-label="Quick navigation">
+    <nav className="mobile-bar" aria-label={t("Quick navigation")}>
       {Object.entries(icons).map(([label, path]) => {
         const content = <>
           <span className="bar-icon">
@@ -32,7 +34,7 @@ export default function MobileBar({ panel, togglePanel, closeMenu }) {
               <path d={path} />
             </svg>
           </span>
-          {label}
+          {t(label)}
         </>;
         const current = active === label ? "page" : undefined;
         if (label === "Home" || label === "Book") {
@@ -46,19 +48,19 @@ export default function MobileBar({ panel, togglePanel, closeMenu }) {
           onClick={event => togglePanel(label, event)}>{content}</button>;
       })}
       {(panel === "Branches" || panel === "Specialities") && (
-        <section id="quick-panel" className="quick-panel" ref={sheet} tabIndex={-1} aria-label={panel}>
-          <h2>{panel}</h2>
-          <button type="button" aria-label="Close panel" onClick={() => {
+        <section id="quick-panel" className="quick-panel" ref={sheet} tabIndex={-1} aria-label={t(panel)}>
+          <h2>{t(panel)}</h2>
+          <button type="button" aria-label={t("Close panel")} onClick={() => {
             document.querySelector('.mobile-bar [aria-expanded="true"]')?.focus();
             closeMenu();
           }}>×</button>
           {panel === "Branches" ? <>
-            <div>Lanka <small>Coming soon</small></div>
-            <div>Ramnagar <small>Coming soon</small></div>
+            <div>{t("Lanka")} <small>{t("Coming soon")}</small></div>
+            <div>{t("Ramnagar")} <small>{t("Coming soon")}</small></div>
           </> : <>
-            <Link to="/#mother-care" onClick={closeMenu}>Mother Care</Link>
-            <Link to="/#child-care" onClick={closeMenu}>Child Care</Link>
-            <Link to="/#orthopaedics" onClick={closeMenu}>Orthopaedics</Link>
+            <Link to="/#mother-care" onClick={closeMenu}>{t("Mother Care")}</Link>
+            <Link to="/#child-care" onClick={closeMenu}>{t("Child Care")}</Link>
+            <Link to="/#orthopaedics" onClick={closeMenu}>{t("Orthopaedics")}</Link>
           </>}
         </section>
       )}

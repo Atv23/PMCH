@@ -1,8 +1,10 @@
+import { useLanguage } from "../i18n/useLanguage";
 
 import { hospital } from "../config/hospital";
 import "./HospitalContact.css";
 
 export default function HospitalContact() {
+  const { t } = useLanguage();
   const { contact } = hospital;
 
   return (
@@ -13,8 +15,8 @@ export default function HospitalContact() {
     >
       <div className="container contact-container">
         <div className="contact-heading">
-          <h2 id="contact-heading">Contact Us</h2>
-          <p>{hospital.name}</p>
+          <h2 id="contact-heading">{t("Contact Us")}</h2>
+          <p>{t(hospital.name)}</p>
         </div>
 
         <div className="contact-grid">
@@ -33,8 +35,8 @@ export default function HospitalContact() {
             </svg>
 
             <div className="contact-details">
-              <h3>Visit Us</h3>
-              <address>{contact.address}</address>
+              <h3>{t("Visit Us")}</h3>
+              <address>{t(contact.address)}</address>
             </div>
           </div>
 
@@ -52,7 +54,7 @@ export default function HospitalContact() {
             </svg>
 
             <div className="contact-details">
-              <h3>Call Us</h3>
+              <h3>{t("Call Us")}</h3>
 
               <a href={`tel:+91${contact.phone}`}>
                 +91 {contact.phone}
@@ -83,7 +85,7 @@ export default function HospitalContact() {
             </svg>
 
             <div className="contact-details">
-              <h3>Email Us</h3>
+              <h3>{t("Email Us")}</h3>
 
               <a href={`mailto:${contact.email}`}>
                 {contact.email}

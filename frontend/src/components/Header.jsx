@@ -5,9 +5,30 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { hospital } from "../config/hospital";
 import { fetchStaffAccount } from "../api/staffApi";
 import StaffAccessModal from "./StaffAccessModal";
+import { useLanguage } from "../i18n/useLanguage";
 import "./Header.css";
 
+function LanguageSwitch() {
+  const { language, setLanguage, t } = useLanguage();
+  return (
+    <div className="header-language" role="group" lang={language} aria-label={t("language.label")}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" />
+        <ellipse cx="12" cy="12" rx="4.5" ry="10" />
+        <path d="M2 12h20" />
+      </svg>
+      <button type="button" lang="en" aria-pressed={language === "en"} onClick={() => setLanguage("en")}>
+        English
+      </button>
+      <button type="button" lang="hi" aria-pressed={language === "hi"} onClick={() => setLanguage("hi")}>
+        हिन्दी
+      </button>
+    </div>
+  );
+}
+
 export default function Header() {
+  const { language, t } = useLanguage();
   const [panel, setPanel] = useState(null);
   const isMenuOpen = panel === "More";
   const [isStaffAccessOpen, setIsStaffAccessOpen] = useState(false);
@@ -78,7 +99,7 @@ export default function Header() {
           to="/"
           className="hospital-brand"
           onClick={closeMenu}
-          aria-label={hospital.name}
+          aria-label={t(hospital.name)}
         >
           <img
             className="hospital-logo"
@@ -88,8 +109,8 @@ export default function Header() {
 
           <img
             className="hospital-wordmark"
-            src="/branding/name/PMCCH_English_web.png"
-            alt={hospital.name}
+            src={language === "hi" ? "/branding/name/PMCCH_Hindi_web.png" : "/branding/name/PMCCH_English_web.png"}
+            alt={t(hospital.name)}
           />
         </Link>
 
@@ -98,26 +119,16 @@ export default function Header() {
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 3h4l2 5-3 2a17 17 0 0 0 7 7l2-3 5 2v4a2 2 0 0 1-2 2A19 19 0 0 1 2 5a2 2 0 0 1 2-2Z" />
             </svg>
-            <span><small>Reception</small>+91 {hospital.contact.phone}</span>
+            <span><small>{t("Reception")}</small>+91 {hospital.contact.phone}</span>
           </a>
-          <div className="header-language" role="group" aria-label="Language">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="10" />
-              <ellipse cx="12" cy="12" rx="4.5" ry="10" />
-              <path d="M2 12h20" />
-            </svg>
-            <span lang="en" aria-current="true">English</span>
-            <button type="button" lang="hi" aria-disabled="true" aria-description="जल्द उपलब्ध होगी">
-              हिन्दी
-            </button>
-          </div>
+          <LanguageSwitch />
         </div>
 
         <button
           type="button"
           className={`menu-toggle ${isMenuOpen ? "open" : ""}`}
           aria-label={
-            isMenuOpen ? "Close navigation menu" : "Open navigation menu"
+            isMenuOpen ? t("Close navigation menu") : t("Open navigation menu")
           }
           aria-expanded={isMenuOpen}
           aria-controls="main-navigation"
@@ -135,19 +146,21 @@ export default function Header() {
         <nav
           id="main-navigation"
           className={`container main-nav ${isMenuOpen ? "open" : ""}`}
-          aria-label="Main navigation"
+          aria-label={t("Main navigation")}
         >
           <Link className="desktop-only" to="/" aria-current={pathname === "/" && !hash ? "page" : undefined} onClick={closeMenu}>
-            Home
+            {t("Home")}
           </Link>
 
+          <LanguageSwitch />
+          <NavLink to="/about" onClick={closeMenu}>{t("navigation.about")}</NavLink>
           <DesktopLinks />
           <NavLink className={pathname === "/" ? "mobile-link" : "desktop-only"} to="/appointment" onClick={closeMenu}>
-            Book Appointment
+            {t("Book Appointment")}
           </NavLink>
 
           <Link aria-current={hash === "#contact" ? "location" : undefined} to="/#contact" onClick={closeMenu}>
-            Contact Us
+            {t("Contact Us")}
           </Link>
           <button
             type="button"
@@ -169,7 +182,7 @@ export default function Header() {
               <path d="M12 15v2" />
             </svg>
 
-            <span>Staff Login</span>
+            <span>{t("Staff Login")}</span>
           </button>
         </nav>
       </div>

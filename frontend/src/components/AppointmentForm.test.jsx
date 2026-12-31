@@ -1,3 +1,5 @@
+import { LanguageProvider } from "../i18n/LanguageProvider";
+import { useLanguage } from "../i18n/useLanguage";
 import { Temporal } from "@js-temporal/polyfill";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
@@ -85,7 +87,32 @@ function deferred() {
   return { promise, resolve };
 }
 
+function LanguageToggle() {
+  const { language, setLanguage } = useLanguage();
+  return <button onClick={() => setLanguage(language === "en" ? "hi" : "en")}>Switch</button>;
+}
+
 describe("Appointment form", () => {
+  it("translates current validation errors without resetting the booking draft", async () => {
+    const user = userEvent.setup();
+    render(
+      <LanguageProvider>
+        <LanguageToggle />
+        <AppointmentForm settings={settings} />
+      </LanguageProvider>,
+    );
+    await user.type(firstName(), "Demo");
+    await user.click(submitButton());
+    expect(screen.getByText("Please enter your last name.")).toBeVisible();
+    await user.click(screen.getByText("Switch"));
+    expect(screen.getByPlaceholderText("अपना नाम लिखें")).toHaveValue("Demo");
+    expect(screen.getByText("अपना उपनाम लिखें।")).toBeVisible();
+    expect(screen.getByText("अपॉइंटमेंट अनुरोध भेजें")).toBeVisible();
+    await user.click(screen.getByText("Switch"));
+    expect(firstName()).toHaveValue("Demo");
+    expect(submitAppointment).not.toHaveBeenCalled();
+  });
+
   beforeEach(() => {
     submitAppointment.mockReset();
     Object.assign(availabilityState, {
