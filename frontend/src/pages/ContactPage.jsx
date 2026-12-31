@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { hospital } from "../config/hospital";
+import { Link, useSearchParams } from "react-router-dom";
+import { branches, hospital } from "../config/hospital";
 import { useLanguage } from "../i18n/useLanguage";
 import "./ContactPage.css";
 import ContactForms from "../components/ContactForms";
 
-const { phone, telephone, email, address } = hospital.contact;
+const { phone, telephone, email } = hospital.contact;
 const channels = [
   {
     label: "Reception", text: "+91 " + phone, href: "tel:+91" + phone,
@@ -23,7 +23,9 @@ const channels = [
 
 function LocationDetails() {
   const { t } = useLanguage();
-  const [branch, setBranch] = useState("Lanka");
+  const [params] = useSearchParams();
+  const [branch, setBranch] = useState(() => branches.find(item => item.id === params.get("branch")) ?? branches[0]);
+  const { address } = branch;
   const [status, setStatus] = useState("");
 
   async function copyAddress() {
@@ -51,21 +53,21 @@ function LocationDetails() {
       </div>
       <div className="contact-branch-info">
         <div className="contact-tabs" role="group" aria-label={t("contact.locations")}>
-          {["Lanka", "Ramnagar"].map(name => (
-            <button key={name} aria-pressed={branch === name}
-              onClick={() => { setBranch(name); setStatus(""); }}>
-              {t(name)}
+          {branches.map(item => (
+            <button key={item.id} aria-pressed={branch.id === item.id}
+              onClick={() => { setBranch(item); setStatus(""); }}>
+              {t(item.name)}
             </button>
           ))}
         </div>
         <div aria-live="polite">
-          <h2 id="location-heading">{t(branch)}</h2>
-          <p>{branch === "Lanka" ? t(address) : t("contact.pending")}</p>
+          <h2 id="location-heading">{t(branch.name)}</h2>
+          <p>{address ? t(address) : t("contact.pending")}</p>
         </div>
         <p className="contact-hours">{t("contact.hours")}</p>
         <div className="contact-actions">
           <button disabled>{t("contact.directions")}</button>
-          {branch === "Lanka" && <button onClick={copyAddress}>{t("contact.copy")}</button>}
+          {address && <button onClick={copyAddress}>{t("contact.copy")}</button>}
         </div>
         <div role="status">{status && t(status)}</div>
       </div>

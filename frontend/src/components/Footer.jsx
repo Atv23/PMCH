@@ -26,7 +26,7 @@ export default function Footer() {
             <img src="/branding/logo/pmcc-logo_2_web.png" alt="" />
             <img src={language === "hi" ? "/branding/name/PMCCH_Hindi_web.png" : "/branding/name/PMCCH_English_web.png"} alt="" />
           </Link>
-          <p>{t("Lanka")} <span aria-hidden="true">·</span> {t("Ramnagar")}</p>
+          <p><Link to="/branches/lanka">{t("Lanka")}</Link> · <Link to="/branches/ramnagar">{t("Ramnagar")}</Link></p>
         </div>
 
         <nav aria-label={t("Patient services")}>

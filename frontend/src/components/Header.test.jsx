@@ -81,8 +81,8 @@ describe('Hospital header', () => {
     const branches = within(getNavigation()).getByRole('button', { name: 'Branches' });
     const care = within(getNavigation()).getByRole('button', { name: 'Specialities' });
     await user.click(branches);
-    expect(screen.getByText('Lanka')).toBeVisible();
-    expect(screen.getByText('Ramnagar')).toBeVisible();
+    expect(screen.getByText('Lanka')).toHaveAttribute('href', '/branches/lanka');
+    expect(screen.getByText('Ramnagar')).toHaveAttribute('href', '/branches/ramnagar');
     await user.click(care);
     expect(branches).toHaveAttribute('aria-expanded', 'false');
     await user.tab();
@@ -326,7 +326,8 @@ describe('Phone quick navigation', () => {
     renderHeader();
     const bar = within(screen.getByRole('navigation', { name: 'Quick navigation' }));
     await user.click(bar.getByText('Branches'));
-    expect(bar.getByText('Lanka')).toBeVisible();
+    expect(bar.getByText('Lanka')).toHaveAttribute('href', '/branches/lanka');
+    expect(bar.getByText('Ramnagar')).toHaveAttribute('href', '/branches/ramnagar');
     await user.click(bar.getByRole('button', { name: 'Specialities' }));
     expect(bar.queryByText('Lanka')).toBeNull();
     await user.click(bar.getByText('Child Care'));

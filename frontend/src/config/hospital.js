@@ -11,3 +11,14 @@ export const hospital = {
     workingHours: null,
   },
 };
+
+export const branches = [
+  {
+    id: "lanka", name: "Lanka", address: hospital.contact.address, onlineBooking: true,
+    mapUrl: null, photos: [], samples: ["exterior", "reception", "room", "exterior-2"],
+  },
+  {
+    id: "ramnagar", name: "Ramnagar", address: null, onlineBooking: false,
+    mapUrl: null, photos: [], samples: ["exterior-4", "reception-2", "room-2", "exterior-5"],
+  },
+];

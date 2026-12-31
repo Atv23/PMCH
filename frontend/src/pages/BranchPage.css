@@ -1,0 +1,78 @@
+.branch-guide {
+  width: min(1000px, 92%);
+  margin: 24px auto 56px;
+  line-height: 1.55;
+  color: #10283e;
+  --sea: #00656a;
+}
+.branch-guide a { color: var(--sea); font-weight: 700; overflow-wrap: anywhere; }
+.branch-guide a:hover { text-decoration: underline; }
+.branch-guide nav, .branch-actions, .branch-guide header, .branch-guide summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.branch-guide nav a, .branch-guide header a {
+  border-radius: 32px;
+  padding: 11px 21px;
+  display: inline-block;
+  text-decoration: none;
+}
+.branch-guide nav a { border: 1px solid #b5d6d6; }
+.branch-guide nav [aria-current] { color: white; background: var(--sea); }
+.branch-guide header {
+  margin: 16px 0 8px;
+  padding: clamp(18px, 3.5vw, 36px);
+  background: linear-gradient(110deg,#e9fbf7,#d8f4ee);
+  border-radius: 22px;
+  justify-content: space-between;
+}
+.branch-guide header strong { color: var(--sea); text-transform: uppercase; font-size: 14px; }
+.branch-guide h1 { font-size: clamp(27px,4vw,42px); margin: 6px 0 10px; line-height: 1.2; }
+.branch-guide p { margin: 0; }
+.branch-guide header a { background: #b92459; color: white; margin-top: 20px; }
+.branch-guide header a:hover { background: #971641; }
+.branch-guide figure { width: 37%; flex: none; margin: 0; text-align: center; }
+.branch-guide img { width: 100%; border-radius: 14px; display: block; }
+.branch-guide figcaption { margin-top: 6px; color: #315959; font-size: 12px; }
+.branch-guide details { border-bottom: 1px solid #cde1e2; }
+.branch-guide summary { padding: 19px 3px; font-weight: 750; font-size: 18px; cursor: pointer; list-style: none; }
+.branch-guide summary::-webkit-details-marker { display: none; }
+.branch-guide svg { width: 22px; flex: none; stroke: var(--sea); stroke-linejoin: round; stroke-linecap: round; stroke-width: 1.8; fill: none; }
+.branch-map, .branch-map a, .branch-gallery dialog div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.branch-map { flex-wrap: wrap; padding: 12px 4px; border-bottom: 1px solid #cde1e2; }
+.branch-map small, .branch-gallery small { color: #436070; }
+.branch-gallery { padding: 22px 0; border-bottom: 1px solid #cde1e2; }
+.branch-gallery h2 { margin: 0; font-size: 21px; }
+.branch-thumbs { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin-top: 12px; }
+.branch-gallery button { cursor: pointer; padding: 0; border: 0; border-radius: 14px; background: #e0f7f2; color: var(--sea); }
+.branch-thumbs img { aspect-ratio: 3/2; object-fit: cover; height: auto; }
+.branch-thumbs button:hover { box-shadow: 0 0 0 3px var(--sea); }
+.branch-gallery dialog { width: min(760px, 92%); box-sizing: border-box; border: 0; border-radius: 18px; padding: 12px; color: inherit; }
+.branch-gallery dialog::backdrop { background: #09283fba; }
+.branch-gallery dialog img { height: auto; max-height: 65dvh; object-fit: contain; margin: 10px 0; }
+.branch-gallery dialog div { justify-content: space-between; }
+.branch-gallery dialog button { width: 44px; height: 44px; flex: none; border-radius: 50%; font: 24px/1 system-ui; display: grid; place-items: center; }
+.branch-guide summary::after {
+  content: ""; margin-left: auto; flex: none; width: 34px; height: 34px; border-radius: 50%;
+  background: linear-gradient(var(--sea) 0 0) center / 14px 2px no-repeat,
+    linear-gradient(var(--sea) 0 0) center / 2px 14px no-repeat #def5f0;
+}
+.branch-guide [open] summary::after { background-size: 14px 2px,0 0; }
+.branch-guide details p { margin: 0 0 10px 37px; }
+.branch-guide details p:last-child { margin-bottom: 20px; }
+.branch-actions { justify-content: space-between; flex-wrap: wrap; padding-top: 18px; }
+.branch-guide :focus-visible { outline: 3px solid #245cb1; outline-offset: 3px; }
+@media (max-width: 560px) {
+  .branch-thumbs { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .branch-guide header { flex-direction: column-reverse; align-items: stretch; }
+  .branch-guide figure { width: 100%; }
+  .branch-guide img { height: 140px; object-fit: cover; }
+  .branch-guide summary { font-size: 16px; gap: 9px; }
+  .branch-guide details p { margin-left: 3px; }
+  .branch-guide nav a { text-align: center; flex: 1; }
+}

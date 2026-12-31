@@ -12,6 +12,7 @@ import Footer from "./components/Footer";
 import HomePage from "./pages/HomePage";
 import AboutPage from "./pages/AboutPage";
 import { specialities } from "./config/specialities";
+import { branches } from "./config/hospital";
 import AppointmentPage from "./pages/AppointmentPage";
 import ManageAppointmentPage from "./pages/ManageAppointmentPage";
 import StaffPortalPage from "./pages/StaffPortalPage";
@@ -49,6 +50,13 @@ const router = createBrowserRouter([
         path: "/about",
         element: <AboutPage />,
       },
+      ...branches.map(branch => ({
+        path: "/branches/" + branch.id,
+        lazy: async () => {
+          const { default: BranchPage } = await import("./pages/BranchPage");
+          return { element: <BranchPage key={branch.id} branch={branch} /> };
+        },
+      })),
       ...["", ...specialities.map(({ id }) => "/" + id), "/mother-care/infertility"]
         .map(suffix => ({
           path: "/specialities" + suffix,

@@ -19,6 +19,12 @@ function page(language) {
   );
 }
 
+it("opens Ramnagar from its branch guide", () => {
+  render(<MemoryRouter initialEntries={["/contact?branch=ramnagar"]}><ContactPage /></MemoryRouter>);
+  expect(screen.getByRole("button", { name: "Ramnagar", pressed: true })).toBeVisible();
+  expect(screen.queryByText(hospital.contact.address)).toBeNull();
+});
+
 it("uses the configured contact links and copies the Lanka address", async () => {
   const user = userEvent.setup();
   render(page("en"));

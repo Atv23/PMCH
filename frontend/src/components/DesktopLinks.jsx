@@ -3,15 +3,7 @@ import { isSpecialityLocation, specialities } from "../config/specialities";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 
-function Upcoming({ children }) {
-  const { t } = useLanguage();
-  return (
-    <button type="button" aria-disabled="true" className="upcoming-link"
-      aria-description={t("Coming soon")}>
-      {children}
-    </button>
-  );
-}
+import { branches } from "../config/hospital";
 
 function Dropdown({ label, children, active }) {
   const { t } = useLanguage();
@@ -60,9 +52,10 @@ export default function DesktopLinks({ closeMenu }) {
   const location = useLocation();
   return (
     <div className="desktop-links" key={location.key}>
-      <Dropdown label="Branches">
-        <Upcoming>{t("Lanka")}</Upcoming>
-        <Upcoming>{t("Ramnagar")}</Upcoming>
+      <Dropdown label="Branches" active={location.pathname.startsWith("/branches/")}>
+        {branches.map(({ id, name }) => (
+          <NavLink key={id} to={"/branches/" + id} onClick={closeMenu}>{t(name)}</NavLink>
+        ))}
       </Dropdown>
       <Dropdown label="Specialities" active={isSpecialityLocation(location)}>
         <Link to="/specialities">{t("specialities.all")}</Link>
