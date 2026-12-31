@@ -19,6 +19,9 @@ import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class ContactControllerTest {
@@ -90,8 +93,48 @@ class ContactControllerTest {
                 assertTrue(body.contains(payload.equals(ENQUIRY) ? "नमूना" : "Sample feedback"));
                 assertEquals(payload.equals(ENQUIRY), body.contains("Callback:"));
             }
+            byte[] pdf = "%PDF-1.4\n% Dummy CV\n%%EOF".getBytes(StandardCharsets.US_ASCII);
+            for (boolean attach : new boolean[]{false, true}) {
+                String role = attach ? "लैब तकनीशियन" : "Staff nurse";
+                var result = executor.submit(() -> capture(server));
+                api.perform(application(role, attach ? pdf : null)).andExpect(status().isNoContent());
+                var mail = result.get(6, TimeUnit.SECONDS);
+                assertEquals("inbox@example.invalid", mail.getAllRecipients()[0].toString());
+                assertEquals("PMCCH job application - " + role, mail.getSubject());
+                if (attach) {
+                    var parts = (jakarta.mail.Multipart) mail.getContent();
+                    assertEquals(2, parts.getCount());
+                    assertTrue(parts.getBodyPart(0).getContent().toString().contains(role));
+                    assertEquals("CV.pdf", parts.getBodyPart(1).getFileName());
+                    assertArrayEquals(pdf, parts.getBodyPart(1).getInputStream().readAllBytes());
+                } else {
+                    assertTrue(mail.isMimeType("text/plain"));
+                    assertTrue(mail.getContent().toString().contains(role));
+                }
+            }
         }
         send(api, FEEDBACK, 502);
+    }
+
+    private static MockMultipartHttpServletRequestBuilder application(String role, byte[] cv) {
+        String json = """
+                {"role":"%s","name":"Demo","phone":"0000000000","skills":"Sample"}
+                """.formatted(role);
+        var request = multipart("/api/careers/applications").file(new MockMultipartFile(
+                "application", "", "application/json", json.getBytes(StandardCharsets.UTF_8)));
+        if (cv != null) request.file(new MockMultipartFile("cv", "demo.pdf", "application/pdf", cv));
+        return request;
+    }
+
+    @Test
+    void rejectsUnsafeSubjectsAndInvalidFilesBeforeDelivery() throws Exception {
+        var api = api(new ContactMailer(new MockEnvironment()));
+        api.perform(application("Test\\r\\nBcc: example", null)).andExpect(status().isBadRequest());
+        api.perform(application(" ", null)).andExpect(status().isBadRequest());
+        api.perform(application("Demo", new byte[]{1})).andExpect(status().isBadRequest());
+        api.perform(application("Demo", new byte[1048577])).andExpect(status().isBadRequest());
+        api.perform(application("Demo", null)).andExpect(status().isServiceUnavailable());
+        api.perform(application("Demo", null)).andExpect(status().isTooManyRequests());
     }
 
     private static MimeMessage capture(ServerSocket server) throws Exception {

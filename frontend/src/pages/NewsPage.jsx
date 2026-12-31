@@ -83,14 +83,3 @@ export default function NewsPage() {
     </section>
   );
 }
-
-export function CareersPreview() {
-  const { t } = useLanguage();
-  return (
-    <section className="news-page">
-      <h1>{t("news.careers")}</h1>
-      <p className="news-notice">{t("careers.pending")}</p>
-      <Link className="careers-link" to="/news">← {t("careers.back")}</Link>
-    </section>
-  );
-}

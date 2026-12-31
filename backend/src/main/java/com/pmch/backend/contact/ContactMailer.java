@@ -4,6 +4,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
@@ -49,6 +51,24 @@ public class ContactMailer {
         String value = env.getProperty("contact.mail." + key);
         if (value == null || value.isBlank()) throw new IllegalStateException("Missing contact mail " + key);
         return value;
+    }
+
+    boolean sendApplication(JobApplication application, byte[] pdf) {
+        if (sender == null) return false;
+        sender.send(message -> {
+            var mail = new MimeMessageHelper(message, pdf == null ? MimeMessageHelper.MULTIPART_MODE_NO
+                    : MimeMessageHelper.MULTIPART_MODE_MIXED, StandardCharsets.UTF_8.name());
+            mail.setFrom(from);
+            mail.setTo(to);
+            mail.setSubject("PMCCH job application - " + application.role().strip());
+            mail.setText(application.body());
+            if (pdf != null) {
+                mail.addAttachment("CV.pdf", new ByteArrayResource(pdf), "application/pdf");
+                // Preserve PDF byte offsets even for documents composed entirely of ASCII.
+                mail.getMimeMultipart().getBodyPart(1).setHeader("Content-Transfer-Encoding", "base64");
+            }
+        });
+        return true;
     }
 
     boolean send(ContactRequest request) {

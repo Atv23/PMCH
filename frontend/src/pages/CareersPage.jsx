@@ -1,0 +1,155 @@
+import { useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { hospital } from "../config/hospital";
+import { useLanguage } from "../i18n/useLanguage";
+import "./CareersPage.css";
+
+const samples = ["nurse", "lab", "reception"];
+
+function JobApplications({ showSamples }) {
+  const { t } = useLanguage();
+  const [job, setJob] = useState(null);
+  const application = useRef(null);
+  const [draft, setDraft] = useState(null);
+  const [status, setStatus] = useState("");
+  const sending = status === "messageForm.sending";
+  const title = job && job !== "other" ? t("careers." + job) : "";
+
+  function apply(id) {
+    setStatus("");
+    setDraft(null);
+    setJob(id);
+    requestAnimationFrame(() => {
+      application.current?.scrollIntoView?.({ block: "center" });
+      application.current?.querySelector("input:not([readonly])")?.focus({ preventScroll: true });
+    });
+  }
+
+  function preview(event) {
+    event.preventDefault();
+    if (sending) return;
+    const data = new FormData(event.currentTarget);
+    const cv = event.currentTarget.elements.namedItem("cv").files[0];
+    if (cv && (cv.type !== "application/pdf" || !cv.size || cv.size > 1048576)) {
+      setStatus("careers.badFile");
+      return;
+    }
+    setStatus("");
+    setDraft({
+      role: data.get("role").trim(),
+      name: data.get("name").trim(),
+      phone: data.get("phone"),
+      skills: data.get("skills").trim(),
+      website: data.get("website"),
+      cv,
+    });
+  }
+
+  async function send() {
+    if (!draft || sending) return;
+    const { cv, ...details } = draft;
+    details.role = title || draft.role;
+    const body = new FormData();
+    body.append("application", new Blob([JSON.stringify(details)], { type: "application/json" }));
+    if (cv) body.append("cv", cv, "CV.pdf");
+    setStatus("messageForm.sending");
+    try {
+      const response = await fetch("/api/careers/applications", {
+        method: "POST", body, signal: AbortSignal.timeout(45000),
+      });
+      if (response.status === 204) {
+        application.current.querySelector("form").reset();
+        setDraft(null);
+        setStatus("careers.sent");
+      } else {
+        const errors = { 400: "careers.invalid", 413: "careers.badFile", 429: "messageForm.busy", 503: "messageForm.unavailable" };
+        setStatus(errors[response.status] || "careers.failed");
+      }
+    } catch {
+      setStatus("careers.failed");
+    }
+  }
+
+  return (
+    <>
+      <p className="career-notice">{t(showSamples ? "careers.sample" : "careers.empty")}</p>
+      {showSamples && samples.map((id, index) => (
+        <details key={id} name="openings" open={index === 0}>
+          <summary>
+            <span><small>{t("careers." + id + ".team")}</small>{t("careers." + id)}</span>
+          </summary>
+          <p>{t("careers." + id + ".task")}</p>
+          <p>{t("careers.pendingInfo")}</p>
+          <button type="button" disabled={sending} onClick={() => apply(id)}>{t("careers.applyNow")}</button>
+        </details>
+      ))}
+      <div className="career-future">
+        <h2>{t("careers.future")}</h2>
+        <button type="button" disabled={sending} onClick={() => apply("other")}>{t("careers.general")}</button>
+      </div>
+      {job && <section ref={application} className="career-interest">
+      <h2>{t("careers.application")}</h2>
+      <p>{t("careers.delivery")}</p>
+      <form onSubmit={preview} onChange={() => { setDraft(null); setStatus(""); }} autoComplete="off">
+        <fieldset disabled={sending}>
+        <input name="website" hidden tabIndex={-1} />
+        <label>{t("careers.role")}
+          {job === "other" ? <input key="other" name="role" required pattern=".*\S.*" maxLength={100} /> :
+            <input key="job" name="role" value={title} readOnly />}
+        </label>
+        <label>{t("messageForm.name")}
+          <input name="name" required pattern=".*\S.*" maxLength={100} />
+        </label>
+        <label>{t("messageForm.phone")}
+          <input name="phone" type="tel" required pattern="[0-9]{7,15}" placeholder="0000000000" />
+        </label>
+        <label>{t("careers.cv")}
+          <input name="cv" type="file" accept=".pdf,application/pdf" />
+        </label>
+        <label>{t("careers.skills")}
+          <textarea name="skills" maxLength={600} rows={3} />
+        </label>
+        {!draft && <button type="submit">{t("careers.preview")}</button>}
+        </fieldset>
+      </form>
+      <div role="status">
+        {draft && <div className="career-draft">
+          <strong>{t("careers.draft")}</strong>
+          <p>{t("careers.subject")} · {job === "other" ? draft.role : title}</p>
+          <p>{draft.name} · {draft.phone}</p>
+          {draft.skills && <p>{draft.skills}</p>}
+          <p>{draft.cv?.name || t("careers.noCv")}</p>
+          <button type="button" disabled={sending} onClick={send}>{t("careers.send")}</button>
+        </div>}
+        {status && <p className="career-status">{t(status)}</p>}
+      </div>
+      </section>}
+    </>
+  );
+}
+
+export default function CareersPage({ showSamples = import.meta.env.DEV }) {
+  const { t } = useLanguage();
+  return (
+    <section className="career-page">
+      <header>
+        <div>
+          <strong>{t("news.careers")}</strong>
+          <h1>{t("careers.join")}</h1>
+          {t(hospital.name)}
+        </div>
+        <svg aria-hidden="true" viewBox="0 0 160 140">
+          <g fill="#29ad9d" opacity=".45">
+            <path d="M80 124Q27 75 80 5Q133 75 80 124"/>
+            <path d="M80 124Q16 127 13 40Q82 55 80 124M80 124Q144 127 147 40Q78 55 80 124"/>
+          </g>
+          <circle cx="80" cy="83" r="29" fill="#00665e"/>
+          <path stroke="white" strokeWidth="6" strokeLinecap="round" d="M80 68v30M65 83h30"/>
+        </svg>
+      </header>
+      <h2>{t("careers.openings")}</h2>
+      <JobApplications showSamples={showSamples} />
+      <Link to="/news">← {t("careers.back")}</Link>
+    </section>
+  );
+}
