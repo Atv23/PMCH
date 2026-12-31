@@ -1,0 +1,115 @@
+.directory {
+  width: min(1120px, 92%);
+  margin: 32px auto 60px;
+  color: #102c44;
+  line-height: 1.5;
+}
+.directory-heading, .directory-filters, .directory dl div, .directory .doctor-open {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+.directory h1 { margin: 0; font-size: clamp(28px, 4vw, 42px); }
+.directory p { color: #506578; font-size: 14px; margin: 16px 0; }
+.directory-heading input, .directory button {
+  font: inherit;
+  color: #005760;
+  border: 1px solid #b9d6d6;
+  background: white;
+  padding: 10px 16px;
+  border-radius: 24px;
+  min-height: 44px;
+}
+.directory-heading input { width: min(100%, 330px); border-radius: 12px; }
+.directory button { font-size: 14px; font-weight: 700; cursor: pointer; }
+.directory-filters { justify-content: flex-start; }
+.directory button[aria-pressed=true], .directory-filters button:hover {
+  background: #00666c;
+  color: white;
+  border-color: #00666c;
+}
+.directory :focus-visible { outline: 3px solid #1267ac; outline-offset: 2px; }
+.doctor-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.doctor-grid article, .doctor-grid dialog {
+  background: white;
+  border: 1px solid #dbe9eb;
+  border-radius: 20px;
+  box-shadow: 0 6px 20px #153d5010;
+  color: inherit;
+}
+.doctor-grid article { --tint: #fce7ef; --tone: #963d65; display: flex; flex-direction: column; }
+.doctor-grid [data-group="child-care"] { --tint: #e3f2ff; --tone: #175b95; }
+.doctor-grid [data-group="orthopaedics"] { --tint: #def7ef; --tone: #00665d; }
+.doctor-grid [data-group="infertility"] { --tint: #f1e7fc; --tone: #704396; }
+.doctor-portrait {
+  height: 144px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 12% 8%, #ffffff90, transparent 50%), var(--tint);
+  color: var(--tone);
+  overflow: hidden;
+  border-radius: 19px 19px 0 0;
+}
+.doctor-portrait::before, .doctor-portrait::after {
+  content: "";
+  position: absolute;
+  width: 75%;
+  aspect-ratio: 1;
+  border: 22px solid #ffffff59;
+  border-radius: 50%;
+  left: -45%;
+  top: 15%;
+}
+.doctor-portrait::after { left: 70%; top: -80%; }
+.doctor-portrait svg { width: 88px; height: 88px; background: #fff9; border-radius: 50%; margin-top: 16px; }
+.doctor-portrait small {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  background: #fff0d6;
+  color: #784211;
+  padding: 3px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 6px;
+  z-index: 1;
+}
+.doctor-info { padding: 18px; display: flex; flex-direction: column; flex: 1; }
+.doctor-info h2 { font-size: 21px; margin: 0; }
+.doctor-info strong { color: var(--tone); font-size: 15px; }
+.doctor-info dl { margin: 8px 0; }
+.doctor-info dl div { border-bottom: 1px solid #e0ecec; padding: 10px 0; font-size: 14px; }
+.doctor-info dd { margin: 0; color: #526775; }
+.directory .doctor-open { margin-top: auto; border: none; padding: 0 4px; }
+.doctor-open span { font-size: 22px; }
+.directory .doctor-open:hover { text-decoration: underline; }
+.doctor-grid dialog { width: min(480px, 92vw); padding: 0; max-height: 88dvh; overscroll-behavior: contain; }
+.doctor-grid dialog::backdrop { background: #09263888; }
+.directory .doctor-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+}
+.directory button:disabled { background: #eef3f4; color: #566574; cursor: not-allowed; }
+@media (max-width: 940px) {
+  .doctor-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .doctor-grid { grid-template-columns: minmax(0, 1fr); }
+  .directory-heading input { width: 100%; }
+  .directory-filters button { padding: 8px 12px; }
+}

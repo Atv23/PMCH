@@ -1,3 +1,4 @@
+import SpecialistAvatar from "./SpecialistAvatar";
 import { specialistPlaceholders } from "../config/specialists";
 import { useLanguage } from "../i18n/useLanguage";
 import "./Specialists.css";
@@ -15,12 +16,7 @@ export default function Specialists({ speciality }) {
         {slots.map(({ id, field }, index) => (
           <li key={id}>
             <div className="specialist-identity">
-              <svg viewBox="0 0 64 64" width="68" height="68" aria-hidden="true"
-                fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                <circle cx="32" cy="24" r="9" />
-                <path d="M15 50v-3q0-10 12-10l5 7 5-7q12 0 12 10v3M24 39v9m-3 0h6m13-9v6" />
-                <circle cx="40" cy="48" r="3" />
-              </svg>
+              <SpecialistAvatar />
               <div>
                 <small>{t("specialists.placeholder")}</small>
                 <h3>{t("specialists.name", { number: index + 1 })}</h3>
@@ -28,9 +24,9 @@ export default function Specialists({ speciality }) {
               </div>
             </div>
             <dl>
-              {["qualifications", "experience"].map(key => (
+              {["specialists.qualifications", "directory.centre"].map(key => (
                 <div key={key}>
-                  <dt>{t("specialists." + key)}</dt>
+                  <dt>{t(key)}</dt>
                   <dd>{t("specialists.pending")}</dd>
                 </div>
               ))}

@@ -154,7 +154,7 @@ export default function Header() {
 
           <LanguageSwitch />
           <NavLink to="/about" onClick={closeMenu}>{t("navigation.about")}</NavLink>
-          <DesktopLinks />
+          <DesktopLinks closeMenu={closeMenu} />
           <NavLink className={pathname === "/" ? "mobile-link" : "desktop-only"} to="/appointment" onClick={closeMenu}>
             {t("Book Appointment")}
           </NavLink>

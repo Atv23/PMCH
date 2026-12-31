@@ -1,7 +1,7 @@
 import { useLanguage } from "../i18n/useLanguage";
 import { isSpecialityLocation, specialities } from "../config/specialities";
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 
 function Upcoming({ children }) {
   const { t } = useLanguage();
@@ -55,7 +55,7 @@ function Dropdown({ label, children, active }) {
   );
 }
 
-export default function DesktopLinks() {
+export default function DesktopLinks({ closeMenu }) {
   const { t } = useLanguage();
   const location = useLocation();
   return (
@@ -70,7 +70,7 @@ export default function DesktopLinks() {
           <Link key={id} to={"/specialities/" + id}>{t(name)}</Link>
         ))}
       </Dropdown>
-      <Upcoming>{t("Doctors")}</Upcoming>
+      <NavLink to="/doctors" onClick={closeMenu}>{t("Doctors")}</NavLink>
       <Upcoming>{t("Facilities")}</Upcoming>
       <Upcoming>{t("Gallery")}</Upcoming>
       <Upcoming>{t("News")}</Upcoming>
