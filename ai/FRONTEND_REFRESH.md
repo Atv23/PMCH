@@ -1,6 +1,6 @@
 # Parallel frontend refresh — design and implementation handover
 
-Session 2 completed locally on 31 December 2026. Next is Session 3, Branches overview. Work on localhost using main under [AGENTS.md](../AGENTS.md). CP9 remains open. No production deployment.
+Session 3 completed locally on 31 December 2026. Next is Session 4, Doctors design selection. Work on localhost using main under [AGENTS.md](../AGENTS.md). CP9 remains open. No production deployment.
 
 ## FR1 — agreed direction
 Official PMCCH (Pragya Mother & Child Care Hospital) common website for Lanka and Ramnagar branches. Three specialities: Mother Care, Child Care, Orthopaedics. No promotion of other hospitals. Confirm official names, Hindi branding, logo, tagline, contacts and branch/service details before publication. Existing PMCC abbreviation in frontend needs review against PMCCH. Preserve existing routes `/`, `/appointment`, `/appointment/manage`, `/staff` and all behavior; inspect actual source first. Adding branch/speciality selection to booking is outside scope unless separately approved.
@@ -59,27 +59,21 @@ Approved local implementation `06d655e0bb02cfcd0df78e5a670a7e3236aec45a`. The de
 - Closure run in `frontend/`: `npm.cmd test` passed 323/323 across 19 files, `npm.cmd run lint` and `npm.cmd run build` passed. JavaScript 622.10 kB (178.43 kB gzip) exceeded the 500 kB warning threshold. Consider splitting routes as the site grows.
 - Local browser checks covered switching, retained dummy input, responsive layouts, keyboard disclosures, gallery arrows, enlargement and Escape. Automated tests cover booking draft and staff filter preservation. No live backend workflow clearance or production changes.
 
-## Session sequence
+## Session 3 - Specialities approved locally, 31 December 2026
 
-1. Shared layout and homepage (complete locally).
-2. About Us and English/Hindi switching (complete locally).
-3. Branches overview.
-4. Lanka.
-5. Ramnagar.
-6. Specialities overview.
-7. Mother Care.
-8. Child Care.
-9. Orthopaedics.
-10. Doctors directory and profiles (split into separate page sessions as needed).
-11. Facilities.
-12. Gallery.
-13. News and announcements.
-14. Contact Us.
-15. Careers.
-16. Appointment and staff visual consistency.
-17. Site-wide translation and bilingual accessibility review.
-18. Final integration, accessibility, responsive and regression checks.
+Frontend commit `496da2d57cba20e0ed8462d00d472254efad0c98`. The developer authorized two local Session 3 commits only.
 
-## Next session - Branches overview only
+Design A is approved in English and Hindi. Home cards, header, mobile navigation and footer link to the lazy-loaded speciality views. Preserve the previous home anchors.
 
-Read the entry documents and inspect local status, `DesktopLinks.jsx`, `MobileBar.jsx`, `Header.jsx` and `config/hospital.js`. Agree on the proposed `/branches` route, design and entry points before editing. Present Lanka and Ramnagar from one shared source with English and Hindi labels. No verified Ramnagar contact details are present in the common configuration. Never reuse Lanka information for Ramnagar. Use marked local placeholders for missing content. Reserve branch details for Sessions 4 and 5. Preserve the five mobile items, staff logout guard, appointment workflows and existing anchors. Test both languages, responsive navigation, focus, active states and mobile clearance. Run the frontend suite, lint and build. Wait for approval between phases.
+- `/specialities` defaults to Mother Care. `/specialities/mother-care` includes obstetrics and gynaecology. The dedicated `/specialities/mother-care/infertility` view includes consultation, IVF, IUI, ICSI and embryo, egg and semen preservation supplied by the developer.
+- `/specialities/child-care` covers newborn through adolescent care. `/specialities/orthopaedics` covers joint replacement and robotic treatment. Confirm all services, locations and in-house versus referral arrangements before publication. No equipment claims are approved.
+- Pink, blue and teal lotus artwork sits beside the heading on small screens. Planning Your Visit retains its step when changing language. Meet Your Specialists uses nine marked local slots in `frontend/src/config/specialists.js`. No staff identifiers, real portraits or active booking/profile actions.
+- 333/333 tests passed across 20 files. Lint and build passed. Vite warned about the 637.06 kB main bundle (183.31 kB gzip). Local browser checks covered navigation, language switching, keyboard scrolling and desktop and 320 px layouts. Physical devices and live backend workflows remain unverified.
+
+## Session 4 - Doctors design selection
+
+Compare bilingual cards, compact directory and split profile layouts with speciality filtering and search. Wait for selection and phased approval before integrating. Reuse specialist data with one profile per doctor. Require verified qualifications, experience, languages, expertise, schedules and consented images before publication. Preserve booking and staff workflows.
+
+Branches overview, Lanka and Ramnagar pages and branch filters are deferred pending a decision on shared versus branch-specific information. Never reuse Lanka details for Ramnagar.
+
+Later work includes Facilities, Gallery, News, Contact Us, Careers, appointment and staff visual consistency, bilingual accessibility and final responsive and regression checks. Developer-only Git rules continue to apply to future sessions.
