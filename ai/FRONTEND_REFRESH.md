@@ -1,6 +1,6 @@
 # Parallel frontend refresh — design and implementation handover
 
-Session 8 completed locally on 31 December 2026. Next is Session 9, Careers design selection. Work on localhost using main under [AGENTS.md](../AGENTS.md). CP9 remains open. No production deployment.
+Session 9 approved locally on 31 December 2026. Next is Session 10, Branches design selection. Work on localhost using main under [AGENTS.md](../AGENTS.md). CP9 remains open. No production deployment.
 
 ## FR1 — agreed direction
 Official PMCCH (Pragya Mother & Child Care Hospital) common website for Lanka and Ramnagar branches. Three specialities: Mother Care, Child Care, Orthopaedics. No promotion of other hospitals. Confirm official names, Hindi branding, logo, tagline, contacts and branch/service details before publication. Existing PMCC abbreviation in frontend needs review against PMCCH. Preserve existing routes `/`, `/appointment`, `/appointment/manage`, `/staff` and all behavior; inspect actual source first. Adding branch/speciality selection to booking is outside scope unless separately approved.
@@ -18,7 +18,7 @@ Official logo/name, desktop full navigation and compact mobile header; actual ho
 |---|---|
 | About Us | Common hospital introduction, establishment/history, vision, mission, registrations, accreditations, awards, historical/inauguration photographs, introduction video. |
 | Branches overview | Choose Lanka or Ramnagar; dedicated page for each with same structure. |
-| Branch detail | Official name, exterior photo, address/landmarks/map, reception/email, hospital and OPD hours, departments/services, doctor profile links, facilities/bed capacity, emergency, pharmacy, parking, photos and optional virtual tour. |
+| Branch detail | Official name, approved exterior photo, address, landmarks, directions, reception, hours, confirmed consultations and doctor profile links. Link to shared Facilities. |
 | Specialities overview | Three speciality cards linking to dedicated pages. |
 | Speciality detail | Overview, confirmed consultations/treatments/procedures, advanced treatments, equipment, specialists/profile links, branch availability, relevant facilities/photos, applicable consultation/enquiry options. |
 | Doctors | Common directory with branch/speciality filters; one profile per doctor even if both branches. Directory: portrait, name, qualifications, speciality, centre. Profile adds experience, expertise, awards, languages and branch-wise OPD timings. |
@@ -26,7 +26,7 @@ Official logo/name, desktop full navigation and compact mobile header; actual ho
 | Gallery | Bilingual mosaic, topic filters, segmented media switch, albums with photo counts and enlarged viewer. Branch filters deferred. |
 | Updates & Announcements | New services/technology, official updates and articles with photos; dedicated article pages if useful. |
 | Contact Us | Both branches' address, landmarks, reception, email, hours, maps/directions; approved WhatsApp/social channels. |
-| Careers | Vacancies and application instructions, footer access. |
+| Careers | Expandable roles and one application form for listed and future roles. Access from Updates and the footer. |
 | Appointment/staff | Existing booking, manage, login and dashboard; visual consistency only. |
 
 Footer: branding, quick links, branches, patient services (Book/Manage), Careers, contacts/social, copyright and approved legal links. The proposed footer Staff Login conflicts with [Requirement.md](Requirement.md) Section 17. Keep the existing header-only placement pending an explicit decision. Use a single underlying source for branch details, doctor profiles/OPD times, contacts, speciality services and facilities; reference rather than duplicate. Do not add unnecessary dependencies or CMS without approval.
@@ -110,10 +110,18 @@ Implementation `5c41830a23d8b2e6bcff1c72c24b3bcc9320d1e3`. Two local commits aut
 - Start from `backend` for the ignored `.env.contact.properties` file. Configure `contact.mail.` keys enabled, host, port, from, username, password and to privately. Defaults to disabled. Restart after changes. The developer confirmed both dummy messages in a personal inbox via the controller and Gmail. The subsequent hospital recipient has not been tested. Use loopback SMTP for regression tests. Keep dummy-only restrictions despite removal of the preview banner.
 - Closure checks passed for lint, build (668.91 kB main bundle warning), 347 frontend tests in 25 files, three isolated ContactControllerTest tests and Git whitespace. No database integration suite or deployment.
 
-## Session 9 - Careers design selection
+## Session 9 - Careers approved locally, 31 December 2026
 
-Compare bilingual layouts for the existing `/careers` route linked from Updates and the footer. Keep sample roles clearly marked in local previews. Obtain roles, eligibility, work arrangements, deadlines and an approved application channel before publishing. Keep the coming-soon state available. No CV collection or use of the contact mailbox for applications without approval.
+Implementation `d51c54a73bd18f2ec9953154f0b2dbb00535e291`. Two local commits authorized for Session 9 only.
 
-Branches overview, Lanka and Ramnagar pages and branch filters are deferred pending a decision on shared versus branch-specific information. Never reuse Lanka details for Ramnagar.
+- Bilingual design A at `/careers`. Local samples only. Public builds show an empty state with future applications until vacancies are confirmed. Collect role, eligibility, location, shifts and deadlines before listing jobs.
+- Apply selects the role in a shared form. Future applicants enter a title. Name and phone required, skills and PDF CV optional. Review precedes explicit sending. No separate application instructions section.
+- `POST /api/careers/applications` shares contact SMTP settings, recipient, rate limits and concurrency controls. Title appears in subject and body. PDF limit 1 MiB, basic type and boundary checks, fixed CV.pdf filename and base64 transfer. No malware scan. Review mailbox access, retention and attachment safety before launch.
+- Local sending can reach the hospital even from sample roles. Use dummy data and mock or loopback mail for tests. No live job applications sent. No appointment or database changes.
+- Session checks passed for 353 frontend tests in 26 files, lint, build (673.91 kB bundle warning) and four isolated ContactControllerTest tests including Hindi subject and byte-for-byte attachment checks.
+
+## Session 10 - Branches design selection
+
+Compare Branch guide, Compare centres and Directions first. Keep one hospital-wide Facilities link. Reuse Contact Us data and existing desktop and mobile branch entries. Only Lanka has a configured address and online booking. Show reception as shared unless separate contacts are confirmed. Await Ramnagar address, approved map pins, landmarks, photos, hours and consultant schedules. Do not infer local availability or change booking. Branch filters remain deferred. Await selection before implementing.
 
 Later work includes appointment and staff visual consistency, bilingual accessibility and final responsive and regression checks. Developer-only Git rules continue to apply to future sessions.
