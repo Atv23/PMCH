@@ -40,7 +40,7 @@ export default function Footer() {
           <h2>{t("Quick Links")}</h2>
           <Link to="/specialities/mother-care">{t("Mother Care")}</Link>
           <Link to="/specialities/child-care">{t("Child Care")}</Link>
-          <Link to="/specialities/orthopaedics">{t("Orthopaedics")}</Link>
+          <Link to="/careers">{t("news.careers")}</Link>
         </nav>
 
         <section id="contact" aria-labelledby="footer-contact-title">
@@ -60,7 +60,6 @@ export default function Footer() {
       </div>
       <div className="brand-container footer-base">
         <small>© {new Date().getFullYear()} {t(hospital.name)}{t(". All rights reserved.")}</small>
-        <span>{t("News & Careers · Coming soon")}</span>
       </div>
     </footer>
   );

@@ -150,10 +150,10 @@ describe('Hospital header', () => {
       );
   });
 
-  it('shares the short News label and omits duplicate mobile destinations', () => {
+  it('shares the short Updates label and omits duplicate mobile destinations', () => {
     renderHeader();
     const nav = within(getNavigation());
-    expect(nav.getByRole('button', { name: 'News' })).toBeInTheDocument();
+    expect(nav.getByRole('link', { name: 'Updates' })).toHaveAttribute('href', '/news');
     expect(nav.queryByText(/Reception|Manage Appointment|News & Announcements/)).toBeNull();
   });
 

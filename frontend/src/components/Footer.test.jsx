@@ -12,11 +12,12 @@ it("links to patient services and specialities from inner routes without staff a
     "Contact Us": "/#contact",
     "Mother Care": "/specialities/mother-care",
     "Child Care": "/specialities/child-care",
-    Orthopaedics: "/specialities/orthopaedics",
+    Careers: "/careers",
   })) {
     expect(screen.getByRole("link", { name })).toHaveAttribute("href", url);
   }
   expect(screen.queryByText(/Staff Login/i)).toBeNull();
+  expect(screen.queryByRole("link", { name: /Orthopaedics|Updates/ })).toBeNull();
 });
 
 it("uses configured contact details", () => {
