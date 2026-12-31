@@ -72,7 +72,7 @@ export default function DesktopLinks({ closeMenu }) {
       </Dropdown>
       <NavLink to="/doctors" onClick={closeMenu}>{t("Doctors")}</NavLink>
       <NavLink to="/facilities" onClick={closeMenu}>{t("Facilities")}</NavLink>
-      <Upcoming>{t("Gallery")}</Upcoming>
+      <NavLink to="/gallery" onClick={closeMenu}>{t("Gallery")}</NavLink>
       <Upcoming>{t("News")}</Upcoming>
     </div>
   );

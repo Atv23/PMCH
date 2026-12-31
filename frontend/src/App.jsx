@@ -63,6 +63,10 @@ const router = createBrowserRouter([
         lazy: async () => ({ Component: (await import("./pages/FacilitiesPage")).default }),
       },
       {
+        path: "/gallery",
+        lazy: async () => ({ Component: (await import("./pages/GalleryPage")).default }),
+      },
+      {
         path: "/appointment",
         element: <AppointmentPage />,
       },
