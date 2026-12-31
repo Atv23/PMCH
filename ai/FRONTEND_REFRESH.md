@@ -1,6 +1,6 @@
 # Parallel frontend refresh — design and implementation handover
 
-Session 4 completed locally on 31 December 2026. Next is Session 5, Facilities design selection. Work on localhost using main under [AGENTS.md](../AGENTS.md). CP9 remains open. No production deployment.
+Session 5 completed locally on 31 December 2026. Next is Session 6, Gallery design selection. Work on localhost using main under [AGENTS.md](../AGENTS.md). CP9 remains open. No production deployment.
 
 ## FR1 — agreed direction
 Official PMCCH (Pragya Mother & Child Care Hospital) common website for Lanka and Ramnagar branches. Three specialities: Mother Care, Child Care, Orthopaedics. No promotion of other hospitals. Confirm official names, Hindi branding, logo, tagline, contacts and branch/service details before publication. Existing PMCC abbreviation in frontend needs review against PMCCH. Preserve existing routes `/`, `/appointment`, `/appointment/manage`, `/staff` and all behavior; inspect actual source first. Adding branch/speciality selection to booking is outside scope unless separately approved.
@@ -22,7 +22,7 @@ Official logo/name, desktop full navigation and compact mobile header; actual ho
 | Specialities overview | Three speciality cards linking to dedicated pages. |
 | Speciality detail | Overview, confirmed consultations/treatments/procedures, advanced treatments, equipment, specialists/profile links, branch availability, relevant facilities/photos, applicable consultation/enquiry options. |
 | Doctors | Common directory with branch/speciality filters; one profile per doctor even if both branches. Directory: portrait, name, qualifications, speciality, centre. Profile adds experience, expertise, awards, languages and branch-wise OPD timings. |
-| Facilities | Accommodation, NICU/PICU/ICU, OT, labour rooms, lab/ultrasound, equipment, emergency/ambulance, pharmacy, waiting/parking, consultation rooms; descriptions/photos/branch availability only if confirmed. |
+| Facilities | Shared bilingual icon gallery with 23 cards, five categories, search and selective expandable details. No photographs or branch breakdown. |
 | Gallery | Premises, interiors, facilities, team, history, events, awards, videos; branch/type filters and enlarged viewer. |
 | News & Announcements | New services/technology, official updates and articles with photos; dedicated article pages if useful. |
 | Contact Us | Both branches' address, landmarks, reception, email, hours, maps/directions; approved WhatsApp/social channels. |
@@ -77,10 +77,18 @@ Frontend commit `a9b634f8096c30c351e9fdae1e05e6ca7296baf3`. Two local commits au
 - Layout A at `/doctors` uses nine local specialist placeholders, English/Hindi search, speciality filters and responsive cards. The directory and speciality cards show qualifications and centre. Confirm centre assignments before publication. Experience appears inside the directory profile with expertise, languages, awards and OPD details. Booking remains disabled for placeholders.
 - 335/335 tests passed across 21 files. Lint and build passed with the existing Vite warning (638.61 kB main bundle). Browser checks covered filters, profile opening and dismissal. The SVG cross is centred in its 44 px button with zero measured offset on both axes. Physical devices and live backend workflows remain unverified.
 
-## Session 5 - Facilities design selection
+## Session 5 - Facilities approved locally, 31 December 2026
 
-Compare bilingual designs locally before implementation. Confirm facility names, descriptions, consented photos, service availability and location before publication. Do not imply capacity, emergency coverage or equipment availability from design examples.
+Frontend commit `70a8f88c7530d56310802490707f75d881f2a340`. Two local commits authorized for Session 5 only.
+
+- Desktop and mobile navigation open `/facilities`. Layout A uses permanent colour-coded icons, searchable bilingual names and tags, and centred plus/minus controls only where additional information is available. Keep the common listing independent of branch decisions.
+- The 21 supplied facilities plus robotic-assisted surgery and fertility preservation are grouped in `frontend/src/config/facilities.js`. Reuse existing booking, Orthopaedics and infertility routes. The developer confirmed Level III NICU, 24/7 pharmacy and VELYS-assisted orthopaedic surgery. Ambulance enquiries temporarily use the shared reception phone, labelled accordingly. Do not infer dedicated dispatch, specific robotic procedures, on-site IVF labs or storage rooms.
+- 338/338 frontend tests passed across 22 files. Lint, build and Git whitespace checks passed. Vite warned about the 651.79 kB main bundle (187.10 kB gzip). Local browser checks covered the responsive gallery, filters, disclosure controls and updated service labels. Live backend workflows and physical devices remain unverified.
+
+## Session 6 - Gallery design selection
+
+Compare bilingual layouts with category and media-type filters and an enlarged viewer. Keep preview media clearly identified. Confirm consent, captions, ownership and publication approval before using real photos or videos. Omit categories without approved media at publication. Wait for design selection and phased approval before integrating.
 
 Branches overview, Lanka and Ramnagar pages and branch filters are deferred pending a decision on shared versus branch-specific information. Never reuse Lanka details for Ramnagar.
 
-Later work includes Gallery, News, Contact Us, Careers, appointment and staff visual consistency, bilingual accessibility and final responsive and regression checks. Developer-only Git rules continue to apply to future sessions.
+Later work includes News, Contact Us, Careers, appointment and staff visual consistency, bilingual accessibility and final responsive and regression checks. Developer-only Git rules continue to apply to future sessions.

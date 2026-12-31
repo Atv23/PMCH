@@ -1,7 +1,7 @@
 # Hospital Appointment Application --- Requirements
 
 > **Document:** `Requirement.md`\
-> **Document version:** 0.12\
+> **Document version:** 0.13\
 > **Last updated:** 31 December 2026\
 > **Status:** Private deployment; public launch pending\
 > **Purpose:** Shared requirements for ChatGPT planning and local Codex implementation.
@@ -429,7 +429,7 @@ This section supersedes conflicting network, backup and development-scope decisi
 
 **Change log 0.8 - 30 December 2026:** Interim vendor network and backup decisions, pending hospital risk acceptance, parallel local static frontend scope.
 
-## 20. Frontend refresh decisions (v0.12)
+## 20. Frontend refresh decisions (v0.13)
 
 - Retain the two-tier desktop header with Reception and language selection, Staff Login in navigation only and News as the short label. On phones use exactly five fixed items in order: Branches, Book, raised Home, Specialities and More. The hamburger and More share secondary links.
 - The homepage features a single booking CTA, three speciality cards and a compact Why Choose Us section. Keep Manage Appointment in the shared footer. See [frontend handover](FRONTEND_REFRESH.md) for layout details.
@@ -439,6 +439,9 @@ This section supersedes conflicting network, backup and development-scope decisi
 - Specialities includes Mother Care with obstetrics, gynaecology and a dedicated infertility treatment page, Child Care and Orthopaedics. Each view includes Planning Your Visit followed by Meet Your Specialists. Keep unverified specialist profiles clearly marked locally with booking disabled. Verify service availability before publication.
 - Defer Branches and branch-specific content until the hospital confirms the scope.
 - The bilingual Doctors directory at `/doctors` uses searchable cards with speciality filters. Show centre and qualifications on directory and speciality cards. Place experience in the detailed profile. Mark sample profiles clearly and keep booking disabled for them.
+- The shared English/Hindi Facilities page at `/facilities` uses colour-coded icons throughout, without photos or centre-specific listings. Support search, category filters, feature tags and optional facility-specific details. Link ambulance enquiries to reception for now. Preserve the existing booking flow.
+
+**Change log 0.13 - 31 December 2026:** Approved the 23-card Facilities page and selected Gallery for the next design review.
 
 **Change log 0.12 - 31 December 2026:** Approved Doctors layout A with centre on cards and experience in profiles.
 
