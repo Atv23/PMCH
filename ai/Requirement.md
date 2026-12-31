@@ -1,7 +1,7 @@
 # Hospital Appointment Application --- Requirements
 
 > **Document:** `Requirement.md`\
-> **Document version:** 0.13\
+> **Document version:** 0.14\
 > **Last updated:** 31 December 2026\
 > **Status:** Private deployment; public launch pending\
 > **Purpose:** Shared requirements for ChatGPT planning and local Codex implementation.
@@ -429,7 +429,7 @@ This section supersedes conflicting network, backup and development-scope decisi
 
 **Change log 0.8 - 30 December 2026:** Interim vendor network and backup decisions, pending hospital risk acceptance, parallel local static frontend scope.
 
-## 20. Frontend refresh decisions (v0.13)
+## 20. Frontend refresh decisions (v0.14)
 
 - Retain the two-tier desktop header with Reception and language selection, Staff Login in navigation only and News as the short label. On phones use exactly five fixed items in order: Branches, Book, raised Home, Specialities and More. The hamburger and More share secondary links.
 - The homepage features a single booking CTA, three speciality cards and a compact Why Choose Us section. Keep Manage Appointment in the shared footer. See [frontend handover](FRONTEND_REFRESH.md) for layout details.
@@ -440,6 +440,9 @@ This section supersedes conflicting network, backup and development-scope decisi
 - Defer Branches and branch-specific content until the hospital confirms the scope.
 - The bilingual Doctors directory at `/doctors` uses searchable cards with speciality filters. Show centre and qualifications on directory and speciality cards. Place experience in the detailed profile. Mark sample profiles clearly and keep booking disabled for them.
 - The shared English/Hindi Facilities page at `/facilities` uses colour-coded icons throughout, without photos or centre-specific listings. Support search, category filters, feature tags and optional facility-specific details. Link ambulance enquiries to reception for now. Preserve the existing booking flow.
+- The bilingual Gallery at `/gallery` uses mosaic album covers with photo counts, category filters and a segmented All media / Photos / Videos switch. Each album opens its own grid with an enlarged viewer. Keep the selected filters on return. Local sample illustrations and video placeholders require replacement before publication.
+
+**Change log 0.14 - 31 December 2026:** Approved Gallery albums and the segmented media switch. News design selection follows.
 
 **Change log 0.13 - 31 December 2026:** Approved the 23-card Facilities page and selected Gallery for the next design review.
 

@@ -1,6 +1,6 @@
 # Parallel frontend refresh — design and implementation handover
 
-Session 5 completed locally on 31 December 2026. Next is Session 6, Gallery design selection. Work on localhost using main under [AGENTS.md](../AGENTS.md). CP9 remains open. No production deployment.
+Session 6 completed locally on 31 December 2026. Next is Session 7, News design selection. Work on localhost using main under [AGENTS.md](../AGENTS.md). CP9 remains open. No production deployment.
 
 ## FR1 — agreed direction
 Official PMCCH (Pragya Mother & Child Care Hospital) common website for Lanka and Ramnagar branches. Three specialities: Mother Care, Child Care, Orthopaedics. No promotion of other hospitals. Confirm official names, Hindi branding, logo, tagline, contacts and branch/service details before publication. Existing PMCC abbreviation in frontend needs review against PMCCH. Preserve existing routes `/`, `/appointment`, `/appointment/manage`, `/staff` and all behavior; inspect actual source first. Adding branch/speciality selection to booking is outside scope unless separately approved.
@@ -23,7 +23,7 @@ Official logo/name, desktop full navigation and compact mobile header; actual ho
 | Speciality detail | Overview, confirmed consultations/treatments/procedures, advanced treatments, equipment, specialists/profile links, branch availability, relevant facilities/photos, applicable consultation/enquiry options. |
 | Doctors | Common directory with branch/speciality filters; one profile per doctor even if both branches. Directory: portrait, name, qualifications, speciality, centre. Profile adds experience, expertise, awards, languages and branch-wise OPD timings. |
 | Facilities | Shared bilingual icon gallery with 23 cards, five categories, search and selective expandable details. No photographs or branch breakdown. |
-| Gallery | Premises, interiors, facilities, team, history, events, awards, videos; branch/type filters and enlarged viewer. |
+| Gallery | Bilingual mosaic, topic filters, segmented media switch, albums with photo counts and enlarged viewer. Branch filters deferred. |
 | News & Announcements | New services/technology, official updates and articles with photos; dedicated article pages if useful. |
 | Contact Us | Both branches' address, landmarks, reception, email, hours, maps/directions; approved WhatsApp/social channels. |
 | Careers | Vacancies and application instructions, footer access. |
@@ -85,10 +85,18 @@ Frontend commit `70a8f88c7530d56310802490707f75d881f2a340`. Two local commits au
 - The 21 supplied facilities plus robotic-assisted surgery and fertility preservation are grouped in `frontend/src/config/facilities.js`. Reuse existing booking, Orthopaedics and infertility routes. The developer confirmed Level III NICU, 24/7 pharmacy and VELYS-assisted orthopaedic surgery. Ambulance enquiries temporarily use the shared reception phone, labelled accordingly. Do not infer dedicated dispatch, specific robotic procedures, on-site IVF labs or storage rooms.
 - 338/338 frontend tests passed across 22 files. Lint, build and Git whitespace checks passed. Vite warned about the 651.79 kB main bundle (187.10 kB gzip). Local browser checks covered the responsive gallery, filters, disclosure controls and updated service labels. Live backend workflows and physical devices remain unverified.
 
-## Session 6 - Gallery design selection
+## Session 6 - Gallery approved locally, 31 December 2026
 
-Compare bilingual layouts with category and media-type filters and an enlarged viewer. Keep preview media clearly identified. Confirm consent, captions, ownership and publication approval before using real photos or videos. Omit categories without approved media at publication. Wait for design selection and phased approval before integrating.
+Frontend commit `21e8f0d95e1bfe490fc2bbe498972db7de3a029c`. Two local commits authorized for Session 6 only.
+
+- Desktop and mobile navigation open `/gallery`. Design A uses a mosaic with six categories and a segmented All media / Photos / Videos switch. Album links such as `/gallery?album=exterior` open a photo grid. Returning preserves filters during navigation. The enlarged viewer supports previous, next, arrow keys and Escape.
+- `frontend/src/config/gallery.js` defines ten albums and two video placeholders. The exterior has six sample views and the other albums have three each. All 35 SVGs in `frontend/public/gallery/samples` are local illustrations. Video playback is not implemented. Replace samples with approved media, verify consent, captions and accessibility, and omit empty categories before publication.
+- 341/341 tests passed across 23 files. Lint, build and whitespace checks passed. Vite warned about the 656.05 kB main bundle (188.22 kB gzip). Local browser checks covered desktop and narrow layouts, language switching, albums, media selection and keyboard navigation. Physical devices and live backend workflows remain unverified.
+
+## Session 7 - News design selection
+
+Keep News as the short navigation label. Compare bilingual layouts for official notices, service and technology updates and articles. Use clearly marked local examples only. Confirm copy, dates, images and publication permissions before release. Wait for layout selection and phased approval before integrating.
 
 Branches overview, Lanka and Ramnagar pages and branch filters are deferred pending a decision on shared versus branch-specific information. Never reuse Lanka details for Ramnagar.
 
-Later work includes News, Contact Us, Careers, appointment and staff visual consistency, bilingual accessibility and final responsive and regression checks. Developer-only Git rules continue to apply to future sessions.
+Later work includes Contact Us, Careers, appointment and staff visual consistency, bilingual accessibility and final responsive and regression checks. Developer-only Git rules continue to apply to future sessions.
