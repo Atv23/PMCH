@@ -1,8 +1,8 @@
 # Hospital Appointment Application --- Requirements
 
 > **Document:** `Requirement.md`\
-> **Document version:** 0.9\
-> **Last updated:** 30 December 2026\
+> **Document version:** 0.10\
+> **Last updated:** 31 December 2026\
 > **Status:** Private deployment; public launch pending\
 > **Purpose:** Shared requirements for ChatGPT planning and local Codex implementation.
 
@@ -429,10 +429,13 @@ This section supersedes conflicting network, backup and development-scope decisi
 
 **Change log 0.8 - 30 December 2026:** Interim vendor network and backup decisions, pending hospital risk acceptance, parallel local static frontend scope.
 
-## 20. Frontend refresh decisions (v0.9)
+## 20. Frontend refresh decisions (v0.10)
 
 - Retain the two-tier desktop header with Reception and language selection, Staff Login in navigation only and News as the short label. On phones use exactly five fixed items in order: Branches, Book, raised Home, Specialities and More. The hamburger and More share secondary links.
 - The homepage features a single booking CTA, three speciality cards and a compact Why Choose Us section. Keep Manage Appointment in the shared footer. See [frontend handover](FRONTEND_REFRESH.md) for layout details.
-- Provide a Hindi equivalent for every English user-facing string across the website, including patient and staff workflows. Language switching is planned. Existing scheduling, privacy and authentication contracts remain unchanged.
+- Provide English and Hindi together for all existing and future pages, including patient and staff workflows, validation, errors and accessible labels. Use the shared dictionaries and switch without losing the route, entered data or staff session. Default to English and store only the language preference for this feature. Existing scheduling, privacy and authentication contracts remain unchanged.
+- The common `/about` page shows the hospital introduction, exterior photograph, vision and mission. The remaining information uses expandable sections in order of introduction video, story, historical and inauguration photos, registrations, accreditations and awards. Keep unverified text and media clearly marked for local review only. Omit unsupported sections before publication.
+
+**Change log 0.10 - 31 December 2026:** Approved bilingual switching and the combined About Us design. Future pages include both languages from the start.
 
 **Change log 0.9 - 30 December 2026:** Confirmed shared navigation, homepage, footer and site-wide bilingual scope.

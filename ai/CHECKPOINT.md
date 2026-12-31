@@ -1,6 +1,6 @@
 # PMCH — Current project checkpoint
 
-**Last reviewed:** 30 December 2026
+**Last reviewed:** 31 December 2026
 **Repository:** [Atv23/PMCH](https://github.com/Atv23/PMCH), `main`
 **Local root:** `A:\Projects\PMCH_web`
 **Status:** CP1–5 complete; CP6 historical regression complete (separate documentation closure not independently verified); CP7 closed; CP8 private deployment closed; CP9 in progress, vendor confirmation and public launch pending.
@@ -47,4 +47,4 @@ CP8.1 test restoration commit `a8514b7491ff5288b7b4c235c569cdc420d10d7d`; CP8.2 
 
 Keep Basic Auth and dummy-only policy. Resume conversation Step 2.7 when vendor responds: actual durable import/acknowledgement, reschedule/cancel and reconciliation, resolve stale-read acknowledgement race. Hospital approval of privacy/security/retention/data location/operations, public DB exposure and VPS-only data-loss risk remains outstanding. Rotate potentially exposed credentials; verify account control/renewals, backup failure monitoring, load and remaining CP6-8 verification gaps. No public readiness claim.
 
-Parallel localhost frontend Session 1 completed on main at 442f5c2. Shared layout and homepage verified with 312 frontend tests, lint and build. Local API returned 502, so live workflows remain unverified. See [frontend handover](FRONTEND_REFRESH.md) for outstanding issues and Session 2 (About Us). CP9 remains open and production unchanged.
+Local frontend Sessions 1 and 2 are complete on main. Session 1 (`442f5c2`) added the shared layout and homepage. Session 2 (`06d655e`) added English/Hindi switching and the approved bilingual About Us page at `/about`. On 31 December 2026, 323/323 frontend tests passed across 19 files. Lint and build passed with a bundle-size warning. Session 1 reported a local API 502. Live backend workflows remain unverified. See the [frontend handover](FRONTEND_REFRESH.md) for placeholder content, outstanding checks and Session 3 (Branches overview). CP9 remains open and production unchanged.

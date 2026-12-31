@@ -1,6 +1,6 @@
 # Parallel frontend refresh — design and implementation handover
 
-Session 1 completed locally on 30 December 2026. Next is Session 2, About Us. Work on localhost using main under [AGENTS.md](../AGENTS.md). CP9 remains open. No production deployment.
+Session 2 completed locally on 31 December 2026. Next is Session 3, Branches overview. Work on localhost using main under [AGENTS.md](../AGENTS.md). CP9 remains open. No production deployment.
 
 ## FR1 — agreed direction
 Official PMCCH (Pragya Mother & Child Care Hospital) common website for Lanka and Ramnagar branches. Three specialities: Mother Care, Child Care, Orthopaedics. No promotion of other hospitals. Confirm official names, Hindi branding, logo, tagline, contacts and branch/service details before publication. Existing PMCC abbreviation in frontend needs review against PMCCH. Preserve existing routes `/`, `/appointment`, `/appointment/manage`, `/staff` and all behavior; inspect actual source first. Adding branch/speciality selection to booking is outside scope unless separately approved.
@@ -47,12 +47,22 @@ Implementation 442f5c249b25d0d8c9363b3dfa98bd188b638b8e follows workflow baselin
 
 1. Local settings request returned HTTP 502 with no listener observed on port 8080. Recheck booking, cancellation, rescheduling, availability and staff login/logout with a configured local backend and dummy data. No backend tests or live workflow clearance in this session.
 2. Replace the 360px square hero with an approved high-resolution photo. Verify rights for all supplied icons, especially the watermarked Mother Care image. Verify claims, logo, PMCC/PMCCH title, branch contacts, social and legal links before publication.
-3. Hindi is marked coming soon. Plan translation of all English copy, navigation, errors, validation, patient and staff screens, metadata and accessible labels. Verify Devanagari typography and responsive layout in both languages.
+3. Session 2 activated Hindi. Review translations with the hospital and verify Devanagari rendering on physical devices.
+
+## Session 2 handover - 31 December 2026
+
+Approved local implementation `06d655e0bb02cfcd0df78e5a670a7e3236aec45a`. The developer authorized two local commits for Session 2 only. No push or deployment. The usual developer-only Git rule applies again in Session 3.
+
+- The shared provider in `frontend/src/i18n/` defaults to English and remembers only `pmcch.language` for language selection. Use `useLanguage()` with paired `en.js` and `hi.js` entries for every new page, including accessible labels. Keep identifiers, patient input and API values intact. Desktop and mobile selectors update branding, title and document language. The PMCC title suffix still needs confirmation.
+- The approved A + C design at `/about` combines the introduction and exterior image with side-by-side icon and heading rows for Vision and Mission. Native disclosures cover Introduction Video first, Our Story, Historical & Inauguration Photos, Registrations, Accreditations and Awards & Recognition. The video has no supplied captions. The local gallery has five numbered placeholders, horizontal scrolling, previous/next controls and an enlarged view.
+- Approval covers layout only. Replace all draft copy and media with verified, permitted material before publication. No historical photos currently supplied. Hide unavailable sections for release. Verify permissions, accessibility of the actual media and touch scrolling on physical devices.
+- Closure run in `frontend/`: `npm.cmd test` passed 323/323 across 19 files, `npm.cmd run lint` and `npm.cmd run build` passed. JavaScript 622.10 kB (178.43 kB gzip) exceeded the 500 kB warning threshold. Consider splitting routes as the site grows.
+- Local browser checks covered switching, retained dummy input, responsive layouts, keyboard disclosures, gallery arrows, enlargement and Escape. Automated tests cover booking draft and staff filter preservation. No live backend workflow clearance or production changes.
 
 ## Session sequence
 
 1. Shared layout and homepage (complete locally).
-2. About Us.
+2. About Us and English/Hindi switching (complete locally).
 3. Branches overview.
 4. Lanka.
 5. Ramnagar.
@@ -67,9 +77,9 @@ Implementation 442f5c249b25d0d8c9363b3dfa98bd188b638b8e follows workflow baselin
 14. Contact Us.
 15. Careers.
 16. Appointment and staff visual consistency.
-17. English and Hindi switching and translation review.
+17. Site-wide translation and bilingual accessibility review.
 18. Final integration, accessibility, responsive and regression checks.
 
-## Next session - About Us only
+## Next session - Branches overview only
 
-Read the entry documents, check local status and inspect the shared layout. Obtain the approved ChatGPT desktop/mobile design and verified About Us material listed in FR1.4. Present a short phased plan before edits. Proposed route /about needs agreement. Replace the shared About Us placeholder in DesktopLinks, close the mobile menu on selection and preserve staff logout. Test navigation, active state, keyboard use and mobile clearance. Run the frontend suite, lint and build. Wait for approval between phases. Keep reports concise. The Session 1 commit and push exception does not extend to future sessions.
+Read the entry documents and inspect local status, `DesktopLinks.jsx`, `MobileBar.jsx`, `Header.jsx` and `config/hospital.js`. Agree on the proposed `/branches` route, design and entry points before editing. Present Lanka and Ramnagar from one shared source with English and Hindi labels. No verified Ramnagar contact details are present in the common configuration. Never reuse Lanka information for Ramnagar. Use marked local placeholders for missing content. Reserve branch details for Sessions 4 and 5. Preserve the five mobile items, staff logout guard, appointment workflows and existing anchors. Test both languages, responsive navigation, focus, active states and mobile clearance. Run the frontend suite, lint and build. Wait for approval between phases.
