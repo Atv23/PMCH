@@ -1,6 +1,6 @@
 # Parallel frontend refresh — design and implementation handover
 
-Session 10 approved locally on 31 December 2026. Next is Session 11, Appointment design selection. Work on localhost using main under [AGENTS.md](../AGENTS.md). CP9 remains open. No production deployment.
+Session 11 approved locally on 2 January 2027. See the final section for current verification and outstanding launch checks. Work on localhost using main under [AGENTS.md](../AGENTS.md). CP9 remains open. No production deployment.
 
 ## FR1 — agreed direction
 Official PMCCH (Pragya Mother & Child Care Hospital) common website for Lanka and Ramnagar branches. Three specialities: Mother Care, Child Care, Orthopaedics. No promotion of other hospitals. Confirm official names, Hindi branding, logo, tagline, contacts and branch/service details before publication. Existing PMCC abbreviation in frontend needs review against PMCCH. Preserve existing routes `/`, `/appointment`, `/appointment/manage`, `/staff` and all behavior; inspect actual source first. Adding branch/speciality selection to booking is outside scope unless separately approved.
@@ -128,8 +128,18 @@ Implementation `3b0bf97887561494023e29d678ff8fb51842f1c7`. Two local commits aut
 - Lanka has an address and online booking. Ramnagar directs patients to reception. Both Google Maps links run searches. Replace with verified pins and add approved photos to `frontend/src/config/hospital.js`. Four sample illustrations per branch appear in development only. Obtain Ramnagar address, landmarks, entrances, transport, hours and consultant schedules. Branch filters remain deferred.
 - 357/357 frontend tests in 27 files, lint, build and Git whitespace checks passed. Vite warned about the 677.51 kB main bundle (193.24 kB gzip). Browser checks covered switching branches and Hindi reception text. No backend changes or deployment.
 
-## Session 11 - Appointment design selection
+## Session 11 - Website audit and Psychiatry approved locally, 2 January 2027
 
-Review the current single-page form alongside minor bilingual changes that surface Lanka eligibility earlier and keep Manage Appointment easy to find. Await selection before editing. Preserve the request and confirmation distinction, reception payment guidance, settings, availability, retry, validation, ID handling and management flows. No booking or staff behavior changes.
+Implementation `3e812dec308ea4d79febe6354b42dfc22d197d03`. The developer authorized two local Session 11 commits only. The normal developer-only Git rule resumes after documentation.
 
-Later work includes appointment and staff visual consistency, bilingual accessibility and final responsive and regression checks. Developer-only Git rules continue to apply to future sessions.
+- Retained the approved appointment, management, staff login and dashboard designs. Scheduling, eligibility and staff APIs are unchanged. Improved route loading, translated titles, keyboard navigation, forms and mobile layout. Production pages hide development samples.
+- Updated hospital details, OPD hours, About, social links and doctor profiles in English and Hindi. The approved homepage tagline is “Caring for Every Heartbeat, at Every Stage of Life.” The headline shares Child Care blue in both languages.
+- Added violet Psychiatry at `/specialities/psychiatry`, including the homepage artwork, side-view speciality icon, menus, doctor filter and profile, About, Lanka and Updates. Dr. Vivek Rai offers child psychiatry at Lanka by phone enquiry. No adult service or online eligibility inferred.
+- Both branch guides use supplied pins inside Getting here. Contact Us switches embedded maps and directions. Both Pandeys consult at both centres. Only Lanka accepts online requests for those two doctors. Ramnagar hours require a call. Lanka facilities are separate from OPD.
+- See [contact mail](../docs/contact-mail.md) for the new live opt-in and isolated test recipient. Keep CP9 private and dummy-only. No deployment or hospital mail during this audit.
+
+### Verification and remaining work
+
+- Phase 3 passed 363 frontend tests across 27 files. Both dictionaries matched across 757 keys and interpolation variables. Browser checks covered English and Hindi home and Psychiatry at 320, 390, 768, 901 and 1280 px, plus branch map switching. After the final colour adjustment, lint, build, both homepage tests and browser colour checks passed.
+- Five isolated backend contact tests passed. Disposable database credentials were unavailable for the full backend suite. Live booking, staff workflows and hospital delivery remain unverified.
+- Before public release confirm remaining media permissions, registrations, accreditation, awards, missing doctor details, Ramnagar hours and mailbox handling. Keep CP9 open pending vendor confirmation and explicit release approval. Await the next approved scope.

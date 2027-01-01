@@ -1,6 +1,6 @@
 # PMCH — Current project checkpoint
 
-**Last reviewed:** 31 December 2026
+**Last reviewed:** 2 January 2027
 **Repository:** [Atv23/PMCH](https://github.com/Atv23/PMCH), `main`
 **Local root:** `A:\Projects\PMCH_web`
 **Status:** CP1–5 complete; CP6 historical regression complete (separate documentation closure not independently verified); CP7 closed; CP8 private deployment closed; CP9 in progress, vendor confirmation and public launch pending.
@@ -47,4 +47,4 @@ CP8.1 test restoration commit `a8514b7491ff5288b7b4c235c569cdc420d10d7d`; CP8.2 
 
 Keep Basic Auth and dummy-only policy. Resume conversation Step 2.7 when vendor responds: actual durable import/acknowledgement, reschedule/cancel and reconciliation, resolve stale-read acknowledgement race. Hospital approval of privacy/security/retention/data location/operations, public DB exposure and VPS-only data-loss risk remains outstanding. Rotate potentially exposed credentials; verify account control/renewals, backup failure monitoring, load and remaining CP6-8 verification gaps. No public readiness claim.
 
-Local Sessions 1–10 are approved on main. Branches (3b0bf97) follows Careers (d51c54a), Contact Us (5c41830), Updates (f8961c7), Gallery (21e8f0d), Facilities (70a8f88), Doctors (a9b634f), Specialities (496da2d), About Us (06d655e) and the shared homepage (442f5c2). On 31 December 2026, 357/357 frontend tests across 27 files passed. Lint and build passed with a bundle-size warning. Maps use searches pending verified pins. Branch photos remain development samples. Use loopback SMTP for tests. Hospital delivery and live appointment/staff workflows remain unverified. See the [frontend handover](FRONTEND_REFRESH.md) for Session 11 Appointment design selection. CP9 remains open and production unchanged.
+Local Sessions 1–11 are approved on main. Session 11 (`3e812de`) completed the bilingual website audit and Psychiatry integration after Branches (`3b0bf97`). Appointment and staff designs were retained. Both branches now use supplied map pins. Phase 3 passed 363 frontend tests, lint and build, with 757 matching translation keys. Five isolated backend contact tests passed. Full database integration and live workflows remain unverified. See the [frontend handover](FRONTEND_REFRESH.md) and [mail configuration](../docs/contact-mail.md). CP9 remains open. Production is unchanged.
