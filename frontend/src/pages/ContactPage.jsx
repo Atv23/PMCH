@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { branches, hospital } from "../config/hospital";
+import SocialLinks from "../components/SocialLinks";
+import { branchMap, branches, hospital } from "../config/hospital";
 import { useLanguage } from "../i18n/useLanguage";
 import "./ContactPage.css";
 import ContactForms from "../components/ContactForms";
@@ -22,9 +23,9 @@ const channels = [
 ];
 
 function LocationDetails() {
-  const { t } = useLanguage();
-  const [params] = useSearchParams();
-  const [branch, setBranch] = useState(() => branches.find(item => item.id === params.get("branch")) ?? branches[0]);
+  const { t, language } = useLanguage();
+  const [params, setParams] = useSearchParams();
+  const branch = branches.find(item => item.id === params.get("branch")) ?? branches[0];
   const { address } = branch;
   const [status, setStatus] = useState("");
 
@@ -40,22 +41,19 @@ function LocationDetails() {
   return (
     <section className="contact-location" aria-labelledby="location-heading">
       <div className="contact-map">
-        <svg viewBox="0 0 480 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <rect width="480" height="260" fill="#e6efec" />
-          <path fill="#c7e4cf" d="M0 0H130L90 115L0 92ZM480 160L345 203L389 260H480Z" />
-          <path stroke="#acdbe7" strokeWidth="28" d="M320 -50Q275 140 510 155" fill="none" />
-          <path fill="none" stroke="#fff" strokeWidth="12"
-            d="M-30 223L490 12M140 -10L275 280M-10 45L490 195M58 270L158 -30M372 -10L295 270M-10 120L490 250" />
-          <path fill="#00696b" stroke="#fff" strokeWidth="4" d="M240 160Q176 93 240 76Q304 93 240 160Z" />
-          <circle fill="white" cx="240" cy="106" r="10" />
-        </svg>
-        <small>{t("contact.map")}</small>
+        <iframe
+          title={t(branch.name) + " · Google Maps"}
+          src={`https://www.google.com/maps?cid=${branch.mapCid}&output=embed&hl=${language}`}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          allowFullScreen
+        />
       </div>
       <div className="contact-branch-info">
         <div className="contact-tabs" role="group" aria-label={t("contact.locations")}>
           {branches.map(item => (
             <button key={item.id} aria-pressed={branch.id === item.id}
-              onClick={() => { setBranch(item); setStatus(""); }}>
+              onClick={() => { setParams({ branch: item.id }, { replace: true, preventScrollReset: true, state: { keepScroll: true } }); setStatus(""); }}>
               {t(item.name)}
             </button>
           ))}
@@ -64,11 +62,13 @@ function LocationDetails() {
           <h2 id="location-heading">{t(branch.name)}</h2>
           <p>{address ? t(address) : t("contact.pending")}</p>
         </div>
-        <p className="contact-hours">{t("contact.hours")}</p>
+        <p className="contact-hours">{t(branch.onlineBooking ? hospital.contact.workingHours : "hospital.call")}</p>
+        {!branch.onlineBooking && <p>{t("branch.local")} · <a href={"tel:+91" + branch.telephone.slice(1).replace(/\D/g, "")}>{branch.telephone}</a></p>}
         <div className="contact-actions">
-          <button disabled>{t("contact.directions")}</button>
+          <a href={branchMap(branch)} rel="noopener noreferrer" target="_blank">{t(branch.mapUrl ? "contact.directions" : "branch.search")} ↗</a>
           {address && <button onClick={copyAddress}>{t("contact.copy")}</button>}
         </div>
+        {!branch.mapUrl && <small>{t("branch.pin")}</small>}
         <div role="status">{status && t(status)}</div>
       </div>
     </section>
@@ -92,6 +92,7 @@ export default function ContactPage() {
         ))}
       </div>
       <LocationDetails />
+      <SocialLinks />
       <ContactForms />
       <div className="contact-book">
         <h2>{t("contact.consult")}</h2>

@@ -115,3 +115,4 @@
   .news-join svg { width: 32px; }
   .news-join a { grid-column: 1 / -1; justify-content: center; }
 }
+.news-story .news-copy:only-child { grid-column: 1 / -1; }

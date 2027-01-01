@@ -8,17 +8,17 @@ function Story({ item, onRead }) {
   const { language, t } = useLanguage();
   const key = "news." + item.id;
   const title = t(key + ".title");
-  const date = new Intl.DateTimeFormat(language === "hi" ? "hi-IN" : "en-IN", {
+  const date = item.date && new Intl.DateTimeFormat(language === "hi" ? "hi-IN" : "en-IN", {
     dateStyle: "medium", timeZone: "UTC",
   }).format(new Date(item.date));
 
   return (
     <article className="news-story">
-      <img src={"/gallery/samples/" + item.image + ".svg"} alt="" />
+      {item.image && <img src={"/gallery/samples/" + item.image + ".svg"} alt="" />}
       <div className="news-copy">
         <div className="news-meta">
           <strong data-topic={item.category}>{t("news." + item.category)}</strong>
-          <span>{t("news.sample")} · <time dateTime={item.date}>{date}</time></span>
+          {date && <span>{t("news.sample")} · <time dateTime={item.date}>{date}</time></span>}
         </div>
         <h2 id={onRead ? undefined : "news-dialog-title"}>{title}</h2>
         <p>{t(key + ".intro")}</p>
@@ -28,6 +28,9 @@ function Story({ item, onRead }) {
             {t("news.read")} <span aria-hidden="true">→</span>
           </button>
         ) : <p>{t(key + ".body")}</p>}
+        {!onRead && item.id === "psychiatry" && (
+          <Link className="news-read" to="/specialities/psychiatry">{t("specialities.mentalHealth")} →</Link>
+        )}
       </div>
     </article>
   );
@@ -48,9 +51,9 @@ export default function NewsPage() {
   return (
     <section className="news-page" aria-labelledby="news-heading">
       <h1 id="news-heading">{t("news.title")}</h1>
-      <p className="news-notice">{t("news.notice")}</p>
+      {import.meta.env.DEV && <p className="news-notice">{t("news.notice")}</p>}
       <div className="news-filters" role="group" aria-label={t("news.filters")}>
-        {["all", "notices", "services", "articles"].map(key => (
+        {["all", "notices", "services", "articles"].filter(key => key === "all" || newsItems.some(item => item.category === key)).map(key => (
           <button key={key} aria-pressed={category === key} onClick={() => setCategory(key)}>
             {t("news." + key)}
           </button>

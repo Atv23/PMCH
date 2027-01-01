@@ -13,6 +13,12 @@ export default function GalleryPage() {
   const [index, setIndex] = useState(null);
   const dialog = useRef(null);
   const [params] = useSearchParams();
+  if (!import.meta.env.DEV) return (
+    <section className="gallery-page">
+      <h1>{t("gallery.title")}</h1>
+      <p>{t("gallery.soon")}</p>
+    </section>
+  );
   const album = galleryItems.find(item => item.type === "photo" && item.id === params.get("album"));
   const covers = galleryItems.filter(item =>
     (category === "all" || category === item.category) &&

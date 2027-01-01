@@ -4,12 +4,13 @@
 }
 .care-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(10px, 1.4vw, 24px);
 }
 .mother-care { --tone: #cf0052; --tint: var(--mother-surface); }
-.child-care { --tone: #0076bb; --tint: var(--child-surface); }
+.child-care { --tone: var(--child-blue); --tint: var(--child-surface); }
 .orthopaedics { --tone: #00835c; --tint: var(--ortho-surface); }
+.psychiatry { --tone: #764493; --tint: #f1e0fe; }
 .care-card {
   position: relative;
   isolation: isolate;
@@ -47,7 +48,7 @@
   mask-image: radial-gradient(ellipse 43% 50% at 50% 48%, black 94%, transparent 100%);
 }
 .mother-care .care-icon img, .orthopaedics .care-icon img { transform: scale(1.29); }
-.care-card h2 { font-size: clamp(1rem, 1.72vw, 1.8rem); letter-spacing: -0.04em; margin: 0; }
+.care-card h2 { font-size: clamp(1rem, 1.4vw, 1.8rem); letter-spacing: -0.04em; margin: 0; }
 .care-card p { font-size: clamp(0.8rem, 1.1vw, 1.1rem); margin: 5px 0 0; line-height: 1.35; font-weight: 500; }
 .care-arrow {
   width: clamp(30px, 2.6vw, 42px);
@@ -68,6 +69,14 @@
   .care-card:hover { transform: translateY(-4px); }
   .care-card:hover .care-arrow { transform: translateX(3px); }
 }
+@media (max-width: 1160px) {
+  .care-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .care-icon { max-width: 78px; }
+}
+@media (min-width: 1161px) and (max-width: 1440px) {
+  .care-card { padding: 12px; gap: 3%; }
+  .care-icon { width: 21%; }
+}
 @media (max-width: 960px) {
   .care-arrow { display: none; }
 }
@@ -75,7 +84,7 @@
   .care-sections { background: linear-gradient(white, #eefbff); padding-block: 0 16px; }
   .care-grid { width: calc(100% - 24px); gap: 6px; }
   .care-card { flex-direction: column; justify-content: center; gap: 5px; min-height: 104px; padding: 8px 0; border-width: 2px; }
-  .care-card h2 { font-size: clamp(0.65rem, 3.2vw, 1rem); text-align: center; }
+  .care-card h2 { font-size: clamp(0.72rem, 3.4vw, 1rem); text-align: center; overflow-wrap: anywhere; }
   .care-card p { display: none; }
   .care-icon { width: 46%; max-width: 64px; }
 }

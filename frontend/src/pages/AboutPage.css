@@ -219,3 +219,4 @@
   .about-grid { grid-template-columns: 1fr; gap: 18px; }
   .about-hero .about-media { min-height: 174px; border-radius: 54px 16px; }
 }
+.about-exterior { width: 100%; border-radius: 20px; object-fit: cover; aspect-ratio: 4 / 3; }

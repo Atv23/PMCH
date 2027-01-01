@@ -5,7 +5,7 @@ import { it, expect } from "vitest";
 import Footer from "../components/Footer";
 import HomePage from "./HomePage";
 
-it("offers a single booking action and three speciality cards", () => {
+it("offers a single booking action and four speciality cards", () => {
   render(<MemoryRouter><HomePage /></MemoryRouter>);
   expect(screen.getByRole("link", { name: "Book Appointment" })).toHaveAttribute("href", "/appointment");
   expect(screen.queryByText(/Manage Appointment/)).toBeNull();
@@ -13,7 +13,7 @@ it("offers a single booking action and three speciality cards", () => {
   expect(within(highlights).getAllByRole("heading", { level: 3 })).toHaveLength(6);
   const section = screen.getByRole("region", { name: "Specialities" });
   expect(within(section).getAllByRole("link").map(link => link.pathname))
-    .toEqual(["/specialities/mother-care", "/specialities/child-care", "/specialities/orthopaedics"]);
+    .toEqual(["/specialities/mother-care", "/specialities/child-care", "/specialities/orthopaedics", "/specialities/psychiatry"]);
 });
 
 it("opens speciality information and retains the contact destination", async () => {

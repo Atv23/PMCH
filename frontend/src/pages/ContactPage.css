@@ -34,16 +34,7 @@
   overflow: hidden;
 }
 .contact-map { display: grid; place-items: center; position: relative; min-height: 230px; }
-.contact-map svg { position: absolute; height: 100%; width: 100%; inset: 0; }
-.contact-map small {
-  position: absolute;
-  bottom: 10px;
-  background: white;
-  color: #516a76;
-  padding: 4px 10px;
-  border-radius: 12px;
-  font-size: 13px;
-}
+.contact-map iframe { position: absolute; height: 100%; width: 100%; inset: 0; border: 0; }
 .contact-branch-info { padding: 24px; }
 .contact-tabs { display: flex; gap: 6px; margin-bottom: 20px; padding: 4px; border-radius: 15px; background: #ecf5f4; }
 .contact-page button {
@@ -79,11 +70,11 @@
   .contact-channels { grid-template-columns: 1fr 1fr; }
   .contact-channels a:last-child { grid-column: 1 / -1; }
   .contact-location { grid-template-columns: 1fr; }
-  .contact-map { min-height: 195px; }
+  .contact-map { min-height: 245px; }
 }
 @media (max-width: 620px) {
   .contact-channels { grid-template-columns: 1fr; gap: 9px; margin: 14px 0; }
   .contact-channels a { padding: 12px 15px; font-size: 14px; }
-  .contact-map { min-height: 156px; }
+  .contact-map { min-height: 245px; }
   .contact-branch-info, .contact-book { padding: 17px; }
 }

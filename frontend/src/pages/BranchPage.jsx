@@ -1,12 +1,14 @@
 import { Link, NavLink } from "react-router-dom";
 import { useRef, useState } from "react";
-import { branches, hospital } from "../config/hospital";
+import { doctors } from "../config/specialists";
+import { branchMap, branches, hospital } from "../config/hospital";
 import { useLanguage } from "../i18n/useLanguage";
 import "./BranchPage.css";
 
 const icons = {
   reception: "M6 3H3Q2 20 21 21V16L16 14L14 16Q10 14 8 10L10 8L8 3Z",
   directions: "M12 22Q-3 8 8 3Q12 1 16 3Q27 8 12 22ZM15 10a3 3 0 1 1-6 0a3 3 0 1 1 6 0",
+  amenities: "M3 21V4H21V21M1 21H23M9 21V15H15V21M9 9H15M12 6V12",
   opd: "M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M12 6v6l4 2",
 };
 
@@ -51,8 +53,8 @@ export default function BranchPage({ branch }) {
   const { t } = useLanguage();
   const { phone, email } = hospital.contact;
   const call = "tel:+91" + phone;
-  const query = hospital.name + ", " + (branch.address || branch.name + ", Varanasi, Uttar Pradesh");
-  const map = branch.mapUrl || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(query);
+  const map = branchMap(branch);
+  const local = "tel:+91" + branch.telephone.slice(1).replace(/\D/g, "");
   const photos = import.meta.env.DEV && !branch.photos.length
     ? branch.samples.map(id => "/gallery/samples/" + id + ".svg") : branch.photos;
   return (
@@ -67,21 +69,14 @@ export default function BranchPage({ branch }) {
           <p>{t(branch.address || "contact.pending")}</p>
           {branch.onlineBooking
             ? <Link to="/appointment">{t("branch.book")} →</Link>
-            : <a href={call}>{t("branch.ask")} →</a>}
+            : <a href={local}>{t("branch.ask")} →</a>}
         </div>
         {photos.length > 0 && <figure>
           <img src={photos[0]} alt={t("gallery.exterior")} />
           {!branch.photos.length && <figcaption>{t("branch.sample")}</figcaption>}
         </figure>}
       </header>
-      <div className="branch-map">
-        <a href={map} target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons.directions} /></svg>
-          {t(branch.mapUrl ? "contact.directions" : "branch.search")} ↗
-        </a>
-        {!branch.mapUrl && <small>{t("branch.pin")}</small>}
-      </div>
-      {Object.entries(icons).map(([key, path]) => (
+      {Object.entries(icons).filter(([key]) => key !== "amenities" || branch.id === "lanka").map(([key, path]) => (
         <details key={key} open={key === "reception"}>
           <summary>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg>
@@ -89,12 +84,21 @@ export default function BranchPage({ branch }) {
           </summary>
           {key === "reception" && <>
             <p>{t("branch.shared")} · <a href={call}>+91 {phone}</a></p>
+            <p>{t("branch.local")} · <a href={local}>{branch.telephone}</a></p>
             <p>{t("contact.email")} · <a href={"mailto:" + email}>{email}</a></p>
             <p>{t(branch.onlineBooking ? "branch.online" : "branch.confirm")}</p>
           </>}
-          {key === "directions" && <p>{t("branch.travel")}</p>}
+          {key === "directions" && (
+            <p><a href={map} target="_blank" rel="noopener noreferrer">
+              {t("contact.map")} ↗
+            </a></p>
+          )}
+          {key === "amenities" && <p>{t("hospital.services")}</p>}
           {key === "opd" && <>
-            <p>{t("branch.schedule")}</p>
+            <p><strong>{t(branch.onlineBooking ? hospital.contact.workingHours : "hospital.call")}</strong></p>
+            <p>{doctors.filter(doctor => branch.id === "lanka" || doctor.ramnagar)
+              .map(doctor => t(doctor.name)).join(" · ")}</p>
+            {branch.id === "lanka" && <p>{t("hospital.teams")}</p>}
             <p><Link to="/doctors">{t("Doctors")} →</Link> · <Link to="/specialities">{t("Specialities")} →</Link></p>
           </>}
         </details>

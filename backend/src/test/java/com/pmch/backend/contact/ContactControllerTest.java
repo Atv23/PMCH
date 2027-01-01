@@ -66,7 +66,8 @@ class ContactControllerTest {
                 .withProperty("contact.mail.enabled", "true")
                 .withProperty("contact.mail.host", "127.0.0.1")
                 .withProperty("contact.mail.from", "sender@example.invalid")
-                .withProperty("contact.mail.to", "inbox@example.invalid")
+                .withProperty("contact.mail.to", "hospital@example.invalid")
+                .withProperty("contact.mail.test-to", "inbox@example.invalid")
                 .withProperty("contact.mail.username", "dummy")
                 .withProperty("contact.mail.password", "dummy");
         var mailer = new ContactMailer(env);
@@ -114,6 +115,21 @@ class ContactControllerTest {
             }
         }
         send(api, FEEDBACK, 502);
+    }
+
+    @Test
+    void requiresExplicitLiveModeForHospitalDelivery() throws Exception {
+        var env = new MockEnvironment().withProperty("contact.mail.enabled", "true")
+                .withProperty("contact.mail.to", "hospital@example.invalid");
+        send(api(new ContactMailer(env)), ENQUIRY, 503);
+        env.setProperty("contact.mail.test-to", "hospital@example.invalid");
+        send(api(new ContactMailer(env)), FEEDBACK, 503);
+        env.setProperty("contact.mail.live", "true");
+        env.setProperty("contact.mail.from", "sender@example.invalid");
+        env.setProperty("contact.mail.host", "127.0.0.1");
+        env.setProperty("contact.mail.username", "dummy");
+        env.setProperty("contact.mail.password", "dummy");
+        assertEquals("hospital@example.invalid", ReflectionTestUtils.getField(new ContactMailer(env), "to"));
     }
 
     private static MockMultipartHttpServletRequestBuilder application(String role, byte[] cv) {

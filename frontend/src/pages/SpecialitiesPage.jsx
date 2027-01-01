@@ -1,4 +1,6 @@
+import { brainPath } from "../config/brainIcon";
 import { useState } from "react";
+import { hospital } from "../config/hospital";
 import Specialists from "../components/Specialists";
 import { Link, useLocation } from "react-router-dom";
 import { infertility, specialities } from "../config/specialities";
@@ -8,6 +10,7 @@ import "./SpecialitiesPage.css";
 const icons = {
   "mother-care": "M18 31C-11 11 10-2 18 10C26-2 47 11 18 31Z M18 16v9m-4.5-4.5h9",
   "child-care": "M5 18a13 13 0 1 0 26 0a13 13 0 1 0-26 0M18 5q7 5 0 7M12 17h1m10 0h1m-10 5q4 5 8 0",
+  psychiatry: brainPath,
   orthopaedics: "M6 10a4 4 0 1 1 6-5a4 4 0 1 1 4 6l9 9a4 4 0 1 1 6 5a4 4 0 1 1-6 6a4 4 0 1 1-5-6l-9-9a4 4 0 1 1-5-6Z",
 };
 
@@ -44,7 +47,7 @@ function Flower({ id }) {
   );
 }
 
-function VisitGuide() {
+function VisitGuide({ psychiatry }) {
   const { t } = useLanguage();
   const [step, setStep] = useState("first");
   return (
@@ -60,7 +63,7 @@ function VisitGuide() {
       </div>
       <div className="visit-answer" id="visit-answer" aria-live="polite">
         <strong>{t("specialities.ask")}</strong>
-        <p>{t("specialities." + step + "Text")}</p>
+        <p>{t("specialities." + (psychiatry ? "psychiatry." : "") + step + "Text")}</p>
         {step === "next" && <Link to="/contact">{t("Contact Us")} →</Link>}
       </div>
     </section>
@@ -126,8 +129,12 @@ export default function SpecialitiesPage() {
             </section>
           ))}
         </div>
-        <p className="speciality-location">{label("location")} <Link to="/contact">{t("Contact Us")}</Link></p>
-        <VisitGuide key={pathname} />
+        <p className="speciality-location">
+          {id === "psychiatry" ? (
+            <a href={"tel:+91" + hospital.contact.phone}>{t("fac.call")} · +91 {hospital.contact.phone}</a>
+          ) : <>{label("location")} <Link to="/contact">{t("Contact Us")}</Link></>}
+        </p>
+        <VisitGuide key={pathname} psychiatry={id === "psychiatry"} />
         <Specialists key={topic || id} speciality={topic || id} />
       </div>
     </article>

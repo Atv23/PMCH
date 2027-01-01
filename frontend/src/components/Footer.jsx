@@ -1,6 +1,7 @@
 import { useLanguage } from "../i18n/useLanguage";
 import { Link } from "react-router-dom";
 import { hospital } from "../config/hospital";
+import SocialLinks from "./SocialLinks";
 import "./Footer.css";
 
 function ContactLine({ path, children }) {
@@ -56,6 +57,7 @@ export default function Footer() {
           <ContactLine path="M3 5h18v14H3ZM3 6l9 7 9-7">
             <a href={`mailto:${contact.email}`}>{contact.email}</a>
           </ContactLine>
+          <SocialLinks />
         </section>
       </div>
       <div className="brand-container footer-base">

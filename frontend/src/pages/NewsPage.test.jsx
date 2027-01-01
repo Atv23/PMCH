@@ -41,5 +41,5 @@ it("opens the selected story and returns to the filtered list", async () => {
   expect(story.getByText(/Check when samples/)).toBeVisible();
   await user.click(story.getByRole("button", { name: "Close" }));
   expect(screen.queryByRole("dialog")).toBeNull();
-  expect(screen.getAllByRole("article")).toHaveLength(2);
+  expect(screen.getAllByRole("article")).toHaveLength(3);
 });

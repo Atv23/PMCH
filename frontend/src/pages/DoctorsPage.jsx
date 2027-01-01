@@ -1,7 +1,10 @@
 import { useRef, useState } from "react";
 import SpecialistAvatar from "../components/SpecialistAvatar";
-import { specialistPlaceholders } from "../config/specialists";
+import { doctors, matchesSpeciality } from "../config/specialists";
 import { useLanguage } from "../i18n/useLanguage";
+import { translate } from "../i18n/translations";
+import { Link, useSearchParams } from "react-router-dom";
+import { hospital } from "../config/hospital";
 import "./DoctorsPage.css";
 
 const filters = [
@@ -10,20 +13,23 @@ const filters = [
   ["infertility", "specialities.fertility"],
   ["child-care", "Child Care"],
   ["orthopaedics", "Orthopaedics"],
+  ["surgery", "directory.surgery"],
+  ["psychiatry", "specialities.psychiatry"],
 ];
 
-function Details({ fields }) {
+function Details({ doctor, profile = false }) {
   const { t } = useLanguage();
-  return (
-    <dl>
-      {fields.map(key => (
-        <div key={key}>
-          <dt>{t(key)}</dt>
-          <dd>{t("specialists.pending")}</dd>
-        </div>
-      ))}
-    </dl>
-  );
+  const rows = [
+    ["specialists.qualifications", doctor.qualification && t(doctor.name + ".qual")],
+    ["directory.centre", t(doctor.centre)],
+    ["directory.registration", profile && doctor.registration],
+    ["directory.expertise", profile && doctor.focus && t(doctor.name + ".focus")],
+    ["specialists.experience", profile && doctor.experience && t(doctor.name + ".experience")],
+    ["directory.hours", profile && (doctor.ramnagar ? t("directory.bothHours", { hours: t("hospital.opd") }) : t("directory.call"))],
+  ];
+  return <dl>{rows.filter(([, value]) => value).map(([label, value]) => (
+    <div key={label}><dt>{t(label)}</dt><dd>{value}</dd></div>
+  ))}</dl>;
 }
 
 function DoctorCard({ doctor, name }) {
@@ -33,7 +39,6 @@ function DoctorCard({ doctor, name }) {
   const title = "profile-" + doctor.id;
   const portrait = (
     <div className="doctor-portrait">
-      <small>{t("specialists.placeholder")}</small>
       <SpecialistAvatar />
     </div>
   );
@@ -44,7 +49,7 @@ function DoctorCard({ doctor, name }) {
       <div className="doctor-info">
         <h2>{name}</h2>
         <strong>{t(doctor.field)}</strong>
-        <Details fields={["specialists.qualifications", "directory.centre"]} />
+        <Details doctor={doctor} />
         <button className="doctor-open" aria-haspopup="dialog"
           aria-label={t("specialists.profile") + " · " + name}
           onClick={() => { setOpen(true); dialog.current.showModal(); }}>
@@ -63,11 +68,13 @@ function DoctorCard({ doctor, name }) {
           <div className="doctor-info">
             <h2 id={title}>{name}</h2>
             <strong>{t(doctor.field)}</strong>
-            <Details fields={["specialists.qualifications", "specialists.experience",
-              "directory.expertise", "directory.languages", "directory.awards"]} />
-            <h3>{t("directory.visit")}</h3>
-            <Details fields={["directory.centre", "directory.hours"]} />
-            <button disabled>{t("Book Appointment")}</button>
+            <Details doctor={doctor} profile />
+            {doctor.page === "psychiatry" && (
+              <p><Link to="/specialities/psychiatry">{t("specialities.mentalHealth")} →</Link></p>
+            )}
+            {doctor.online
+              ? <Link className="brand-cta" to="/appointment">{t("Book Appointment")}</Link>
+              : <a className="brand-cta" href={"tel:+91" + hospital.contact.phone}>{t("branch.ask")}</a>}
           </div>
         </>}
       </dialog>
@@ -78,14 +85,17 @@ function DoctorCard({ doctor, name }) {
 export default function DoctorsPage() {
   const { t } = useLanguage();
   const [filter, setFilter] = useState("");
-  const [search, setSearch] = useState("");
+  const [params] = useSearchParams();
+  const [search, setSearch] = useState(() => {
+    const doctor = doctors.find(item => item.id === params.get("doctor"));
+    return doctor ? t(doctor.name) : "";
+  });
   const query = search.trim().toLowerCase();
-  const results = specialistPlaceholders.map((doctor, index) => ({
-    doctor, name: t("specialists.name", { number: String(index + 1).padStart(2, "0") }),
-  })).filter(({ doctor, name }) =>
-    (!filter || filter === doctor.page) &&
-    [name, t(doctor.field)].some(value => value.toLowerCase().includes(query))
-  );
+  const results = doctors.filter(doctor => matchesSpeciality(doctor, filter) &&
+    ["en", "hi"].some(lang => [doctor.name, doctor.field,
+      filters.find(([page]) => page === doctor.page)?.[1],
+      doctor.focus && doctor.name + ".focus"].filter(Boolean)
+      .some(key => translate(lang, key).toLowerCase().includes(query))));
 
   return (
     <section className="directory" aria-labelledby="directory-title">
@@ -107,7 +117,7 @@ export default function DoctorsPage() {
         <button onClick={() => { setSearch(""); setFilter(""); }}>{t("directory.reset")}</button>
       )}
       <div className="doctor-grid">
-        {results.map(({ doctor, name }) => <DoctorCard key={doctor.id} doctor={doctor} name={name} />)}
+        {results.map(doctor => <DoctorCard key={doctor.id} doctor={doctor} name={t(doctor.name)} />)}
       </div>
     </section>
   );

@@ -1,39 +1,35 @@
 import SpecialistAvatar from "./SpecialistAvatar";
-import { specialistPlaceholders } from "../config/specialists";
+import { Link } from "react-router-dom";
+import { doctors, matchesSpeciality } from "../config/specialists";
 import { useLanguage } from "../i18n/useLanguage";
 import "./Specialists.css";
 
 export default function Specialists({ speciality }) {
   const { t } = useLanguage();
-  const slots = specialistPlaceholders.filter(slot => slot.page === speciality);
+  const slots = doctors.filter(doctor => matchesSpeciality(doctor, speciality));
   if (!slots.length) return null;
 
   return (
     <section className="specialists" aria-labelledby="specialists-heading">
       <h2 id="specialists-heading">{t("specialists.heading")}</h2>
-      <p>{t("specialists.notice")}</p>
+      <p>{t(speciality === "psychiatry" ? "specialities.raiNotice" : "specialists.notice")}</p>
       <ul className="specialist-list" tabIndex={0} aria-labelledby="specialists-heading">
-        {slots.map(({ id, field }, index) => (
+        {slots.map(({ id, field, name, qualification, online, centre }) => (
           <li key={id}>
             <div className="specialist-identity">
               <SpecialistAvatar />
               <div>
-                <small>{t("specialists.placeholder")}</small>
-                <h3>{t("specialists.name", { number: index + 1 })}</h3>
+                <h3>{t(name)}</h3>
                 <span>{t(field)}</span>
               </div>
             </div>
             <dl>
-              {["specialists.qualifications", "directory.centre"].map(key => (
-                <div key={key}>
-                  <dt>{t(key)}</dt>
-                  <dd>{t("specialists.pending")}</dd>
-                </div>
-              ))}
+              {qualification && <div><dt>{t("specialists.qualifications")}</dt><dd>{t(name + ".qual")}</dd></div>}
+              <div><dt>{t("directory.centre")}</dt><dd>{t(centre)}</dd></div>
             </dl>
             <div className="specialist-actions">
-              <button type="button" disabled>{t("specialists.profile")}</button>
-              <button type="button" disabled>{t("Book Appointment")}</button>
+              <Link to={"/doctors?doctor=" + id}>{t("specialists.profile")}</Link>
+              {online && <Link to="/appointment">{t("Book Appointment")}</Link>}
             </div>
           </li>
         ))}

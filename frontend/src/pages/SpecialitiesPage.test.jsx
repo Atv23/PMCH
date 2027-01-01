@@ -17,21 +17,18 @@ function page(path, language = "en") {
 }
 
 it.each([
-  ["mother-care", "Gynaecology", 2],
-  ["mother-care/infertility", "Infertility treatment", 2],
-  ["child-care", "Paediatrics", 3],
-  ["orthopaedics", "Joint replacement", 2],
-])("shows only sample specialist profiles for %s", (id, field, count) => {
+  ["mother-care", "Dr. Pragya Pandey", 1],
+  ["mother-care/infertility", "Dr. Pragya Pandey", 1],
+  ["child-care", "Dr. Madhukar Pandey", 2],
+  ["orthopaedics", "Dr. Amit Jaiswal", 2],
+])("shows confirmed specialists for %s", (id, name, count) => {
   const path = "/specialities/" + id;
   const { rerender } = render(page(path));
   const section = within(screen.getByRole("region", { name: "Meet Your Specialists" }));
-  expect(section.getAllByText("Placeholder")).toHaveLength(count);
-  expect(section.getAllByText(field).length).toBeGreaterThan(0);
-  expect(section.getAllByRole("button")).toHaveLength(2 * count);
-  for (const action of section.getAllByRole("button")) expect(action).toBeDisabled();
+  expect(section.getByText(name)).toBeVisible();
+  expect(section.getAllByText("View Profile")).toHaveLength(count);
+  expect(section.queryAllByText("Book Appointment")).toHaveLength(id === "orthopaedics" ? 0 : 1);
   rerender(page(path, "hi"));
-  expect(section.getByText("विशेषज्ञ 1")).toBeVisible();
-  expect(section.getAllByText("नमूना प्रोफ़ाइल")).toHaveLength(count);
   expect(section.getAllByText("प्रोफ़ाइल देखें")).toHaveLength(count);
 });
 
@@ -75,6 +72,27 @@ it.each(["mother-care", "child-care", "orthopaedics", "mother-care/infertility"]
     rerender(page(path, "hi"));
     expect(screen.getByRole("button", { name: "अगला कदम" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("link", { name: /संपर्क करें →/ })).toHaveAttribute("href", "/contact");
-    expect(container.textContent).not.toMatch(/specialities\.|[A-Za-z]{3}/);
+    expect(container.textContent.replaceAll('VELYS', '')).not.toMatch(/specialities\.|[A-Za-z]{3}/);
   },
 );
+
+it.each(["en", "hi"])("offers psychiatry by phone at Lanka in %s", async language => {
+  const user = userEvent.setup();
+  const t = key => translate(language, key);
+  const { container } = render(page("/specialities/psychiatry", language));
+  expect(screen.getByText(t("doctor.rai"))).toBeVisible();
+  expect(screen.getByRole("link", { current: true })).toHaveAttribute("href", "/specialities/psychiatry");
+  expect(container.querySelector('a[href="tel:+918808572123"]')).toBeVisible();
+  expect(container.querySelector('a[href="/appointment"]')).toBeNull();
+  await user.click(screen.getByRole("button", { name: t("specialities.options") }));
+  expect(screen.getByText(t("specialities.psychiatry.optionsText"))).toBeVisible();
+  expect(container.textContent).not.toContain("specialities.");
+});
+
+it("draws a distinct icon for each speciality tab", () => {
+  const { container } = render(page("/specialities"));
+  const paths = Array.from(container.querySelectorAll(".speciality-tabs svg path"), el => el.getAttribute("d"));
+  expect(paths).toHaveLength(4);
+  for (const path of paths) expect(path).toMatch(/^M/);
+  expect(new Set(paths).size).toBe(4);
+});

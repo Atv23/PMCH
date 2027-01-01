@@ -45,6 +45,7 @@
 }
 .doctor-grid article { --tint: #fce7ef; --tone: #963d65; display: flex; flex-direction: column; }
 .doctor-grid [data-group="child-care"] { --tint: #e3f2ff; --tone: #175b95; }
+.doctor-grid [data-group="psychiatry"] { --tint: #f1e0fe; --tone: #764493; }
 .doctor-grid [data-group="orthopaedics"] { --tint: #def7ef; --tone: #00665d; }
 .doctor-grid [data-group="infertility"] { --tint: #f1e7fc; --tone: #704396; }
 .doctor-portrait {

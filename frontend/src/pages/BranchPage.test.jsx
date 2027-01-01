@@ -18,8 +18,13 @@ it.each(["en", "hi"])("keeps addresses and booking branch-specific in %s", langu
       </MemoryRouter>
     );
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(t(branch.name));
-    const map = screen.getByRole("link", { name: new RegExp(t("branch.search")) });
-    expect(new URL(map.href).searchParams.get("query")).toContain(branch.name);
+    expect(screen.getByText(t("branch.opd")).closest("details")).toHaveTextContent(t("doctor.madhukar"));
+    expect(screen.getByText(t("branch.opd")).closest("details")).toHaveTextContent(t("doctor.pragya"));
+    expect(screen.getByText(t("branch.opd")).closest("details")).not.toHaveTextContent(t("hospital.services"));
+    const directions = screen.getByText(t("branch.directions")).closest("details");
+    const map = directions.querySelector("a");
+    expect(map).toHaveAttribute("href", branch.mapUrl);
+    expect(screen.queryByText(t("branch.pin"))).toBeNull();
     expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(t(branch.name));
     expect(screen.getByRole("link", { name: t(branch.name) })).toHaveAttribute("aria-current", "page");
     expect(screen.getByText(t("branch.sample"))).toBeVisible();
@@ -33,8 +38,8 @@ it.each(["en", "hi"])("keeps addresses and booking branch-specific in %s", langu
     } else {
       expect(booking).toBeNull();
       expect(address).toBeNull();
-      expect(screen.getByText(t("contact.pending"))).toBeVisible();
-      expect(document.querySelector("header a")).toHaveAttribute("href", "tel:+91" + hospital.contact.phone);
+      expect(screen.getByText(t(branch.address))).toBeVisible();
+      expect(document.querySelector("header a")).toHaveAttribute("href", "tel:+915422669222");
     }
     unmount();
   }

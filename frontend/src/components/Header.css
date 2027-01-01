@@ -459,8 +459,8 @@
 
 @media (min-width: 901px) and (max-width: 1050px) {
   .site-header .main-nav { width: calc(100% - 20px); }
-  .main-nav > a, .desktop-links > button, .nav-group > button {
-    padding-inline: 5px;
+  .site-header .main-nav > a, .site-header .desktop-links > a, .site-header .nav-group > button {
+    padding-inline: 4px;
   }
   .main-nav .staff-login-nav-button { padding-inline: 8px; }
 }

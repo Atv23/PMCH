@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { normalizePhone, validPhone } from "../config/phone";
 import { hospital } from "../config/hospital";
 import { useLanguage } from "../i18n/useLanguage";
 import "./CareersPage.css";
@@ -10,6 +11,8 @@ function JobApplications({ showSamples }) {
   const { t } = useLanguage();
   const [job, setJob] = useState(null);
   const application = useRef(null);
+  const fileInput = useRef(null);
+  const [filename, setFilename] = useState("");
   const [draft, setDraft] = useState(null);
   const [status, setStatus] = useState("");
   const sending = status === "messageForm.sending";
@@ -20,8 +23,8 @@ function JobApplications({ showSamples }) {
     setDraft(null);
     setJob(id);
     requestAnimationFrame(() => {
-      application.current?.scrollIntoView?.({ block: "center" });
-      application.current?.querySelector("input:not([readonly])")?.focus({ preventScroll: true });
+      application.current?.scrollIntoView?.({ block: "start" });
+      application.current?.querySelector("input:not([readonly]):not([hidden])")?.focus({ preventScroll: true });
     });
   }
 
@@ -29,6 +32,13 @@ function JobApplications({ showSamples }) {
     event.preventDefault();
     if (sending) return;
     const data = new FormData(event.currentTarget);
+    const invalid = ["role", "name", "phone"].find(field => field === "phone"
+      ? !validPhone(data.get(field)) : !data.get(field).trim());
+    if (invalid) {
+      setStatus("careers.required");
+      event.currentTarget.elements.namedItem(invalid).focus();
+      return;
+    }
     const cv = event.currentTarget.elements.namedItem("cv").files[0];
     if (cv && (cv.type !== "application/pdf" || !cv.size || cv.size > 1048576)) {
       setStatus("careers.badFile");
@@ -38,7 +48,7 @@ function JobApplications({ showSamples }) {
     setDraft({
       role: data.get("role").trim(),
       name: data.get("name").trim(),
-      phone: data.get("phone"),
+      phone: normalizePhone(data.get("phone")).replace(/^\+/, ""),
       skills: data.get("skills").trim(),
       website: data.get("website"),
       cv,
@@ -60,6 +70,7 @@ function JobApplications({ showSamples }) {
       if (response.status === 204) {
         application.current.querySelector("form").reset();
         setDraft(null);
+        setFilename("");
         setStatus("careers.sent");
       } else {
         const errors = { 400: "careers.invalid", 413: "careers.badFile", 429: "messageForm.busy", 503: "messageForm.unavailable" };
@@ -90,7 +101,7 @@ function JobApplications({ showSamples }) {
       {job && <section ref={application} className="career-interest">
       <h2>{t("careers.application")}</h2>
       <p>{t("careers.delivery")}</p>
-      <form onSubmit={preview} onChange={() => { setDraft(null); setStatus(""); }} autoComplete="off">
+      <form noValidate onSubmit={preview} onChange={() => { setDraft(null); setStatus(""); }} autoComplete="off">
         <fieldset disabled={sending}>
         <input name="website" hidden tabIndex={-1} />
         <label>{t("careers.role")}
@@ -101,11 +112,22 @@ function JobApplications({ showSamples }) {
           <input name="name" required pattern=".*\S.*" maxLength={100} />
         </label>
         <label>{t("messageForm.phone")}
-          <input name="phone" type="tel" required pattern="[0-9]{7,15}" placeholder="0000000000" />
+          <input name="phone" type="tel" required maxLength={24} />
         </label>
-        <label>{t("careers.cv")}
-          <input name="cv" type="file" accept=".pdf,application/pdf" />
-        </label>
+        <div className="cv-picker">
+          <label>
+            {t("careers.cv")}
+            <input ref={fileInput} name="cv" type="file" accept=".pdf,application/pdf"
+              onChange={event => setFilename(event.target.files[0]?.name || "")} />
+            <span aria-hidden="true">{filename || t("careers.choose")}</span>
+          </label>
+          {filename && <button type="button" onClick={() => {
+            fileInput.current.value = "";
+            setFilename("");
+            setDraft(null);
+            setStatus("");
+          }}>{t("careers.remove")}</button>}
+        </div>
         <label>{t("careers.skills")}
           <textarea name="skills" maxLength={600} rows={3} />
         </label>

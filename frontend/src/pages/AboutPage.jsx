@@ -105,10 +105,9 @@ export default function AboutPage() {
             <p className="about-branches">{t("Lanka")} · {t("Ramnagar")}</p>
             <h1 className="brand-title">{t("navigation.about")}</h1>
             <p className="about-name">{t(hospital.name)}</p>
-            <small className="about-placeholder">{t("about.placeholder")}</small>
             <p>{t("about.intro")}</p>
           </div>
-          <MediaPlaceholder label={t("about.exterior")} />
+          <img className="about-exterior" src="/home/hero.jpg" alt={t("Hospital entrance")} />
         </div>
       </div>
       <div className="about-wrap">
@@ -124,14 +123,13 @@ export default function AboutPage() {
                 </svg>
                 {t("about." + key)}
               </h2>
-              <small className="about-placeholder">{t("about.placeholder")}</small>
               <p>{t("about." + key + ".text")}</p>
             </section>
           ))}
         </div>
         <section className="about-details">
           <h2>{t("about.more")}</h2>
-          {sections.map(key => (
+          {sections.filter(key => import.meta.env.DEV || key === "story").map(key => (
             <details key={key}>
               <summary>
                 {t("about." + key)}
@@ -141,7 +139,7 @@ export default function AboutPage() {
                 <MediaPlaceholder label={t("about.video.text")} video />
               ) : (
                 <div className="about-answer">
-                  <small className="about-placeholder">{t("about.placeholder")}</small>
+                  {key !== "story" && <small className="about-placeholder">{t("about.placeholder")}</small>}
                   <p>{t("about." + key + ".text")}</p>
                 </div>
               )}

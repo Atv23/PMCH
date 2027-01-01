@@ -1,4 +1,3 @@
-import { hospital } from "../config/hospital";
 import { useEffect, useMemo, useState } from "react";
 import { LanguageContext } from "./useLanguage";
 import { isLanguage, translate } from "./translations";
@@ -18,7 +17,6 @@ export function LanguageProvider({ children }) {
   const [language, updateLanguage] = useState(initialLanguage);
   useEffect(() => {
     document.documentElement.lang = language;
-    document.title = translate(language, hospital.name) + " | " + hospital.abbreviation;
   }, [language]);
 
   const value = useMemo(() => ({

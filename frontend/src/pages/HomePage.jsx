@@ -2,6 +2,7 @@ import { useLanguage } from "../i18n/useLanguage";
 import { Link } from "react-router-dom";
 import CareSections from "../components/CareSections";
 import HospitalHighlights from "../components/HospitalHighlights";
+import { hospital } from "../config/hospital";
 import "./HomePage.css";
 
 export default function HomePage() {
@@ -34,7 +35,7 @@ export default function HomePage() {
           <svg className="hero-flourish" viewBox="0 0 190 12" aria-hidden="true">
             <path fill="currentColor" d="M0 10Q104 -8 190 6Q131 2 41 11Q10 14 0 10" />
           </svg>
-          <p>{t("Specialised and compassionate healthcare for every stage of motherhood, childhood and musculoskeletal care.")}</p>
+          <p>{t(hospital.tagline)}</p>
           <Link to="/appointment" className="brand-cta">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
               <rect x="3" y="5" width="18" height="16" rx="2" />

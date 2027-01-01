@@ -20,12 +20,16 @@ public class ContactMailer {
 
     public ContactMailer(Environment env) {
         from = env.getProperty("contact.mail.from", "").strip();
-        to = env.getProperty("contact.mail.to", "").strip();
-        if (!env.getProperty("contact.mail.enabled", Boolean.class, false)) {
+        boolean live = env.getProperty("contact.mail.live", Boolean.class, false);
+        String hospital = env.getProperty("contact.mail.to", "").strip();
+        to = live ? hospital : env.getProperty("contact.mail.test-to", "").strip();
+        if (!env.getProperty("contact.mail.enabled", Boolean.class, false)
+                || (!live && (to.isEmpty() || to.equalsIgnoreCase(hospital)))) {
             sender = null;
             return;
         }
         if (from.isEmpty() || to.isEmpty()) throw new IllegalStateException("Contact mail addresses missing");
+        if (!to.matches("[^\\s,;<>@]+@[^\\s,;<>@]+")) throw new IllegalStateException("Expected one recipient");
         var smtp = new JavaMailSenderImpl();
         smtp.setDefaultEncoding(StandardCharsets.UTF_8.name());
         smtp.setHost(required(env, "host"));

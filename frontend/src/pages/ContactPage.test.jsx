@@ -19,6 +19,19 @@ function page(language) {
   );
 }
 
+it.each(["en", "hi"])("switches the directions pin with the selected branch in %s", async language => {
+  const user = userEvent.setup();
+  render(page(language));
+  const directions = () => screen.getByRole("link", { name: new RegExp(translate(language, "contact.directions")) });
+  expect(screen.getByTitle(/Google Maps/)).toHaveAttribute("src",
+    `https://www.google.com/maps?cid=3604211522515974665&output=embed&hl=${language}`);
+  expect(directions()).toHaveAttribute("href", "https://maps.app.goo.gl/duiT1BAKaCGJLBgf6?g_st=ac");
+  await user.click(screen.getByRole("button", { name: translate(language, "Ramnagar") }));
+  expect(screen.getByTitle(/Google Maps/)).toHaveAttribute("src",
+    `https://www.google.com/maps?cid=13072568253597297495&output=embed&hl=${language}`);
+  expect(directions()).toHaveAttribute("href", "https://maps.app.goo.gl/kriJ3JwnHsY5ggtm8?g_st=ac");
+});
+
 it("opens Ramnagar from its branch guide", () => {
   render(<MemoryRouter initialEntries={["/contact?branch=ramnagar"]}><ContactPage /></MemoryRouter>);
   expect(screen.getByRole("button", { name: "Ramnagar", pressed: true })).toBeVisible();
@@ -42,10 +55,12 @@ it("keeps Ramnagar selected in Hindi without reusing Lanka information", async (
   const { rerender } = render(page("en"));
   await user.click(screen.getByRole("button", { name: "Ramnagar" }));
   expect(screen.queryByText(hospital.contact.address)).toBeNull();
-  expect(screen.queryByText("Copy address")).toBeNull();
+  expect(screen.getByText("Copy address")).toBeVisible();
+  expect(screen.getByText("0542-2669222")).toBeVisible();
   rerender(page("hi"));
   expect(screen.getByRole("button", { name: "रामनगर", pressed: true })).toBeVisible();
-  expect(screen.getByText("मार्ग की पुष्टि बाकी है")).toBeDisabled();
+  expect(screen.getByRole("link", { name: new RegExp(translate("hi", "contact.directions")) }))
+    .toHaveAttribute("href", "https://maps.app.goo.gl/kriJ3JwnHsY5ggtm8?g_st=ac");
   expect(screen.queryByText(translate("hi", hospital.contact.address))).toBeNull();
 });
 

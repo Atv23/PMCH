@@ -26,7 +26,7 @@
 }
 .hero-copy h1 { font-size: clamp(2rem, 3.65vw, 4rem); letter-spacing: -0.045em; }
 .hero-copy span, .hero-flourish { color: var(--brand-pink); }
-.hero-copy em { color: #007c99; font-style: normal; }
+.hero-copy em { color: var(--child-blue); font-style: normal; }
 .hero-flourish { display: block; width: min(16vw, 200px); margin: 12px 0; }
 .hero-copy p { width: min(40%, 430px); margin: 0 0 24px; font-weight: 500; }
 .hero-copy .brand-cta { min-height: 54px; }

@@ -39,13 +39,12 @@
 .branch-guide summary { padding: 19px 3px; font-weight: 750; font-size: 18px; cursor: pointer; list-style: none; }
 .branch-guide summary::-webkit-details-marker { display: none; }
 .branch-guide svg { width: 22px; flex: none; stroke: var(--sea); stroke-linejoin: round; stroke-linecap: round; stroke-width: 1.8; fill: none; }
-.branch-map, .branch-map a, .branch-gallery dialog div {
+.branch-gallery dialog div {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-.branch-map { flex-wrap: wrap; padding: 12px 4px; border-bottom: 1px solid #cde1e2; }
-.branch-map small, .branch-gallery small { color: #436070; }
+.branch-gallery small { color: #436070; }
 .branch-gallery { padding: 22px 0; border-bottom: 1px solid #cde1e2; }
 .branch-gallery h2 { margin: 0; font-size: 21px; }
 .branch-thumbs { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin-top: 12px; }

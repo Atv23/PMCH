@@ -1,3 +1,4 @@
+import { validPhone } from "../config/phone";
 import { useState } from "react";
 import { useLanguage } from "../i18n/useLanguage";
 import "./ContactForms.css";
@@ -36,7 +37,7 @@ function MessageForm({ kind, hidden }) {
       if (key === "email" && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
         issues[key] = "invalidEmail";
       }
-      if (key === "phone" && value && !/^\+?\d{7,15}$/.test(value.replace(/[\s()-]/g, ""))) {
+      if (key === "phone" && value && !validPhone(value)) {
         issues[key] = "invalidPhone";
       }
     }

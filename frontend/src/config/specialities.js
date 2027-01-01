@@ -33,6 +33,17 @@ export const specialities = [
       ["robotic", "roboticNote"],
     ],
   },
+  {
+    id: "psychiatry",
+    name: "specialities.psychiatry",
+    summary: "specialities.mentalHealth",
+    title: "mentalHealth",
+    intro: "psychiatryIntro",
+    groups: [
+      ["discuss", "changes", "routines", "questions"],
+      ["prepare", "callFirst", "bring"],
+    ],
+  },
 ];
 
 export const infertility = {

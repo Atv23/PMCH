@@ -18,9 +18,9 @@ it("keeps the introduction and values visible and marks all draft material", () 
   for (const name of ["About Us", "Our Vision", "Our Mission"]) {
     expect(screen.getByRole("heading", { name })).toBeVisible();
   }
-  expect(screen.getByText("Hospital exterior")).toBeVisible();
-  expect(screen.getByText("Hospital exterior").parentElement).toHaveTextContent("Media placeholder");
-  expect(screen.getAllByText("Placeholder")).toHaveLength(7);
+  expect(screen.getByAltText("Hospital entrance")).toHaveAttribute("src", "/home/hero.jpg");
+  expect(screen.getByText(/Founded in 2012/)).toBeVisible();
+  expect(screen.getAllByText("Placeholder")).toHaveLength(3);
   expect(container.querySelectorAll("details")).toHaveLength(6);
   expect(container.querySelector("details[open]")).toBeNull();
 });

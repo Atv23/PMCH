@@ -4,6 +4,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 
+import ScrollToSection from './ScrollToSection';
 import Header from './Header';
 import { hospital } from '../config/hospital';
 
@@ -20,7 +21,7 @@ function CurrentLocation() {
 function renderHeader(path = '/') {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <LanguageProvider><Header /></LanguageProvider>
+      <LanguageProvider><ScrollToSection /><Header /></LanguageProvider>
       <CurrentLocation />
     </MemoryRouter>
   );

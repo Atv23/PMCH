@@ -34,3 +34,15 @@
   padding-block: 64px;
   text-align: center;
 }
+
+.skip-main { position: fixed; top: 8px; left: 8px; z-index: 10000; background: white; color: #00575c; padding: 12px; transform: translateY(-180%); }
+.skip-main:focus { transform: none; }
+#main-content:focus { outline: none; }
+.social-links { display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: center; margin: 16px 0; }
+.social-links a { color: inherit; font-weight: 700; padding-block: 10px; }
+.contact-page .social-links { color: #00575c; }
+.main-content :is(button, a, input, select, textarea, summary) { scroll-margin-block: 155px 90px; }
+@media (max-width: 900px) {
+  .main-content :is(button, a, input, select, textarea, summary) { scroll-margin-block: 76px 94px; }
+}
+.branch-guide header, .career-page header { scroll-margin-top: 150px; }

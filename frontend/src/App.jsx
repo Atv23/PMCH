@@ -10,24 +10,22 @@ import "./App.css";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import HomePage from "./pages/HomePage";
-import AboutPage from "./pages/AboutPage";
 import { specialities } from "./config/specialities";
 import { branches } from "./config/hospital";
-import AppointmentPage from "./pages/AppointmentPage";
-import ManageAppointmentPage from "./pages/ManageAppointmentPage";
-import StaffPortalPage from "./pages/StaffPortalPage";
 import ScrollToSection from "./components/ScrollToSection";
 import StaffSessionGuard from "./components/StaffSessionGuard";
 
 function AppLayout() {
+  const { t } = useLanguage();
   return (
     <>
       <ScrollToSection />
 
       <div className="app-layout">
+        <a className="skip-main" href="#main-content">{t("skip.main")}</a>
         <Header />
 
-        <main className="main-content">
+        <main id="main-content" tabIndex={-1} className="main-content">
           <StaffSessionGuard />
           <Outlet />
         </main>
@@ -48,7 +46,7 @@ const router = createBrowserRouter([
       },
       {
         path: "/about",
-        element: <AboutPage />,
+        lazy: async () => ({ Component: (await import("./pages/AboutPage")).default }),
       },
       ...branches.map(branch => ({
         path: "/branches/" + branch.id,
@@ -88,15 +86,15 @@ const router = createBrowserRouter([
       },
       {
         path: "/appointment",
-        element: <AppointmentPage />,
+        lazy: async () => ({ Component: (await import("./pages/AppointmentPage")).default }),
       },
       {
         path: "/appointment/manage",
-        element: <ManageAppointmentPage />,
+        lazy: async () => ({ Component: (await import("./pages/ManageAppointmentPage")).default }),
       },
       {
         path: "/staff",
-        element: <StaffPortalPage />,
+        lazy: async () => ({ Component: (await import("./pages/StaffPortalPage")).default }),
       },
       {
         path: "*",
