@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Mother cradling her baby</title>
+  <defs>
+    <linearGradient id="rose" x2=".65" y2="1">
+      <stop stop-color="#f44b92"/>
+      <stop offset="1" stop-color="#cc005c"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#rose)" d="M13 55C4 40 10 19 23 11C39 0 61 6 67 24C59 17 50 16 43 20C34 25 29 33 18 34C17 41 19 45 22 49Z"/>
+  <g fill="none" stroke="url(#rose)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M44 21Q47 29 59 32L55 40L53 47Q50 56 42 53Q32 50 28 39"/>
+    <path d="M71 62C59 61 55 48 62 39C70 29 86 34 88 46Q89 54 83 59C95 72 72 88 52 95C31 86 9 72 10 60C11 49 23 46 32 54Q44 65 59 68"/>
+    <path d="M30 64Q53 88 76 68"/>
+  </g>
+  <path d="M39 37Q42 41 46 38M65 49Q68 52 71 49" fill="none" stroke="#ce1263" stroke-width="3" stroke-linecap="round"/>
+  <path fill="#ef4085" d="M79 26C75 22 69 19 71 15Q74 10 79 15Q84 10 87 15C89 19 83 23 79 26"/>
+</svg>

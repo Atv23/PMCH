@@ -1,3 +1,4 @@
+import RaiAppointment from "../components/RaiAppointment";
 import { useRef, useState } from "react";
 import SpecialistAvatar from "../components/SpecialistAvatar";
 import { doctors, matchesSpeciality } from "../config/specialists";
@@ -25,7 +26,7 @@ function Details({ doctor, profile = false }) {
     ["directory.registration", profile && doctor.registration],
     ["directory.expertise", profile && doctor.focus && t(doctor.name + ".focus")],
     ["specialists.experience", profile && doctor.experience && t(doctor.name + ".experience")],
-    ["directory.hours", profile && (doctor.ramnagar ? t("directory.bothHours", { hours: t("hospital.opd") }) : t("directory.call"))],
+    ["directory.hours", profile && (doctor.ramnagar ? t("directory.bothHours", { hours: t("hospital.opd") }) : t(doctor.appointmentPhone ? "rai.hours" : "directory.call"))],
   ];
   return <dl>{rows.filter(([, value]) => value).map(([label, value]) => (
     <div key={label}><dt>{t(label)}</dt><dd>{value}</dd></div>
@@ -74,6 +75,7 @@ function DoctorCard({ doctor, name }) {
             )}
             {doctor.online
               ? <Link className="brand-cta" to="/appointment">{t("Book Appointment")}</Link>
+              : doctor.appointmentPhone ? <RaiAppointment className="brand-cta" />
               : <a className="brand-cta" href={"tel:+91" + hospital.contact.phone}>{t("branch.ask")}</a>}
           </div>
         </>}

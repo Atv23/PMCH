@@ -6,7 +6,7 @@ export const doctors = [
   { id: "samay", page: "orthopaedics", qualification: true },
   { id: "tiwari", page: "surgery", field: "directory.surgery" },
   { id: "aishwarya", page: "child-care", field: "specialities.neonatal" },
-  { id: "rai", page: "psychiatry", qualification: true, registration: "UPMC-92000", focus: true, experience: true },
+  { id: "rai", appointmentPhone: "94525 64683", page: "psychiatry", qualification: true, registration: "UPMC-92000", focus: true, experience: true },
   { id: "sujata", page: "team", field: "directory.team" },
 ].map(doctor => ({
   ...doctor,

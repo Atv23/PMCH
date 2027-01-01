@@ -80,9 +80,12 @@ it.each(["en", "hi"])("offers psychiatry by phone at Lanka in %s", async languag
   const user = userEvent.setup();
   const t = key => translate(language, key);
   const { container } = render(page("/specialities/psychiatry", language));
+  for (const key of ["adhd", "autism", "learning", "behaviour", "school", "anxiety", "adolescent", "parents", "sleep", "screens"]) {
+    expect(screen.getByText(t("specialities." + key))).toBeVisible();
+  }
   expect(screen.getByText(t("doctor.rai"))).toBeVisible();
   expect(screen.getByRole("link", { current: true })).toHaveAttribute("href", "/specialities/psychiatry");
-  expect(container.querySelector('a[href="tel:+918808572123"]')).toBeVisible();
+  expect(container.querySelector('a[href="tel:+919452564683"]')).toBeVisible();
   expect(container.querySelector('a[href="/appointment"]')).toBeNull();
   await user.click(screen.getByRole("button", { name: t("specialities.options") }));
   expect(screen.getByText(t("specialities.psychiatry.optionsText"))).toBeVisible();
@@ -95,4 +98,11 @@ it("draws a distinct icon for each speciality tab", () => {
   expect(paths).toHaveLength(4);
   for (const path of paths) expect(path).toMatch(/^M/);
   expect(new Set(paths).size).toBe(4);
+});
+
+it.each(["en", "hi"])("lists the additional gynaecology services in %s", language => {
+  render(page("/specialities/mother-care", language));
+  for (const key of ["endometriosis", "laparoscopy"]) {
+    expect(screen.getByText(translate(language, "specialities." + key))).toBeVisible();
+  }
 });

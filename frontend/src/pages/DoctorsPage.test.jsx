@@ -14,19 +14,22 @@ function page(language) {
   );
 }
 
-it("filters sample cards and keeps the selected speciality in Hindi", async () => {
+it("filters doctor cards and keeps the selected speciality in Hindi", async () => {
   const user = userEvent.setup();
   const { rerender } = render(page("en"));
   expect(screen.getAllByRole("article")).toHaveLength(8);
+  expect(screen.getByRole("status").textContent).toBe("Doctors · 8");
   await user.click(screen.getByRole("button", { name: "Infertility treatment" }));
   expect(screen.getAllByRole("article")).toHaveLength(1);
   rerender(page("hi"));
+  expect(screen.getByRole("status").textContent).toBe("डॉक्टर · 1");
   expect(screen.getAllByRole("article")).toHaveLength(1);
   expect(within(screen.getAllByRole("article")[0]).getByText("केंद्र")).toBeVisible();
   await user.type(screen.getByRole("searchbox"), "xyz");
   expect(screen.queryAllByRole("article")).toHaveLength(0);
   await user.click(screen.getByText("फ़िल्टर हटाएँ"));
   expect(screen.getAllByRole("article")).toHaveLength(8);
+  expect(screen.getByRole("status").textContent).toBe("डॉक्टर · 8");
 });
 
 it("shows centre on the card and reserves experience for the profile", async () => {

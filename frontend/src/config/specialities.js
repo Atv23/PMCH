@@ -7,7 +7,7 @@ export const specialities = [
     intro: "motherIntro",
     groups: [
       ["obstetrics", "antenatal", "risk", "caesarean", "postnatal", "lactation"],
-      ["gynaecology", "menstrual", "menopause", "surgery", "family"],
+      ["gynaecology", "menstrual", "menopause", "endometriosis", "surgery", "laparoscopy", "family"],
     ],
   },
   {
@@ -40,8 +40,9 @@ export const specialities = [
     title: "mentalHealth",
     intro: "psychiatryIntro",
     groups: [
-      ["discuss", "changes", "routines", "questions"],
-      ["prepare", "callFirst", "bring"],
+      ["childPsych", "adhd", "autism", "learning", "behaviour", "school"],
+      ["support", "anxiety", "adolescent", "parents", "sleep", "screens"],
+      ["prepare", "callFirst", "bring", "changes", "routines", "questions"],
     ],
   },
 ];

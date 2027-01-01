@@ -1,3 +1,4 @@
+import RaiAppointment from "../components/RaiAppointment";
 import { Link, NavLink } from "react-router-dom";
 import { useRef, useState } from "react";
 import { doctors } from "../config/specialists";
@@ -86,6 +87,7 @@ export default function BranchPage({ branch }) {
             <p>{t("branch.shared")} · <a href={call}>+91 {phone}</a></p>
             <p>{t("branch.local")} · <a href={local}>{branch.telephone}</a></p>
             <p>{t("contact.email")} · <a href={"mailto:" + email}>{email}</a></p>
+            {branch.id === "lanka" && <p><RaiAppointment /></p>}
             <p>{t(branch.onlineBooking ? "branch.online" : "branch.confirm")}</p>
           </>}
           {key === "directions" && (

@@ -1,3 +1,4 @@
+import RaiAppointment from "../components/RaiAppointment";
 import { Link } from "react-router-dom";
 import { useRef, useState } from "react";
 import { newsItems } from "../config/news";
@@ -29,7 +30,8 @@ function Story({ item, onRead }) {
           </button>
         ) : <p>{t(key + ".body")}</p>}
         {!onRead && item.id === "psychiatry" && (
-          <Link className="news-read" to="/specialities/psychiatry">{t("specialities.mentalHealth")} →</Link>
+          <><p><RaiAppointment /></p>
+          <Link className="news-read" to="/specialities/psychiatry">{t("specialities.mentalHealth")} →</Link></>
         )}
       </div>
     </article>

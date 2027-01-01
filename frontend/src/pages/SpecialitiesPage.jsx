@@ -1,6 +1,6 @@
+import RaiAppointment from "../components/RaiAppointment";
 import { brainPath } from "../config/brainIcon";
 import { useState } from "react";
-import { hospital } from "../config/hospital";
 import Specialists from "../components/Specialists";
 import { Link, useLocation } from "react-router-dom";
 import { infertility, specialities } from "../config/specialities";
@@ -64,7 +64,7 @@ function VisitGuide({ psychiatry }) {
       <div className="visit-answer" id="visit-answer" aria-live="polite">
         <strong>{t("specialities.ask")}</strong>
         <p>{t("specialities." + (psychiatry ? "psychiatry." : "") + step + "Text")}</p>
-        {step === "next" && <Link to="/contact">{t("Contact Us")} →</Link>}
+        {step === "next" && (psychiatry ? <RaiAppointment /> : <Link to="/contact">{t("Contact Us")} →</Link>)}
       </div>
     </section>
   );
@@ -131,7 +131,7 @@ export default function SpecialitiesPage() {
         </div>
         <p className="speciality-location">
           {id === "psychiatry" ? (
-            <a href={"tel:+91" + hospital.contact.phone}>{t("fac.call")} · +91 {hospital.contact.phone}</a>
+            <RaiAppointment />
           ) : <>{label("location")} <Link to="/contact">{t("Contact Us")}</Link></>}
         </p>
         <VisitGuide key={pathname} psychiatry={id === "psychiatry"} />

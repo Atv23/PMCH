@@ -15,7 +15,8 @@ export default function CareSections() {
           <Link key={id} id={id} to={"/specialities/" + id} className={"care-card " + id}
             aria-current={selected?.id === id ? "location" : undefined}>
             <span className="care-icon">
-              <img src={`/home/${id}-icon.png`} alt="" width="554" height="554" />
+              <img src={id === "mother-care" ? "/home/mother-care-icon.jpeg" : `/home/${id}-icon.png`}
+                alt="" width="554" height="554" />
             </span>
             <div>
               <h2>{t(name)}</h2>
