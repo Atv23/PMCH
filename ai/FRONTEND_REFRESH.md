@@ -1,6 +1,6 @@
 # Parallel frontend refresh — design and implementation handover
 
-Session 11 approved locally on 2 January 2027. See the final section for current verification and outstanding launch checks. Work on localhost using main under [AGENTS.md](../AGENTS.md). CP9 remains open. No production deployment.
+Session 12 approved locally on 2 January 2027. See the final section for current verification and outstanding launch checks. Work on localhost using main under [AGENTS.md](../AGENTS.md). CP9 remains open. No production deployment.
 
 ## FR1 — agreed direction
 Official PMCCH (Pragya Mother & Child Care Hospital) common website for Lanka and Ramnagar branches. Three specialities: Mother Care, Child Care, Orthopaedics. No promotion of other hospitals. Confirm official names, Hindi branding, logo, tagline, contacts and branch/service details before publication. Existing PMCC abbreviation in frontend needs review against PMCCH. Preserve existing routes `/`, `/appointment`, `/appointment/manage`, `/staff` and all behavior; inspect actual source first. Adding branch/speciality selection to booking is outside scope unless separately approved.
@@ -143,3 +143,13 @@ Implementation `3e812dec308ea4d79febe6354b42dfc22d197d03`. The developer authori
 - Phase 3 passed 363 frontend tests across 27 files. Both dictionaries matched across 757 keys and interpolation variables. Browser checks covered English and Hindi home and Psychiatry at 320, 390, 768, 901 and 1280 px, plus branch map switching. After the final colour adjustment, lint, build, both homepage tests and browser colour checks passed.
 - Five isolated backend contact tests passed. Disposable database credentials were unavailable for the full backend suite. Live booking, staff workflows and hospital delivery remain unverified.
 - Before public release confirm remaining media permissions, registrations, accreditation, awards, missing doctor details, Ramnagar hours and mailbox handling. Keep CP9 open pending vendor confirmation and explicit release approval. Await the next approved scope.
+
+## Session 12 - Service details and homepage artwork approved locally, 2 January 2027
+
+Implementation `81fa7bddf6e79f7070ed9a7b27ce246a8e4950b5`. The two-commit authorization ends with the documentation commit. Future Git changes remain developer-only unless explicitly authorized.
+
+- Mother Care includes endometriosis and laparoscopic gynaecological surgery. Child Psychiatry lists ten confirmed consultation topics in English and Hindi. Dr. Vivek Rai's appointment number comes from `frontend/src/config/specialists.js` and is used on Psychiatry, his profile, Lanka reception and the Updates article. His appointments are by direct phone. Online eligibility and backend scheduling are unchanged.
+- The Doctors directory now shows a filtered count in both languages. Keep sample labels for unconfirmed media, demo jobs and example updates.
+- The homepage uses the supplied Mother Care JPEG. The earlier PNG and alternate SVG are archived in `frontend/src/assets` outside public assets. The other three icons are unchanged. Confirm publication rights before launch.
+- Verification passed for lint, production build, all 365 tests across 27 frontend files, 773 matching bilingual keys and interpolation variables, and implementation whitespace checks. Only the JPEG was present among the built Mother Care icons. No backend tests or deployment in Session 12.
+- Follow the outstanding Session 11 release checks. Collect final vision and mission, approved branch and doctor photos, remaining profile details and schedules, credentials and approved media. Gallery and About video playback still need implementation. CP9 remains open.
