@@ -1,6 +1,6 @@
 # Parallel frontend refresh — design and implementation handover
 
-Session 12 approved locally on 2 January 2027. See the final section for current verification and outstanding launch checks. Work on localhost using main under [AGENTS.md](../AGENTS.md). CP9 remains open. No production deployment.
+Session 13 closed locally on 2 January 2027. See the final section for verification. Work on localhost using main under [AGENTS.md](../AGENTS.md). CP9 remains open. No production deployment.
 
 ## FR1 — agreed direction
 Official PMCCH (Pragya Mother & Child Care Hospital) common website for Lanka and Ramnagar branches. Three specialities: Mother Care, Child Care, Orthopaedics. No promotion of other hospitals. Confirm official names, Hindi branding, logo, tagline, contacts and branch/service details before publication. Existing PMCC abbreviation in frontend needs review against PMCCH. Preserve existing routes `/`, `/appointment`, `/appointment/manage`, `/staff` and all behavior; inspect actual source first. Adding branch/speciality selection to booking is outside scope unless separately approved.
@@ -153,3 +153,9 @@ Implementation `81fa7bddf6e79f7070ed9a7b27ce246a8e4950b5`. The two-commit author
 - The homepage uses the supplied Mother Care JPEG. The earlier PNG and alternate SVG are archived in `frontend/src/assets` outside public assets. The other three icons are unchanged. Confirm publication rights before launch.
 - Verification passed for lint, production build, all 365 tests across 27 frontend files, 773 matching bilingual keys and interpolation variables, and implementation whitespace checks. Only the JPEG was present among the built Mother Care icons. No backend tests or deployment in Session 12.
 - Follow the outstanding Session 11 release checks. Collect final vision and mission, approved branch and doctor photos, remaining profile details and schedules, credentials and approved media. Gallery and About video playback still need implementation. CP9 remains open.
+
+## Session 13 — Short appointment references, 2 January 2027
+
+- Implementation `a1444c8`. Booking confirmation shows and copies the formatted code. Manage Appointment accepts either format, sends the canonical code in POST bodies and preserves entered data across language changes. Staff rows show the same formatted code beneath the separate Patient ID. Shared formatting lives in `frontend/src/utils/appointmentReference.js`.
+- Lint, production build and 387 tests in 29 frontend files passed. Clipboard behaviour was covered by automated tests. A browser run against the isolated backend verified English booking, Hindi confirmation at 375 px, lowercase unhyphenated lookup, rescheduling, cancellation and the final English status. An isolated dummy dashboard verified bilingual rendering. Authenticated reception checks used HTTP.
+- Coordinate frontend and backend versions with V16. The UUID-based frontend is incompatible. Earlier content, media and launch checks remain open. See [CP9](checkpoints/CHECKPOINT-9.md).

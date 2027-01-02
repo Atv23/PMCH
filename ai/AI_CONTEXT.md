@@ -2,7 +2,7 @@
 
 > Read `AGENTS.md` first. This document describes the local Codex workflow and the handover from the ChatGPT Project.
 >
-> Last reviewed: 30 December 2026
+> Last reviewed: 2 January 2027
 
 ## 1. Repository and project
 
@@ -30,6 +30,8 @@ Read these in order before making substantial changes:
 The checkpoint is the source of truth for **what has actually been implemented**. The requirements document is the source of truth for **what the application is expected to do**. Do not treat a proposed requirement as an implemented feature.
 
 ## 3. Project summary
+
+Session 13 closed locally on main (`a1444c8`). Read [requirements §21](Requirement.md#21-short-appointment-references-v019) for the eight-character patient and staff reference. Keep the vendor UUID, booking retry key and Patient ID distinct. The coordinated V16 cutover is pending. [CP9](checkpoints/CHECKPOINT-9.md) remains open under Basic Auth with dummy data only. The two-commit authorization ended with Session 13.
 
 PMCH is the official hospital website under development. Its appointment subsystem is a temporary request collection and forwarding workflow, not a permanent patient registry. UI inputs: first name, last name, mobile number, doctor and requested appointment time. No email. Generate a deterministic HMAC-SHA256 Patient ID from normalized name and mobile; never persist mobile or a permanent mapping. Changed name/mobile may generate a new ID. Identical inputs are not proof of unique medical identity.
 

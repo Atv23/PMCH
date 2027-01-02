@@ -82,7 +82,7 @@ GRANT USAGE ON SCHEMA public TO pmch_app;
 ALTER DEFAULT PRIVILEGES FOR ROLE pmch_migrator REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
 ```
 
-Fresh databases receive V1–V5 through Flyway using migrator credentials. Do not manually create application tables. V1/V2 are historical migrations; V2 replaces the old patients/appointments schema and refuses migration with existing records. Never edit an applied migration.
+Fresh local databases receive V1–V16 through Flyway using migrator credentials. Do not manually create application tables. V1/V2 are historical migrations; V2 replaces the old patients/appointments schema and refuses migration with existing records. Never edit an applied migration.
 
 ### Upgrade an existing V2 database owned by postgres
 
@@ -164,7 +164,7 @@ SELECT has_table_privilege('pmch_app','public.appointment_requests','DELETE') AS
 SELECT has_function_privilege('pmch_app','public.cleanup_expired_appointments(integer)','EXECUTE') AS app_cleanup, has_function_privilege('pmch_vendor','vendor.acknowledge_appointment(uuid)','EXECUTE') AS vendor_ack;
 ```
 
-Expected app_direct_delete false, other three true. Trigger O means enabled for normal origin sessions. Flyway V1–V5 successful.
+Expected app_direct_delete false, other three true. Trigger O means enabled for normal origin sessions. V1–V5 describe the historical CP5 baseline. Check through V16 locally.
 
 ## 7. Integration tests
 
@@ -222,3 +222,19 @@ git push origin main
 ```
 
 Stage only intended paths, review staged changes, commit implementation and documentation separately. Never commit secrets, generated files or real patient data. Review remote commit after push.
+
+## Session 13 Flyway V16
+
+Local verification completed 2 January 2027. The Java migration lives in `backend/src/main/java/db/migration/V16__add_appointment_reference.java`. It takes an exclusive table lock through backfill and commit. It enforces unique, non-null eight-character codes with a format check. The restricted vendor view and UUID acknowledgement function are unchanged.
+
+For future release planning only, subject to separate approval:
+
+1. Reconcile active requests, including the pending vendor test. Old UUIDs cannot be used for patient lookup after cutover. Backfill assigns codes without notifying holders. Arrange a verified transition for outstanding requests or wait for their normal lifecycle to finish. Preserve unread rows.
+2. Plan a maintenance window, verified recovery point and rollback of the matching application and database versions. Drain old writers before migration. Old inserts cannot satisfy the required column. Avoid mixed frontend/backend versions and refresh cached clients.
+3. Run Flyway with migrator privileges. Check history and aggregate counts without exposing codes, then verify booking, retry, management, staff and vendor pickup with dummy data before reopening.
+
+```sql
+SELECT count(*) AS total, count(appointment_reference) AS populated, count(DISTINCT appointment_reference) AS distinct_codes FROM public.appointment_requests;
+```
+
+All three counts must agree. Run backend integration tests only on disposable local dummy databases with both datasource and Flyway URLs explicitly set. The isolated test harness uses `jdbc:postgresql://127.0.0.1:55432/pmch_test_db`. The upgrade test requires its own fresh empty cluster with `PMCCH_EMPTY_UPGRADE_DB=true`. Never enable it against an existing database.

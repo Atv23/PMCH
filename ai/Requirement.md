@@ -1,8 +1,8 @@
 # Hospital Appointment Application --- Requirements
 
 > **Document:** `Requirement.md`\
-> **Document version:** 0.18\
-> **Last updated:** 31 December 2026\
+> **Document version:** 0.19\
+> **Last updated:** 2 January 2027\
 > **Status:** Private deployment; public launch pending\
 > **Purpose:** Shared requirements for ChatGPT planning and local Codex implementation.
 
@@ -137,7 +137,8 @@ Use one temporary appointment_requests table instead of a permanent patient regi
 
 | Column | Type | Purpose |
 |---|---|---|
-| appointment_id | UUID primary key | Unique request identifier |
+| appointment_id | UUID primary key | Internal and vendor request key |
+| appointment_reference | varchar(8), unique, required | Patient and staff reference, see section 21 |
 | patient_id | VARCHAR(16) | Deterministic Patient ID; not unique across requests |
 | first_name | VARCHAR(100) | Required patient name |
 | last_name | VARCHAR(100) | Required patient name |
@@ -347,7 +348,7 @@ Do not reopen settled identity, email or mobile-storage decisions.
 
 ## 15. Appointment scheduling and website decisions (v0.4)
 
-- Appointment requests are preferences, not confirmed reservations. Display the unique appointment UUID after successful submission and ask the patient to retain it. No patient ID is displayed.
+- Appointment requests express preferences. Submission does not confirm a reservation. Show the reference defined in section 21 and ask the patient to retain it privately. Hide the Patient ID from patients.
 - Provisional scheduling defaults: Asia/Kolkata, 09:00–18:00 consultation window, 15-minute slots (last start 17:45), 30-minute minimum lead time, and 60 calendar days advance booking inclusive. Same-day requests are allowed if eligible. These are development defaults, not hospital-confirmed hours or availability.
 - Backend configuration is authoritative; frontend retrieves public settings when the appointment page opens. Changes require backend restart and page reload, not frontend rebuild. No hardcoded fallback if settings are unavailable. Backend validates every request.
 - Doctor IDs DOC001 and DOC002 are dummy entries for obstetrics/gynaecology and paediatrics. Real catalogue, schedules, holidays and capacity remain unconfirmed. Slots do not represent live availability. Duplicate requests are currently possible; prevent concurrent clicks and do not automatically retry uncertain submissions. Server-side idempotency remains an open design item.
@@ -446,6 +447,16 @@ This section supersedes conflicting network, backup and development-scope decisi
 
 - Contact Us at `/contact` provides bilingual branch information, Enquiry and Feedback. Require a callback number for enquiries. Allow anonymous feedback and keep visitor email optional for both. Exclude medical records and emergencies.
 - Send contact submissions and job applications via authenticated backend SMTP to the configured hospital recipient. Validate and limit submissions server-side. Keep drafts in memory and report success only after SMTP acceptance. No form database, appointment email or credentials in the frontend. Mailbox access, attachment handling and retention require review before launch.
+
+## 21. Short appointment references (v0.19)
+
+- Generate eight independent Crockford Base32 characters with Java SecureRandom using `0123456789ABCDEFGHJKMNPQRSTVWXYZ`. Store uppercase without separators. Enforce uniqueness across retained requests in PostgreSQL. Retry reference collisions up to eight total booking attempts. Preserve the independent UUID Idempotency-Key and return the original reference on a matching retry.
+- Return `appointmentReference` on creation, management and staff rows. Use it in the JSON body for lookup, cancellation and rescheduling. Keep it stable through changes. Display and copy in groups of four, for example `K7M4-X9P2`. Accept ASCII input in either case with an optional middle hyphen and trim surrounding whitespace. Treat O as 0 and I or L as 1. Reject U, other malformed values and legacy UUIDs.
+- A reference alone authorizes patient management. The hospital accepts the reduced guessing resistance of 40 random bits (32⁸ possibilities) compared with UUID v4. Anyone holding a valid code can view or change an eligible request. Keep rate limiting, private handling guidance and no-store responses. Keep codes out of URLs, logs and persistent browser storage. Retention limits uniqueness to existing rows.
+- Keep the HMAC Patient ID separate. Use the internal appointment UUID for vendor deduplication and acknowledgement. Preserve vendor permissions, scheduling, first pickup and unread-request protection.
+- Option A requires coordinated migration, backend and frontend release. Backfill existing records without providing legacy UUID lookup. Resolve outstanding old references before switching. See [cutover checks](../docs/psql.md#session-13-flyway-v16).
+
+**Change log 0.19 - 2 January 2027** — Approved short patient and staff references, the 40-bit trade-off and coordinated cutover.
 
 **Change log 0.18 - 31 December 2026:** Approved both branch guides. Appointment design selection follows.
 

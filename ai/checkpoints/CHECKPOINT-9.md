@@ -40,3 +40,11 @@ Keep Basic Auth and dummy-only policy. Await vendor confirmation, verify actual 
 ## 9.7 Parallel frontend workstream (approved scope)
 
 While vendor testing is pending, review and improve static hospital content, branding, layout and responsive styling on localhost using `main`. Read current local documentation and source. Codex may run read-only local Git commands to inspect the branch, status, history and diffs. Do not change Git state or track remotes. Only the developer commits and pushes. Preserve appointment, staff, API, scheduling, identity, retention, database and vendor functionality. No production changes, real patient data, invented hospital details or deployment. Review the approved design, plan numbered implementation phases and run relevant automated regression tests locally. Report results and wait for approval before each subsequent phase. Keep CP9 production readiness open. Record frontend progress separately and reconcile documentation at handover. The [frontend handover](../FRONTEND_REFRESH.md) records prior review of interim documentation commit `b43cf42`. This review does not close CP9.
+
+## 9.8 Session 13 local verification
+
+2 January 2027 · Implementation `a1444c8` · Local only. Session 13 is complete. CP9 remains open.
+
+- The backend suite passed 274 tests with the empty-upgrade case gated. That case passed separately on a fresh disposable database, giving 275 distinct passes. Coverage includes V15 backfill to V16, collisions, concurrent retries, management, staff access, rate limiting, vendor permissions and acknowledgement, retention and cleanup. Excluded the stale live-contact report.
+- Frontend lint, production build and 387 tests passed. The built site completed the bilingual dummy lifecycle. HTTP checks confirmed idempotent retry, UUID rejection, stable references and reception visibility before and after cancellation. The isolated test database and test listeners were removed.
+- Existing vendor software still needs live acceptance under §9.6. Local contract tests do not establish external connectivity or resolve the acknowledgement race. Preserve the pending vendor dummy request. Before any separately authorized release, reconcile existing UUID holders and plan the [coordinated cutover](../../docs/psql.md#session-13-flyway-v16). Keep Basic Auth and dummy-only restrictions.

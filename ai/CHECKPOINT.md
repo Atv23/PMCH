@@ -21,8 +21,8 @@
 
 ## Current implementation
 
-- Java 21, Spring Boot 4.2.1, React/Vite, PostgreSQL 19 locally / 16.16 on VPS, JPA, Flyway V1–V15. V12 intentionally preserved empty; V13 implements availability retention.
-- Temporary appointment requests, stable 16-character HMAC Patient ID, UUID reference and idempotency. No mobile/email persistence or permanent patient registry. Patient cancellation/rescheduling and vendor lifecycle updates; pickup is not confirmation.
+- Java 21, Spring Boot 4.2.1, React/Vite, PostgreSQL 19 locally / 16.16 on VPS, JPA, local Flyway V1–V16. V12 intentionally preserved empty; V13 implements availability retention.
+- Temporary appointment requests, stable 16-character HMAC Patient ID, eight-character patient reference, internal UUID and independent idempotency key. No mobile/email persistence or permanent patient registry. Patient cancellation/rescheduling and vendor lifecycle updates; pickup is not confirmation.
 - Backend-authoritative Asia/Kolkata scheduling: regular 10–16, Sunday 11–13, 15-minute slots, 30-minute booking lead, 3-day advance setting, 180-minute modification lead. DOC001 Dr. Pragya Pandey; DOC002 Dr. Madhukar Pandey.
 - Restricted vendor view and acknowledgement, first pickup preserved, latest acknowledgement controls retention; unread requests never automatically deleted. Read requests must be past appointment time and retention threshold. Minimum 12 hours enforced in database.
 - Staff portal: preliminary password gate, separate doctor/reception roles, BCrypt, CSRF, rate limits, server sessions and internal navigation logout. Doctor-only availability writes; both roles view dashboards. Availability blocks affect new booking/rescheduling transactionally; existing appointments highlighted, not changed. Grey unavailable/red booked across screen sizes.
@@ -47,4 +47,8 @@ CP8.1 test restoration commit `a8514b7491ff5288b7b4c235c569cdc420d10d7d`; CP8.2 
 
 Keep Basic Auth and dummy-only policy. Resume conversation Step 2.7 when vendor responds: actual durable import/acknowledgement, reschedule/cancel and reconciliation, resolve stale-read acknowledgement race. Hospital approval of privacy/security/retention/data location/operations, public DB exposure and VPS-only data-loss risk remains outstanding. Rotate potentially exposed credentials; verify account control/renewals, backup failure monitoring, load and remaining CP6-8 verification gaps. No public readiness claim.
 
-Local Sessions 1–12 are approved on main. Session 12 (`81fa7bd`) expanded Mother Care and Psychiatry, added direct phone appointments for Dr. Rai, updated the Mother Care icon and corrected the bilingual Doctors count. Frontend lint, build and 365 tests across 27 files passed. Both languages match across 773 keys. Session 11's database and live workflow checks remain outstanding. See the [frontend handover](FRONTEND_REFRESH.md) and [mail configuration](../docs/contact-mail.md). CP9 remains open. Production is unchanged.
+Sessions 1–12 were approved locally. See the [frontend handover](FRONTEND_REFRESH.md) for historical checks and outstanding content, and [mail configuration](../docs/contact-mail.md) for delivery setup.
+
+## Session 13 — closed locally, 2 January 2027
+
+Implementation `a1444c8` adds V16, short references, bilingual booking and management, and staff display. All 275 backend and 387 frontend tests passed, including the separate empty-database migration run. The built frontend completed a dummy booking, lookup, reschedule and cancellation against local Spring and PostgreSQL. See [CP9 §9.8](checkpoints/CHECKPOINT-9.md#98-session-13-local-verification) for scope and remaining release gates. No deployment or vendor-side changes.
