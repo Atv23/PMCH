@@ -3,6 +3,7 @@ package com.pmch.backend.controller;
 import com.jayway.jsonpath.JsonPath;
 import com.pmch.backend.config.AppointmentProperties;
 import com.pmch.backend.repository.AppointmentRepository;
+import com.pmch.backend.service.AppointmentReferenceGenerator;
 import com.pmch.backend.service.PatientIdGenerator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -58,6 +59,10 @@ class AppointmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isCreated())
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.appointmentId").doesNotExist())
+                .andExpect(jsonPath("$.appointmentReference").value(
+                        org.hamcrest.Matchers.matchesPattern("[0-9A-HJKMNP-TV-Z]{8}")))
                 .andReturn().getResponse().getContentAsString();
     }
 
@@ -77,13 +82,15 @@ class AppointmentControllerTest {
 
     @Test void shouldSubmitAndPersistAppointment() throws Exception {
         long before = repository.count();
-        String response = postValid(validRequest, UUID.randomUUID().toString());
-        UUID id = UUID.fromString(JsonPath.read(response, "$.appointmentId"));
+        UUID key = UUID.randomUUID();
+        String response = postValid(validRequest, key.toString());
         assertEquals("Appointment request submitted successfully.",
                 (String) JsonPath.read(response, "$.message"));
         assertEquals(2, ((java.util.Map<?, ?>) JsonPath.read(response, "$")).size(),
                 "Response must not expose patient data");
-        var saved = repository.findById(id).orElseThrow();
+        var saved = repository.findByIdempotencyKey(key).orElseThrow();
+        assertEquals(saved.getAppointmentReference(), (String) JsonPath.read(response, "$.appointmentReference"));
+        assertFalse(response.contains(saved.getAppointmentId().toString()));
         assertEquals(before + 1, repository.count());
         assertEquals(generator.generate("Dummy", "Patient", "9876543210"),
                 saved.getPatientId());
@@ -125,17 +132,16 @@ class AppointmentControllerTest {
 
     @Test void shouldGenerateSamePatientIdForRepeatedSubmissions() throws Exception {
         long before = repository.count();
-        String firstResponse = postValid(validRequest, UUID.randomUUID().toString());
+        UUID firstKey = UUID.randomUUID();
+        UUID secondKey = UUID.randomUUID();
+        String firstResponse = postValid(validRequest, firstKey.toString());
         String secondResponse = postValid(
                 validRequest.replace("9876543210", "+91 98765 43210")
-                        .replace("DOC001", "DOC002"),
-                UUID.randomUUID().toString());
-        String firstId = JsonPath.read(firstResponse, "$.appointmentId");
-        String secondId = JsonPath.read(secondResponse, "$.appointmentId");
-        assertNotEquals(firstId, secondId);
+                        .replace("DOC001", "DOC002"), secondKey.toString());
+        assertNotEquals(firstResponse, secondResponse);
         assertEquals(before + 2, repository.count());
-        var a = repository.findById(UUID.fromString(firstId)).orElseThrow();
-        var b = repository.findById(UUID.fromString(secondId)).orElseThrow();
+        var a = repository.findByIdempotencyKey(firstKey).orElseThrow();
+        var b = repository.findByIdempotencyKey(secondKey).orElseThrow();
         assertEquals(a.getPatientId(), b.getPatientId());
     }
 
@@ -217,5 +223,66 @@ class AppointmentControllerTest {
                 .content(validRequest))
                 .andExpect(status().isBadRequest());
         assertEquals(before, repository.count());
+    }
+
+    @Test
+    void managesOneRequestByReferenceWithoutExposingOrChangingItsUuid() throws Exception {
+        UUID key = UUID.randomUUID();
+        String created;
+        try (var forced = org.mockito.Mockito.mockStatic(AppointmentReferenceGenerator.class)) {
+            forced.when(AppointmentReferenceGenerator::generate).thenReturn("K7011XP2");
+            created = postValid(validRequest, key.toString());
+        }
+        var id = repository.findByIdempotencyKey(key).orElseThrow().getAppointmentId();
+        String replacement = OffsetDateTime.parse(validAppointmentTime)
+                .plusMinutes(properties.slotIntervalMinutes()).toString();
+        for (String operation : new String[]{"lookup", "reschedule", "reschedule", "cancel", "cancel", "lookup"}) {
+            boolean move = operation.equals("reschedule");
+            String body = move
+                    ? """
+                      {"appointmentReference":"k7oi-lxp2","appointmentTime":"%s"}
+                      """.formatted(replacement)
+                    : """
+                      {"appointmentReference":"k7011xp2"}
+                      """;
+            String response = mockMvc.perform(post(ENDPOINT + "/" + operation)
+                            .contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isOk())
+                    .andExpect(header().string("Cache-Control", "no-store"))
+                    .andExpect(jsonPath("$.appointmentReference").value("K7011XP2"))
+                    .andExpect(jsonPath("$.appointmentId").doesNotExist())
+                    .andReturn().getResponse().getContentAsString();
+            assertFalse(response.contains(id.toString()));
+            var current = repository.findByIdempotencyKey(key).orElseThrow();
+            assertEquals(id, current.getAppointmentId());
+            assertEquals("K7011XP2", current.getAppointmentReference());
+            if (move) assertTrue(current.getAppointmentTime().isEqual(OffsetDateTime.parse(replacement)));
+            if (operation.equals("cancel")) assertTrue(current.isCancelled());
+            assertEquals(current.isCancelled() ? "Cancelled" : "Requested", JsonPath.read(response, "$.status"));
+            assertEquals(created, postValid(validRequest, key.toString()));
+        }
+    }
+
+    @Test
+    void rejectsMalformedAndLegacyCredentialsOnAllManagementEndpoints() throws Exception {
+        String uuid = UUID.randomUUID().toString();
+        for (String operation : new String[]{"lookup", "cancel", "reschedule"}) {
+            for (String field : new String[]{
+                    "\"appointmentId\":\"" + uuid + "\"",
+                    "\"appointmentReference\":\"" + uuid + "\"",
+                    "\"appointmentReference\":12345678",
+                    "\"appointmentReference\":\"K7M4-X9PU\"",
+                    "\"appointmentReference\":null"}) {
+                String request = "{" + field + (operation.equals("reschedule")
+                        ? ",\"appointmentTime\":\"" + validAppointmentTime + "\"" : "") + "}";
+                var error = mockMvc.perform(post(ENDPOINT + "/" + operation)
+                                .contentType(MediaType.APPLICATION_JSON).content(request))
+                        .andExpect(status().isBadRequest())
+                        .andExpect(header().string("Cache-Control", "no-store"))
+                        .andReturn().getResponse().getContentAsString();
+                assertFalse(error.contains(uuid));
+                assertFalse(error.contains("K7M4-X9PU"));
+            }
+        }
     }
 }

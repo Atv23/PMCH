@@ -1,3 +1,4 @@
+import { formatReference, normalizeReference } from "../utils/appointmentReference";
 import { useLanguage } from "../i18n/useLanguage";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -10,7 +11,6 @@ import AppointmentRescheduleForm from "../components/AppointmentRescheduleForm";
 import { fetchAppointmentSettings } from "../api/appointmentSettingsApi";
 
 import {
-  isValidAppointmentId,
   lookupAppointment,
   cancelAppointment,
   rescheduleAppointment,
@@ -36,7 +36,7 @@ function formatTime(value, language) {
 
 export default function ManageAppointmentPage() {
   const { language, t } = useLanguage();
-  const [appointmentId, setAppointmentId] = useState("");
+  const [appointmentReference, setAppointmentReference] = useState("");
   const [appointment, setAppointment] = useState(null);
   const [settings, setSettings] = useState(null);
 
@@ -99,21 +99,23 @@ export default function ManageAppointmentPage() {
     }
   }
 
-  function handleIdChange(event) {
-    setAppointmentId(event.target.value);
+  function handleReferenceChange(event) {
+    const input = event.target.value.trim();
+    const tooLong = input.length > 9;
+    setAppointmentReference(tooLong ? "" : input);
     setAppointment(null);
     setShowReschedule(false);
-    setError("");
+    setError(tooLong ? "Enter an 8-character reference, with or without the hyphen." : "");
     setMessage("");
   }
 
   async function handleLookup(event) {
     event.preventDefault();
 
-    const id = appointmentId.trim();
+    const reference = normalizeReference(appointmentReference);
 
-    if (!isValidAppointmentId(id)) {
-      setError("Please enter a valid Appointment ID.");
+    if (!reference) {
+      setError("Enter an 8-character reference, with or without the hyphen.");
       setAppointment(null);
       return;
     }
@@ -123,12 +125,13 @@ export default function ManageAppointmentPage() {
       setShowReschedule(false);
 
       try {
-        const result = await lookupAppointment(id);
+        setAppointmentReference(formatReference(reference));
+        const result = await lookupAppointment(reference);
         setAppointment(result);
       } catch (requestError) {
         setError(
           requestError.status === 404
-            ? "No appointment request was found for this Appointment ID."
+            ? "No appointment request was found for this reference."
             : "Unable to retrieve appointment details. Please try again.",
         );
       }
@@ -150,7 +153,7 @@ export default function ManageAppointmentPage() {
 
     await runOperation("cancel", async () => {
       try {
-        const result = await cancelAppointment(appointment.appointmentId);
+        const result = await cancelAppointment(appointment.appointmentReference);
 
         setAppointment(result);
         setShowReschedule(false);
@@ -197,7 +200,7 @@ export default function ManageAppointmentPage() {
     await runOperation("reschedule", async () => {
       try {
         const result = await rescheduleAppointment(
-          appointment.appointmentId,
+          appointment.appointmentReference,
           appointmentTime,
         );
 
@@ -231,25 +234,28 @@ export default function ManageAppointmentPage() {
         <h1>{t("Manage Appointment")}</h1>
 
         <p>
-          {t("Enter your Appointment ID to view, reschedule or cancel your appointment request.")}
+          {t("Enter your appointment reference to view, reschedule or cancel your request.")}
         </p>
 
         <form
           className="management-lookup-form"
           onSubmit={handleLookup}
+          noValidate
           autoComplete="off"
           aria-busy={busy}
         >
           <div className="form-field">
-            <label htmlFor="manage-appointment-id">{t("Appointment ID")}</label>
+            <label htmlFor="manage-appointment-reference">{t("Appointment reference")}</label>
 
             <input
-              id="manage-appointment-id"
+              id="manage-appointment-reference"
               type="text"
-              placeholder={t("Enter your Appointment ID")}
-              value={appointmentId}
-              onChange={handleIdChange}
-              maxLength={64}
+              placeholder={t("Example · K7M4-X9P2")}
+              value={appointmentReference}
+              onChange={handleReferenceChange}
+              dir="ltr"
+              autoCapitalize="characters"
+              autoCorrect="off"
               disabled={busy}
               spellCheck={false}
               autoComplete="off"
@@ -265,7 +271,7 @@ export default function ManageAppointmentPage() {
         </form>
 
         <p className="management-note">
-          {t("Keep your Appointment ID confidential. Anyone with this ID can access and manage your appointment request.")}
+          {t("Keep your reference private. Anyone with it can view or change your appointment request.")}
         </p>
 
         {error && (

@@ -1,6 +1,7 @@
 package com.pmch.backend;
 
 import com.pmch.backend.support.DatabaseTestSupport;
+import com.pmch.backend.service.AppointmentReferenceGenerator;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -123,6 +124,7 @@ class DatabasePermissionTests {
     @ParameterizedTest
     @ValueSource(strings = {
             "SELECT * FROM public.appointment_requests",
+            "SELECT appointment_reference FROM public.appointment_requests",
             "SELECT * FROM public.flyway_schema_history",
             "INSERT INTO vendor.appointment_requests (first_name) VALUES ('Dummy')",
             "UPDATE vendor.appointment_requests SET read_status = TRUE WHERE FALSE",
@@ -186,6 +188,7 @@ class DatabasePermissionTests {
     @ParameterizedTest
     @ValueSource(strings = {
             "UPDATE public.appointment_requests SET first_name = 'Dummy' WHERE FALSE",
+            "UPDATE public.appointment_requests SET appointment_reference = 'ABCDEFGH' WHERE FALSE",
             "UPDATE public.appointment_requests SET picked_up_at = CURRENT_TIMESTAMP WHERE FALSE",
             "UPDATE public.appointment_requests SET created_at = CURRENT_TIMESTAMP WHERE FALSE",
             "DELETE FROM public.appointment_requests WHERE FALSE",
@@ -348,8 +351,8 @@ class DatabasePermissionTests {
              PreparedStatement statement = connection.prepareStatement("""
                      INSERT INTO public.appointment_requests
                          (appointment_id, patient_id, first_name, last_name,
-                          appointment_time, doctor_id)
-                     VALUES (?, ?, ?, ?, ?, ?)
+                          appointment_time, doctor_id, appointment_reference)
+                     VALUES (?, ?, ?, ?, ?, ?, ?)
                      """)) {
             statement.setObject(1, id);
             statement.setString(2, "K7M4X9P2R8D6T3W5");
@@ -357,6 +360,7 @@ class DatabasePermissionTests {
             statement.setString(4, "PermissionTest");
             statement.setObject(5, fixtureBase.minusMinutes(fixtureIds.size()));
             statement.setString(6, "DOC001");
+            statement.setString(7, AppointmentReferenceGenerator.generate());
             assertEquals(1, statement.executeUpdate());
         }
         return id;

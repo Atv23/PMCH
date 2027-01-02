@@ -29,7 +29,7 @@ public class AppointmentManagementController {
 
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
-                .body(managementService.lookup(request.appointmentId()));
+                .body(managementService.lookup(request.appointmentReference()));
     }
 
     @PostMapping("/cancel")
@@ -38,7 +38,7 @@ public class AppointmentManagementController {
 
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
-                .body(managementService.cancel(request.appointmentId()));
+                .body(managementService.cancel(request.appointmentReference()));
     }
 
     @PostMapping("/reschedule")
@@ -48,7 +48,7 @@ public class AppointmentManagementController {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
                 .body(managementService.reschedule(
-                        request.appointmentId(),
+                        request.appointmentReference(),
                         request.appointmentTime()
                 ));
     }

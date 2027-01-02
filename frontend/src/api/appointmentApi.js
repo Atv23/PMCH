@@ -1,3 +1,4 @@
+import { isCanonicalReference } from "../utils/appointmentReference";
 const APPOINTMENT_ENDPOINT = "/api/appointments";
 const REQUEST_TIMEOUT_MS = 15000;
 
@@ -83,13 +84,7 @@ export async function submitAppointment(payload, idempotencyKey) {
       );
     }
 
-    const uuidPattern =
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-    if (
-      typeof result?.appointmentId !== "string" ||
-      !uuidPattern.test(result.appointmentId)
-    ) {
+    if (!isCanonicalReference(result?.appointmentReference)) {
       throw new AppointmentApiError(
         "Unable to verify the appointment submission response.",
         201,
@@ -97,7 +92,7 @@ export async function submitAppointment(payload, idempotencyKey) {
     }
 
     return {
-      appointmentId: result.appointmentId,
+      appointmentReference: result.appointmentReference,
     };
   } finally {
     clearTimeout(timeout);

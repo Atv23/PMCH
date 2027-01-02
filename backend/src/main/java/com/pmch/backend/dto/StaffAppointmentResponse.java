@@ -1,11 +1,10 @@
 package com.pmch.backend.dto;
 
 import java.time.OffsetDateTime;
-import java.util.UUID;
 
 public record StaffAppointmentResponse(
 
-        UUID appointmentId,
+        String appointmentReference,
         String patientId,
         String firstName,
         String lastName,

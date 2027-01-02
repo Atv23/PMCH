@@ -109,7 +109,7 @@ public class StaffDashboardService {
                 : "REQUESTED";
 
         return new StaffAppointmentResponse(
-                appointment.getAppointmentId(),
+                appointment.getAppointmentReference(),
                 appointment.getPatientId(),
                 appointment.getFirstName(),
                 appointment.getLastName(),

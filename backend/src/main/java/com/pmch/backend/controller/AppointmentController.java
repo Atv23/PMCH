@@ -70,12 +70,13 @@ public class AppointmentController {
                 );
 
         AppointmentResponse response = new AppointmentResponse(
-                appointment.getAppointmentId(),
+                appointment.getAppointmentReference(),
                 "Appointment request submitted successfully."
         );
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
+                .cacheControl(CacheControl.noStore())
                 .body(response);
     }
 }

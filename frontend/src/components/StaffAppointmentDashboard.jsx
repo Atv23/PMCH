@@ -1,4 +1,5 @@
 import { useLanguage } from "../i18n/useLanguage";
+import { formatReference } from "../utils/appointmentReference";
 import { useEffect, useState } from "react";
 
 import {
@@ -226,7 +227,7 @@ export default function StaffAppointmentDashboard({
                 <tbody>
                   {filteredAppointments.map((appointment) => (
                     <tr
-                      key={appointment.appointmentId}
+                      key={appointment.appointmentReference}
                       className={
                         appointment.affectedByUnavailability
                           ? "staff-affected-row"
@@ -245,6 +246,10 @@ export default function StaffAppointmentDashboard({
 
                         <span className="staff-patient-id">
                           {appointment.patientId}
+                        </span>
+                        <span className="staff-appointment-reference">
+                          {t("Appointment reference")}{" "}
+                          <strong dir="ltr">{formatReference(appointment.appointmentReference)}</strong>
                         </span>
                       </td>
 

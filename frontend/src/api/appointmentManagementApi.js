@@ -1,14 +1,6 @@
+import { normalizeReference } from "../utils/appointmentReference";
 const MANAGEMENT_ENDPOINT = "/api/appointments";
 const REQUEST_TIMEOUT_MS = 15000;
-
-export function isValidAppointmentId(value) {
-  return (
-    typeof value === "string" &&
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-      value,
-    )
-  );
-}
 
 export class AppointmentManagementApiError extends Error {
   constructor(message, status = null, code = null) {
@@ -19,12 +11,11 @@ export class AppointmentManagementApiError extends Error {
   }
 }
 
-function isValidResponse(data, appointmentId) {
+function isValidResponse(data, appointmentReference) {
   return (
     data &&
     typeof data === "object" &&
-    isValidAppointmentId(data.appointmentId) &&
-    data.appointmentId.toLowerCase() === appointmentId.toLowerCase() &&
+    data.appointmentReference === appointmentReference &&
     ["patientName", "doctorId", "doctorName", "specialization"].every(
       (field) =>
         typeof data[field] === "string" && data[field].trim().length > 0,
@@ -39,7 +30,10 @@ function isValidResponse(data, appointmentId) {
   );
 }
 
-async function managementRequest(action, payload) {
+async function managementRequest(action, input) {
+  const appointmentReference = normalizeReference(input.appointmentReference);
+  if (!appointmentReference) throw new AppointmentManagementApiError("Invalid appointment reference.", 400);
+  const payload = { ...input, appointmentReference };
   const controller = new AbortController();
 
   const timeout = setTimeout(
@@ -79,29 +73,33 @@ async function managementRequest(action, payload) {
 
     const data = await response.json();
 
-    if (!isValidResponse(data, payload.appointmentId)) {
+    if (!isValidResponse(data, payload.appointmentReference)) {
       throw new AppointmentManagementApiError(
         "Invalid appointment details received.",
       );
     }
 
-    return data;
+    // Keep unexpected server fields out of React state.
+    const { patientName, doctorId, doctorName, specialization, appointmentTime,
+      modificationDeadline, status, canModify } = data;
+    return { appointmentReference, patientName, doctorId, doctorName, specialization,
+      appointmentTime, modificationDeadline, status, canModify };
   } finally {
     clearTimeout(timeout);
   }
 }
 
-export function lookupAppointment(appointmentId) {
-  return managementRequest("lookup", { appointmentId });
+export function lookupAppointment(appointmentReference) {
+  return managementRequest("lookup", { appointmentReference });
 }
 
-export function cancelAppointment(appointmentId) {
-  return managementRequest("cancel", { appointmentId });
+export function cancelAppointment(appointmentReference) {
+  return managementRequest("cancel", { appointmentReference });
 }
 
-export function rescheduleAppointment(appointmentId, appointmentTime) {
+export function rescheduleAppointment(appointmentReference, appointmentTime) {
   return managementRequest("reschedule", {
-    appointmentId,
+    appointmentReference,
     appointmentTime,
   });
 }

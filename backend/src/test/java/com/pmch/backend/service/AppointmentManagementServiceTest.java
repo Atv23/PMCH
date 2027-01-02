@@ -28,6 +28,7 @@ class AppointmentManagementServiceTest {
     private SchedulingWriteLock lock;
     private AppointmentManagementService service;
     private UUID id;
+    private static final String REFERENCE = "K7M4X9P2";
     private OffsetDateTime original;
     private Appointment appointment;
 
@@ -50,14 +51,15 @@ class AppointmentManagementServiceTest {
         appointment = spy(new Appointment(
                 "K7M4X9P2R8D6T3W5", "Dummy", "Patient", original, "DOC001"));
         doReturn(id).when(appointment).getAppointmentId();
-        when(appointments.findById(id)).thenReturn(Optional.of(appointment));
-        when(appointments.findByIdForUpdate(id)).thenReturn(Optional.of(appointment));
+        doReturn(REFERENCE).when(appointment).getAppointmentReference();
+        when(appointments.findByAppointmentReference(REFERENCE)).thenReturn(Optional.of(appointment));
+        when(appointments.findByReferenceForUpdate(REFERENCE)).thenReturn(Optional.of(appointment));
     }
 
     @Test
     void shouldLookupExistingAppointmentWithoutModifyingIt() {
-        AppointmentManagementResponse result = service.lookup(id);
-        assertEquals(id, result.appointmentId());
+        AppointmentManagementResponse result = service.lookup("k7m4-x9p2");
+        assertEquals(REFERENCE, result.appointmentReference());
         assertEquals("Dummy Patient", result.patientName());
         assertEquals("DOC001", result.doctorId());
         assertEquals("Dr. Pragya Pandey", result.doctorName());
@@ -69,7 +71,7 @@ class AppointmentManagementServiceTest {
 
     @Test
     void shouldRejectUnknownAppointment() {
-        UUID unknown = UUID.randomUUID();
+        String unknown = "00000000";
         assertThrows(AppointmentNotFoundException.class, () -> service.lookup(unknown));
         assertThrows(AppointmentNotFoundException.class, () -> service.cancel(unknown));
         assertThrows(AppointmentNotFoundException.class,
@@ -81,20 +83,21 @@ class AppointmentManagementServiceTest {
         Appointment cancelled = spy(new Appointment(
                 "K7M4X9P2R8D6T3W5", "Dummy", "Patient", original, "DOC001"));
         doReturn(id).when(cancelled).getAppointmentId();
+        doReturn(REFERENCE).when(cancelled).getAppointmentReference();
         doReturn(true).when(cancelled).isCancelled();
         when(appointments.cancelAppointment(id, 180)).thenReturn(1);
-        when(appointments.findById(id)).thenReturn(Optional.of(cancelled));
-        AppointmentManagementResponse result = service.cancel(id);
+        when(appointments.findByAppointmentReference(REFERENCE)).thenReturn(Optional.of(cancelled));
+        AppointmentManagementResponse result = service.cancel(REFERENCE);
         assertEquals("Cancelled", result.status());
         assertFalse(result.canModify());
-        verify(appointments).findByIdForUpdate(id);
+        verify(appointments).findByReferenceForUpdate(REFERENCE);
         verify(appointments).cancelAppointment(id, 180);
     }
 
     @Test
     void shouldKeepRepeatedCancellationIdempotent() {
         doReturn(true).when(appointment).isCancelled();
-        AppointmentManagementResponse result = service.cancel(id);
+        AppointmentManagementResponse result = service.cancel(REFERENCE);
         assertEquals("Cancelled", result.status());
         verify(appointments, never()).cancelAppointment(any(), anyInt());
     }
@@ -103,19 +106,19 @@ class AppointmentManagementServiceTest {
     void shouldRejectCancellationAfterDeadline() {
         doReturn(OffsetDateTime.now().plusMinutes(100))
                 .when(appointment).getAppointmentTime();
-        assertThrows(AppointmentModificationException.class, () -> service.cancel(id));
+        assertThrows(AppointmentModificationException.class, () -> service.cancel(REFERENCE));
         verify(appointments, never()).cancelAppointment(any(), anyInt());
     }
 
     @Test
     void shouldRejectCancellationWhenDatabaseReportsDeadlinePassed() {
         when(appointments.cancelAppointment(id, 180)).thenReturn(0);
-        assertThrows(AppointmentModificationException.class, () -> service.cancel(id));
+        assertThrows(AppointmentModificationException.class, () -> service.cancel(REFERENCE));
     }
 
     @Test
     void shouldPreserveUnchangedRescheduleWithoutWriteOrAvailabilityLookup() {
-        AppointmentManagementResponse result = service.reschedule(id, original);
+        AppointmentManagementResponse result = service.reschedule(REFERENCE, original);
         assertEquals("Requested", result.status());
         verify(lock).acquire();
         verifyNoInteractions(validator, blocks);
@@ -126,7 +129,7 @@ class AppointmentManagementServiceTest {
     void shouldRejectReschedulingCancelledAppointment() {
         doReturn(true).when(appointment).isCancelled();
         assertThrows(AppointmentModificationException.class,
-                () -> service.reschedule(id, original.plusMinutes(15)));
+                () -> service.reschedule(REFERENCE, original.plusMinutes(15)));
         verify(appointments, never()).rescheduleAppointment(any(), any(), anyInt());
     }
 
@@ -136,7 +139,7 @@ class AppointmentManagementServiceTest {
         when(blocks.existsActiveBlockForDoctor("DOC001", replacement,
                 replacement.plusMinutes(15))).thenReturn(true);
         assertThrows(AppointmentSlotUnavailableException.class,
-                () -> service.reschedule(id, replacement));
+                () -> service.reschedule(REFERENCE, replacement));
         verify(lock).acquire();
         verify(validator).validateAppointmentTime(eq(replacement), any());
         verify(appointments, never()).rescheduleAppointment(any(), any(), anyInt());
@@ -148,9 +151,10 @@ class AppointmentManagementServiceTest {
         Appointment moved = spy(new Appointment(
                 "K7M4X9P2R8D6T3W5", "Dummy", "Patient", replacement, "DOC001"));
         doReturn(id).when(moved).getAppointmentId();
+        doReturn(REFERENCE).when(moved).getAppointmentReference();
         when(appointments.rescheduleAppointment(id, replacement, 180)).thenReturn(1);
-        when(appointments.findById(id)).thenReturn(Optional.of(moved));
-        AppointmentManagementResponse result = service.reschedule(id, replacement);
+        when(appointments.findByAppointmentReference(REFERENCE)).thenReturn(Optional.of(moved));
+        AppointmentManagementResponse result = service.reschedule(REFERENCE, replacement);
         assertEquals(replacement.toInstant(), result.appointmentTime().toInstant());
         verify(lock).acquire();
         verify(validator).validateAppointmentTime(eq(replacement), any());
@@ -164,7 +168,7 @@ class AppointmentManagementServiceTest {
         OffsetDateTime replacement = original.plusMinutes(15);
         when(appointments.rescheduleAppointment(id, replacement, 180)).thenReturn(0);
         assertThrows(AppointmentModificationException.class,
-                () -> service.reschedule(id, replacement));
+                () -> service.reschedule(REFERENCE, replacement));
     }
 
     @Test
@@ -173,7 +177,7 @@ class AppointmentManagementServiceTest {
         doThrow(new com.pmch.backend.exception.InvalidAppointmentRequestException())
                 .when(validator).validateAppointmentTime(eq(replacement), any());
         assertThrows(com.pmch.backend.exception.InvalidAppointmentRequestException.class,
-                () -> service.reschedule(id, replacement));
+                () -> service.reschedule(REFERENCE, replacement));
         verifyNoInteractions(blocks);
         verify(appointments, never()).rescheduleAppointment(any(), any(), anyInt());
     }

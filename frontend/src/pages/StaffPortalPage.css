@@ -260,6 +260,18 @@
   border-bottom: none;
 }
 
+.staff-appointment-reference {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+.staff-appointment-reference strong {
+  display: inline-block;
+  white-space: nowrap;
+  letter-spacing: 0.04em;
+}
+
 .staff-patient-id {
   display: block;
   margin-top: 5px;

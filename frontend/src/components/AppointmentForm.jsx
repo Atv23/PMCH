@@ -1,3 +1,4 @@
+import { formatReference } from "../utils/appointmentReference";
 import { useLanguage } from "../i18n/useLanguage";
 import { useEffect, useRef, useState } from "react";
 import "./AppointmentForm.css";
@@ -74,7 +75,7 @@ export default function AppointmentForm({ settings }) {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionError, setSubmissionError] = useState("");
-  const [appointmentId, setAppointmentId] = useState("");
+  const [appointmentReference, setAppointmentReference] = useState("");
   const [copyMessage, setCopyMessage] = useState("");
 
   const submissionLock = useRef(false);
@@ -212,7 +213,7 @@ export default function AppointmentForm({ settings }) {
     }));
 
     setSubmissionError("");
-    setAppointmentId("");
+    setAppointmentReference("");
   }
 
   function handleSessionChange(sessionId) {
@@ -243,13 +244,13 @@ export default function AppointmentForm({ settings }) {
     }));
 
     setSubmissionError("");
-    setAppointmentId("");
+    setAppointmentReference("");
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
 
-    if (submissionLock.current || appointmentId) {
+    if (submissionLock.current || appointmentReference) {
       return;
     }
 
@@ -289,7 +290,7 @@ export default function AppointmentForm({ settings }) {
 
       clearSubmissionKey();
 
-      setAppointmentId(result.appointmentId);
+      setAppointmentReference(result.appointmentReference);
 
       setForm({ ...initialForm });
       setSelectedSession("");
@@ -337,14 +338,14 @@ export default function AppointmentForm({ settings }) {
     }
   }
 
-  async function handleCopyAppointmentId() {
+  async function handleCopyAppointmentReference() {
     try {
-      await navigator.clipboard.writeText(appointmentId);
+      await navigator.clipboard.writeText(formatReference(appointmentReference));
 
-      setCopyMessage("Appointment ID copied.");
+      setCopyMessage("Appointment reference copied.");
     } catch {
       setCopyMessage(
-        "Unable to copy automatically. Please select and copy your Appointment ID manually.",
+        "Please select and copy your appointment reference manually.",
       );
     }
   }
@@ -355,7 +356,7 @@ export default function AppointmentForm({ settings }) {
     setSelectedSession("");
     setErrors({});
     setSubmissionError("");
-    setAppointmentId("");
+    setAppointmentReference("");
     setCopyMessage("");
     availability.refresh();
   }
@@ -367,22 +368,22 @@ export default function AppointmentForm({ settings }) {
     };
   }
 
-  if (appointmentId) {
+  if (appointmentReference) {
     return (
       <div className="submission-result">
         <div className="validation-success" role="status">
           <h2>{t("Appointment request submitted successfully")}</h2>
 
-          <p>{t("Your appointment request ID is:")}</p>
+          <p>{t("Your appointment reference")}</p>
 
-          <p className="appointment-reference">{appointmentId}</p>
+          <p className="appointment-reference" dir="ltr">{formatReference(appointmentReference)}</p>
 
           <button
             type="button"
             className="availability-refresh"
-            onClick={handleCopyAppointmentId}
+            onClick={handleCopyAppointmentReference}
           >
-            {t("Copy Appointment ID")}
+            {t("Copy reference")}
           </button>
 
           {copyMessage && (
@@ -406,7 +407,7 @@ export default function AppointmentForm({ settings }) {
               </svg>
 
               <div>
-                <strong>{t("Save your Appointment ID")}</strong>
+                <strong>{t("Save your appointment reference")}</strong>
                 <span>
                   {t("You will need it to view, reschedule or cancel your appointment request.")}
                 </span>
@@ -428,8 +429,8 @@ export default function AppointmentForm({ settings }) {
               </svg>
 
               <div>
-                <strong>{t("Keep your ID confidential")}</strong>
-                <span>{t("Do not share your Appointment ID publicly.")}</span>
+                <strong>{t("Keep your reference private")}</strong>
+                <span>{t("Do not share your appointment reference publicly.")}</span>
               </div>
             </li>
 

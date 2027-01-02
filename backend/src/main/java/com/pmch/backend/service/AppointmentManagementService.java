@@ -20,7 +20,6 @@ import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.OffsetDateTime;
-import java.util.UUID;
 
 @Service
 public class AppointmentManagementService {
@@ -46,17 +45,18 @@ public class AppointmentManagementService {
     }
 
     @Transactional(readOnly = true)
-    public AppointmentManagementResponse lookup(UUID appointmentId) {
+    public AppointmentManagementResponse lookup(String reference) {
 
-        Appointment appointment = findAppointment(appointmentId);
+        Appointment appointment = findAppointment(AppointmentReference.normalize(reference));
 
         return buildResponse(appointment);
     }
 
     @Transactional
-    public AppointmentManagementResponse cancel(UUID appointmentId) {
+    public AppointmentManagementResponse cancel(String reference) {
 
-        Appointment appointment = findLockedAppointment(appointmentId);
+        reference = AppointmentReference.normalize(reference);
+        Appointment appointment = findLockedAppointment(reference);
 
         // Repeated cancellation requests return the existing result.
         if (appointment.isCancelled()) {
@@ -66,7 +66,7 @@ public class AppointmentManagementService {
         validateModificationAllowed(appointment);
 
         int updatedCount = appointmentRepository.cancelAppointment(
-                appointmentId,
+                appointment.getAppointmentId(),
                 properties.minimumModificationLeadTimeMinutes()
         );
 
@@ -76,17 +76,18 @@ public class AppointmentManagementService {
             );
         }
 
-        return buildResponse(findAppointment(appointmentId));
+        return buildResponse(findAppointment(reference));
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public AppointmentManagementResponse reschedule(
-            UUID appointmentId,
+            String reference,
             OffsetDateTime newAppointmentTime) {
 
+        reference = AppointmentReference.normalize(reference);
         schedulingWriteLock.acquire();
 
-        Appointment appointment = findLockedAppointment(appointmentId);
+        Appointment appointment = findLockedAppointment(reference);
 
         if (appointment.isCancelled()) {
             throw new AppointmentModificationException(
@@ -113,7 +114,7 @@ public class AppointmentManagementService {
 
         try {
             int updatedCount = appointmentRepository.rescheduleAppointment(
-                    appointmentId,
+                    appointment.getAppointmentId(),
                     newAppointmentTime,
                     properties.minimumModificationLeadTimeMinutes()
             );
@@ -133,7 +134,7 @@ public class AppointmentManagementService {
             throw exception;
         }
 
-        return buildResponse(findAppointment(appointmentId));
+        return buildResponse(findAppointment(reference));
     }
 
     private void validateDoctorAvailability(
@@ -156,15 +157,15 @@ public class AppointmentManagementService {
         }
     }
 
-    private Appointment findAppointment(UUID appointmentId) {
+    private Appointment findAppointment(String reference) {
 
-        return appointmentRepository.findById(appointmentId)
+        return appointmentRepository.findByAppointmentReference(reference)
                 .orElseThrow(AppointmentNotFoundException::new);
     }
 
-    private Appointment findLockedAppointment(UUID appointmentId) {
+    private Appointment findLockedAppointment(String reference) {
 
-        return appointmentRepository.findByIdForUpdate(appointmentId)
+        return appointmentRepository.findByReferenceForUpdate(reference)
                 .orElseThrow(AppointmentNotFoundException::new);
     }
 
@@ -240,7 +241,7 @@ public class AppointmentManagementService {
                         .toOffsetDateTime();
 
         return new AppointmentManagementResponse(
-                appointment.getAppointmentId(),
+                appointment.getAppointmentReference(),
                 appointment.getFirstName() + " " + appointment.getLastName(),
                 doctor.id(),
                 doctor.name(),

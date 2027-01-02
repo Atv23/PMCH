@@ -1,11 +1,15 @@
 package com.pmch.backend.dto;
 
 import jakarta.validation.constraints.NotNull;
+import tools.jackson.databind.annotation.JsonDeserialize;
 import java.time.OffsetDateTime;
-import java.util.UUID;
 
 public record AppointmentRescheduleRequest(
-        @NotNull UUID appointmentId,
+        @NotNull @JsonDeserialize(using = ReferenceStringDeserializer.class) String appointmentReference,
         @NotNull OffsetDateTime appointmentTime
 ) {
+    @Override
+    public String toString() {
+        return "AppointmentRescheduleRequest[REDACTED]";
+    }
 }

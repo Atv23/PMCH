@@ -19,6 +19,7 @@ import java.util.UUID;
 
 @Service
 public class AppointmentService {
+    private static final int MAX_REFERENCE_ATTEMPTS = 8;
 
     private final AppointmentRepository appointmentRepository;
     private final PatientIdGenerator patientIdGenerator;
@@ -55,14 +56,7 @@ public class AppointmentService {
 
         String patientId = generatePatientId(request);
 
-        Appointment appointment = new Appointment(
-                patientId,
-                request.firstName(),
-                request.lastName(),
-                request.appointmentTime(),
-                request.doctorId());
-
-        return appointmentRepository.save(appointment);
+        return insert(request, patientId, null);
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -88,33 +82,38 @@ public class AppointmentService {
 
         String patientId = generatePatientId(request);
 
-        int insertedCount = appointmentRepository.insertIdempotentAppointment(
-                UUID.randomUUID(),
-                patientId,
-                request.firstName(),
-                request.lastName(),
-                request.appointmentTime(),
-                request.doctorId(),
-                idempotencyKey);
+        return insert(request, patientId, idempotencyKey);
+    }
 
-        Optional<Appointment> submitted = appointmentRepository.findByIdempotencyKey(
-                idempotencyKey);
+    private Appointment insert(AppointmentRequest request, String patientId, UUID key) {
+        // Keep one transaction and scheduling lock. ON CONFLICT DO NOTHING leaves
+        // PostgreSQL usable for a fresh READ COMMITTED lookup after a conflict.
+        UUID id = UUID.randomUUID();
+        for (int attempt = 0; attempt < MAX_REFERENCE_ATTEMPTS; attempt++) {
+            String reference = AppointmentReferenceGenerator.generate();
+            int inserted = appointmentRepository.insertIdempotentAppointment(
+                    id, reference, patientId, request.firstName(), request.lastName(),
+                    request.appointmentTime(), request.doctorId(), key);
 
-        if (submitted.isPresent()) {
-
-            return verifyMatchingRequest(
-                    submitted.get(),
-                    request,
-                    patientId);
+            if (inserted == 1) {
+                return appointmentRepository.findById(id).orElseThrow(
+                        () -> new IllegalStateException("Unable to retrieve submitted appointment."));
+            }
+            if (key != null) {
+                var winner = appointmentRepository.findByIdempotencyKey(key);
+                if (winner.isPresent()) {
+                    return verifyMatchingRequest(winner.get(), request, patientId);
+                }
+            }
+            if (appointmentRepository.existsByDoctorIdAndAppointmentTimeAndAppointmentCancelledTimeIsNull(
+                    request.doctorId(), request.appointmentTime())) {
+                throw new AppointmentSlotUnavailableException();
+            }
+            if (!appointmentRepository.existsByAppointmentReference(reference)) {
+                throw new IllegalStateException("Unexpected appointment insertion conflict.");
+            }
         }
-
-        if (insertedCount == 0) {
-
-            throw new AppointmentSlotUnavailableException();
-        }
-
-        throw new IllegalStateException(
-                "Unable to retrieve submitted appointment.");
+        throw new IllegalStateException("Unable to allocate an appointment reference.");
     }
 
     private void validateDoctorAvailability(

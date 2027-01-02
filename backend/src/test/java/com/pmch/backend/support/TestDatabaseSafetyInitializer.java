@@ -12,8 +12,7 @@ import org.springframework.core.env.Environment;
 public final class TestDatabaseSafetyInitializer
         implements ApplicationContextInitializer<ConfigurableApplicationContext> {
 
-    private static final String TEST_DATABASE_URL =
-            "jdbc:postgresql://localhost:5432/pmch_test_db";
+    private static final String TEST_DATABASE_URL = DatabaseTestSupport.TEST_DATABASE_URL;
 
     @Override
     public void initialize(

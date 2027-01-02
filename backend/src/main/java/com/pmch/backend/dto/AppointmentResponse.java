@@ -1,9 +1,8 @@
 package com.pmch.backend.dto;
 
-import java.util.UUID;
-
-public record AppointmentResponse(
-        UUID appointmentId,
-        String message
-) {
+public record AppointmentResponse(String appointmentReference, String message) {
+    @Override
+    public String toString() {
+        return "AppointmentResponse[REDACTED]";
+    }
 }

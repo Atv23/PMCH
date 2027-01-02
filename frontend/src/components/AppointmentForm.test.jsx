@@ -39,7 +39,7 @@ const settings = {
   doctors,
 };
 
-const appointmentId = "12345678-1234-4234-8234-123456789abc";
+const appointmentReference = "K7M4X9P2";
 const fixedTime = "2026-12-09T04:30:00Z";
 
 const firstName = () => screen.getByLabelText(/first name/i);
@@ -306,7 +306,7 @@ describe("Appointment form", () => {
 
   it("submits the correct normalized appointment payload", async () => {
     const user = userEvent.setup();
-    submitAppointment.mockResolvedValue({ appointmentId });
+    submitAppointment.mockResolvedValue({ appointmentReference });
     render(<AppointmentForm settings={settings} />);
     await fillValidForm(user);
     await user.click(submitButton());
@@ -317,7 +317,9 @@ describe("Appointment form", () => {
       doctorId: doctors[0].id,
       appointmentTime: "2026-12-10T10:15:00+05:30",
     }, expect.any(String));
-    expect(await screen.findByText(appointmentId)).toBeInTheDocument();
+    expect(await screen.findByText("K7M4-X9P2")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Copy reference" }));
+    expect(await navigator.clipboard.readText()).toBe("K7M4-X9P2");
   });
 
   it("disables form controls while submission is pending", async () => {
@@ -338,7 +340,7 @@ describe("Appointment form", () => {
     expect(screen.getByRole("status")).toHaveTextContent(
       "Submitting your appointment request.",
     );
-    await act(async () => pending.resolve({ appointmentId }));
+    await act(async () => pending.resolve({ appointmentReference }));
   });
 
   it("prevents concurrent appointment submissions", async () => {
@@ -354,19 +356,19 @@ describe("Appointment form", () => {
       fireEvent.submit(form);
     });
     expect(submitAppointment).toHaveBeenCalledTimes(1);
-    await act(async () => pending.resolve({ appointmentId }));
+    await act(async () => pending.resolve({ appointmentReference }));
   });
 
   it("displays successful submission without confirming the appointment", async () => {
     const user = userEvent.setup();
-    submitAppointment.mockResolvedValue({ appointmentId });
+    submitAppointment.mockResolvedValue({ appointmentReference });
     render(<AppointmentForm settings={settings} />);
     await fillValidForm(user);
     await user.click(submitButton());
     expect(await screen.findByRole("heading", {
       name: "Appointment request submitted successfully",
     })).toBeInTheDocument();
-    expect(screen.getByText(appointmentId)).toBeInTheDocument();
+    expect(screen.getByText("K7M4-X9P2")).toBeInTheDocument();
     expect(screen.getByText(/this does not confirm your appointment/i))
       .toBeInTheDocument();
     expect(screen.queryByLabelText(/first name/i)).not.toBeInTheDocument();
@@ -374,7 +376,7 @@ describe("Appointment form", () => {
 
   it("resets the form when another appointment is requested", async () => {
     const user = userEvent.setup();
-    submitAppointment.mockResolvedValue({ appointmentId });
+    submitAppointment.mockResolvedValue({ appointmentReference });
     render(<AppointmentForm settings={settings} />);
     await fillValidForm(user);
     await user.click(submitButton());
@@ -386,7 +388,7 @@ describe("Appointment form", () => {
     expect(mobileNumber()).toHaveValue("");
     expect(dateInput()).toHaveValue("");
     expect(doctorTrigger()).toHaveTextContent("Choose a doctor");
-    expect(screen.queryByText(appointmentId)).not.toBeInTheDocument();
+    expect(screen.queryByText("K7M4-X9P2")).not.toBeInTheDocument();
     expect(screen.queryAllByRole("radio")).toHaveLength(0);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(submitAppointment).toHaveBeenCalledTimes(1);
@@ -446,13 +448,13 @@ describe("Appointment form", () => {
     const user = userEvent.setup();
     submitAppointment
       .mockRejectedValueOnce(new AppointmentApiError("Connection lost"))
-      .mockResolvedValueOnce({ appointmentId });
+      .mockResolvedValueOnce({ appointmentReference });
     render(<AppointmentForm settings={settings} />);
     await fillValidForm(user);
     await user.click(submitButton());
     await screen.findByRole("alert");
     await user.click(submitButton());
-    expect(await screen.findByText(appointmentId)).toBeInTheDocument();
+    expect(await screen.findByText("K7M4-X9P2")).toBeInTheDocument();
     expect(submitAppointment).toHaveBeenCalledTimes(2);
     expect(submitAppointment.mock.calls[0]).toEqual(
       submitAppointment.mock.calls[1],

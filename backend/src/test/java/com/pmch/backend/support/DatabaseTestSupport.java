@@ -10,8 +10,20 @@ public final class DatabaseTestSupport {
 
     private static final String TEST_DATABASE = "pmch_test_db";
 
-    private static final String TEST_DATABASE_URL =
-            "jdbc:postgresql://localhost:5432/pmch_test_db";
+    // Only the isolated loopback cluster can opt in. Never accept an arbitrary JDBC URL.
+    static final String TEST_DATABASE_URL = testDatabaseUrl();
+
+    private static String testDatabaseUrl() {
+        if (!"true".equals(System.getenv("PMCCH_ISOLATED_TEST_DB"))) {
+            return "jdbc:postgresql://localhost:5432/pmch_test_db";
+        }
+        String isolated = "jdbc:postgresql://127.0.0.1:55432/pmch_test_db";
+        if (!isolated.equals(System.getenv("SPRING_DATASOURCE_URL"))
+                || !isolated.equals(System.getenv("SPRING_FLYWAY_URL"))) {
+            throw new IllegalStateException("Isolated tests require both explicit loopback URLs");
+        }
+        return isolated;
+    }
 
     private DatabaseTestSupport() {
     }

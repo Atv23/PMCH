@@ -28,4 +28,17 @@ class PublicRateLimitIntegrationTest {
         mockMvc.perform(get("/api/appointments/settings").with(r -> { r.setRemoteAddr("192.0.2.77"); return r; }))
                 .andExpect(status().isOk());
     }
+
+    @Test
+    void managementRequestsUseSeparateReadAndSharedWriteBudgets() throws Exception {
+        String[] operations = {"lookup", "lookup", "lookup", "cancel", "reschedule", "cancel", "reschedule"};
+        int[] expected = {400, 400, 429, 400, 400, 429, 429};
+        for (int i = 0; i < operations.length; i++) {
+            mockMvc.perform(post("/api/appointments/" + operations[i])
+                            .with(r -> { r.setRemoteAddr("192.0.2.78"); return r; })
+                            .contentType("application/json").content("{}"))
+                    .andExpect(status().is(expected[i]))
+                    .andExpect(header().string("Cache-Control", "no-store"));
+        }
+    }
 }

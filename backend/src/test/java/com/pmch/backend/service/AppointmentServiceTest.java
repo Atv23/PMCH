@@ -11,7 +11,6 @@ import com.pmch.backend.repository.DoctorAvailabilityBlockRepository;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 
 import java.time.LocalTime;
@@ -65,12 +64,12 @@ class AppointmentServiceTest {
     void shouldGeneratePatientIdAndSaveAppointment() {
         AppointmentRequest request = request();
         stubPatientId();
-        when(repository.save(any(Appointment.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
+        Appointment saved = new Appointment(PATIENT_ID, "Dummy", "Patient", APPOINTMENT_TIME, "DOC001");
+        when(repository.insertIdempotentAppointment(any(), anyString(), anyString(), anyString(),
+                anyString(), any(), anyString(), isNull())).thenReturn(1);
+        when(repository.findById(any(UUID.class))).thenReturn(Optional.of(saved));
 
         Appointment result = service.submitAppointment(request);
-        ArgumentCaptor<Appointment> captured =
-                ArgumentCaptor.forClass(Appointment.class);
         InOrder order = inOrder(lock, validator, blocks, generator, repository);
 
         order.verify(lock).acquire();
@@ -79,14 +78,9 @@ class AppointmentServiceTest {
                 "DOC001", APPOINTMENT_TIME,
                 APPOINTMENT_TIME.plusMinutes(15));
         order.verify(generator).generate("Dummy", "Patient", "9876543210");
-        order.verify(repository).save(captured.capture());
-
-        Appointment saved = captured.getValue();
-        assertEquals(PATIENT_ID, saved.getPatientId());
-        assertEquals("Dummy", saved.getFirstName());
-        assertEquals("Patient", saved.getLastName());
-        assertEquals(request.appointmentTime(), saved.getAppointmentTime());
-        assertEquals("DOC001", saved.getDoctorId());
+        order.verify(repository).insertIdempotentAppointment(any(UUID.class), anyString(),
+                eq(PATIENT_ID), eq("Dummy"), eq("Patient"), eq(APPOINTMENT_TIME), eq("DOC001"), isNull());
+        order.verify(repository).findById(any(UUID.class));
         assertSame(saved, result);
     }
 
@@ -101,7 +95,7 @@ class AppointmentServiceTest {
         verify(validator).validate(request);
         verify(repository, never()).save(any());
         verify(repository, never()).insertIdempotentAppointment(
-                any(), anyString(), anyString(), anyString(),
+                any(), anyString(), anyString(), anyString(), anyString(),
                 any(), anyString(), any());
     }
 
@@ -147,7 +141,7 @@ class AppointmentServiceTest {
         verify(lock).acquire();
         verifyNoInteractions(validator, blocks);
         verify(repository, never()).insertIdempotentAppointment(
-                any(), anyString(), anyString(), anyString(),
+                any(), anyString(), anyString(), anyString(), anyString(),
                 any(), anyString(), any());
     }
 
@@ -171,9 +165,10 @@ class AppointmentServiceTest {
                 PATIENT_ID, "Dummy", "Patient", APPOINTMENT_TIME, "DOC001"));
         doReturn(APPOINTMENT_TIME).when(inserted).getOriginalAppointmentTime();
         when(repository.findByIdempotencyKey(key))
-                .thenReturn(Optional.empty(), Optional.of(inserted));
+                .thenReturn(Optional.empty());
+        when(repository.findById(any(UUID.class))).thenReturn(Optional.of(inserted));
         when(repository.insertIdempotentAppointment(
-                any(UUID.class), eq(PATIENT_ID), eq("Dummy"), eq("Patient"),
+                any(UUID.class), matches("[0123456789ABCDEFGHJKMNPQRSTVWXYZ]{8}"), eq(PATIENT_ID), eq("Dummy"), eq("Patient"),
                 eq(APPOINTMENT_TIME), eq("DOC001"), eq(key)))
                 .thenReturn(1);
         stubPatientId();
@@ -182,5 +177,26 @@ class AppointmentServiceTest {
         verify(validator).validate(request());
         verify(blocks).existsActiveBlockForDoctor(
                 "DOC001", APPOINTMENT_TIME, APPOINTMENT_TIME.plusMinutes(15));
+    }
+
+    @Test
+    void concurrentKeyWinnerTakesPriorityOverSlotConflict() {
+        UUID key = UUID.randomUUID();
+        Appointment winner = spy(new Appointment(PATIENT_ID, "Dummy", "Patient", APPOINTMENT_TIME, "DOC001"));
+        doReturn(APPOINTMENT_TIME).when(winner).getOriginalAppointmentTime();
+        when(repository.findByIdempotencyKey(key)).thenReturn(Optional.empty(), Optional.of(winner));
+        stubPatientId();
+        assertSame(winner, service.submitAppointment(request(), key));
+        verify(repository, never()).existsByAppointmentReference(anyString());
+    }
+
+    @Test
+    void boundedRetriesDoNotMisreportReferenceExhaustionAsAnOccupiedSlot() {
+        stubPatientId();
+        when(repository.existsByAppointmentReference(anyString())).thenReturn(true);
+        assertThrows(IllegalStateException.class, () -> service.submitAppointment(request()));
+        verify(repository, times(8)).insertIdempotentAppointment(any(), anyString(), anyString(),
+                anyString(), anyString(), any(), anyString(), isNull());
+        verify(lock).acquire();
     }
 }

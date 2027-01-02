@@ -16,6 +16,11 @@ import java.util.UUID;
 public interface AppointmentRepository
         extends JpaRepository<Appointment, UUID> {
 
+    boolean existsByAppointmentReference(String reference);
+
+    boolean existsByDoctorIdAndAppointmentTimeAndAppointmentCancelledTimeIsNull(
+            String doctorId, OffsetDateTime appointmentTime);
+
     @Query(value = """
             SELECT *
             FROM public.appointment_requests
@@ -28,6 +33,7 @@ public interface AppointmentRepository
     @Query(value = """
             INSERT INTO public.appointment_requests (
                 appointment_id,
+                appointment_reference,
                 patient_id,
                 first_name,
                 last_name,
@@ -37,6 +43,7 @@ public interface AppointmentRepository
             )
             VALUES (
                 :appointmentId,
+                :reference,
                 :patientId,
                 :firstName,
                 :lastName,
@@ -48,6 +55,7 @@ public interface AppointmentRepository
             """, nativeQuery = true)
     int insertIdempotentAppointment(
             @Param("appointmentId") UUID appointmentId,
+            @Param("reference") String reference,
             @Param("patientId") String patientId,
             @Param("firstName") String firstName,
             @Param("lastName") String lastName,
@@ -79,11 +87,12 @@ public interface AppointmentRepository
     @Query(value = """
             SELECT *
             FROM public.appointment_requests
-            WHERE appointment_id = :appointmentId
+            WHERE appointment_reference = :reference
             FOR UPDATE
             """, nativeQuery = true)
-    Optional<Appointment> findByIdForUpdate(
-            @Param("appointmentId") UUID appointmentId);
+    Optional<Appointment> findByReferenceForUpdate(@Param("reference") String reference);
+
+    Optional<Appointment> findByAppointmentReference(String reference);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query(value = """

@@ -1,6 +1,7 @@
 
 package com.pmch.backend.entity;
 
+import com.pmch.backend.service.AppointmentReferenceGenerator;
 import jakarta.persistence.*;
 import java.time.OffsetDateTime;
 import java.util.UUID;
@@ -13,6 +14,20 @@ public class Appointment {
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "appointment_id", nullable = false, updatable = false)
     private UUID appointmentId;
+
+    @Column(name = "appointment_reference", length = 8, nullable = false, updatable = false)
+    private String appointmentReference;
+
+    @PrePersist
+    private void assignReference() {
+        if (appointmentReference == null) {
+            appointmentReference = AppointmentReferenceGenerator.generate();
+        }
+    }
+
+    public String getAppointmentReference() {
+        return appointmentReference;
+    }
 
     @Column(name = "patient_id", nullable = false, length = 16, updatable = false)
     private String patientId;

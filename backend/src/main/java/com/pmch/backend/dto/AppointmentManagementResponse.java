@@ -1,10 +1,9 @@
 package com.pmch.backend.dto;
 
 import java.time.OffsetDateTime;
-import java.util.UUID;
 
 public record AppointmentManagementResponse(
-        UUID appointmentId,
+        String appointmentReference,
         String patientName,
         String doctorId,
         String doctorName,
@@ -14,4 +13,8 @@ public record AppointmentManagementResponse(
         boolean canModify,
         OffsetDateTime modificationDeadline
 ) {
+    @Override
+    public String toString() {
+        return "AppointmentManagementResponse[REDACTED]";
+    }
 }

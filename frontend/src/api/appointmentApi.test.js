@@ -10,7 +10,7 @@ const validPayload = {
   appointmentTime: "2026-12-10T09:15:00+05:30",
 };
 
-const appointmentId = "12345678-1234-4234-8234-123456789abc";
+const appointmentReference = "K7M4X9P2";
 
 const idempotencyKey = "87654321-4321-4321-8321-123456789abc";
 
@@ -22,7 +22,7 @@ const invalidResponseMessage =
 
 function mockCreatedResponse(
   body = {
-    appointmentId,
+    appointmentReference,
     message: "Appointment request submitted successfully.",
   },
 ) {
@@ -42,12 +42,12 @@ describe("Appointment submission API", () => {
     vi.unstubAllGlobals();
   });
 
-  it("returns the appointment ID after HTTP 201", async () => {
+  it("returns the appointment reference after HTTP 201", async () => {
     mockCreatedResponse();
 
     await expect(
       submitAppointment(validPayload, idempotencyKey),
-    ).resolves.toEqual({ appointmentId });
+    ).resolves.toEqual({ appointmentReference });
   });
 
   it("uses the correct endpoint and POST request options", async () => {
@@ -67,29 +67,29 @@ describe("Appointment submission API", () => {
     });
   });
 
-  it("returns only the appointment ID from the response", async () => {
+  it("returns only the appointment reference from the response", async () => {
     mockCreatedResponse({
-      appointmentId,
+      appointmentReference,
       message: "Request received.",
       unexpectedField: "unexpected-value",
     });
 
     await expect(
       submitAppointment(validPayload, idempotencyKey),
-    ).resolves.toEqual({ appointmentId });
+    ).resolves.toEqual({ appointmentReference });
   });
 
-  it("accepts an uppercase UUID", async () => {
-    const uppercaseId = appointmentId.toUpperCase();
+  it("accepts a reference with leading zeroes", async () => {
+    const leadingZeroReference = "0000X9P2";
 
     mockCreatedResponse({
-      appointmentId: uppercaseId,
+      appointmentReference: leadingZeroReference,
     });
 
     await expect(
       submitAppointment(validPayload, idempotencyKey),
     ).resolves.toEqual({
-      appointmentId: uppercaseId,
+      appointmentReference: leadingZeroReference,
     });
   });
 
@@ -218,12 +218,16 @@ describe("Appointment submission API", () => {
     null,
     {},
     [],
-    { appointmentId: null },
-    { appointmentId: 12345 },
-    { appointmentId: "" },
-    { appointmentId: "invalid-uuid" },
-    { appointmentId: "12345678-1234-4234-8234" },
-    { appointmentId: "zzzzzzzz-1234-4234-8234-123456789abc" },
+    { appointmentReference: null },
+    { appointmentReference: 12345 },
+    { appointmentReference: "" },
+    { appointmentId: "12345678-1234-4234-8234-123456789abc" },
+    { appointmentReference: "12345678-1234-4234-8234-123456789abc" },
+    { appointmentReference: "K7M4-X9P2" },
+    { appointmentReference: "k7m4x9p2" },
+    { appointmentReference: "K7M4X9PU" },
+    { appointmentReference: "12345678-1234-4234-8234" },
+    { appointmentReference: "zzzzzzzz-1234-4234-8234-123456789abc" },
   ])("rejects invalid appointment creation response %#", async (body) => {
     mockCreatedResponse(body);
 

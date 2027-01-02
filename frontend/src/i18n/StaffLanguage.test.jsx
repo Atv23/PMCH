@@ -16,7 +16,7 @@ function Switch() {
 it("keeps the staff filter and patient data intact while translating statuses", async () => {
   const user = userEvent.setup();
   fetchStaffAppointments.mockResolvedValue([{
-    appointmentId: "demo",
+    appointmentReference: "0KM4X9P2",
     appointmentTime: "2026-12-10T10:30:00+05:30",
     firstName: "Demo",
     lastName: "Patient",
@@ -31,10 +31,12 @@ it("keeps the staff filter and patient data intact while translating statuses", 
     </LanguageProvider>,
   );
   await screen.findByText("DEMO-01");
+  expect(screen.getByText("Appointment reference")).toHaveTextContent("0KM4-X9P2");
   await user.selectOptions(screen.getByLabelText("Status"), "CANCELLED");
   await user.click(screen.getByText("हिन्दी"));
   expect(screen.getByLabelText("स्थिति")).toHaveValue("CANCELLED");
   expect(screen.getByText("DEMO-01")).toBeVisible();
+  expect(screen.getByText("अपॉइंटमेंट संदर्भ कोड")).toHaveTextContent("0KM4-X9P2");
   expect(screen.getByText("डॉ. प्रज्ञा पांडेय")).toBeVisible();
   expect(screen.getByText("कुल 1 में से 1 अपॉइंटमेंट दिख रहे हैं")).toBeVisible();
   expect(fetchStaffAppointments).toHaveBeenCalledTimes(1);

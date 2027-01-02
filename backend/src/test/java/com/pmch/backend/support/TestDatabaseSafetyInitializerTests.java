@@ -14,8 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class TestDatabaseSafetyInitializerTests {
 
-    private static final String TEST_DATABASE_URL =
-            "jdbc:postgresql://localhost:5432/pmch_test_db";
+    private static final String TEST_DATABASE_URL = DatabaseTestSupport.TEST_DATABASE_URL;
 
     private MockEnvironment environment;
 

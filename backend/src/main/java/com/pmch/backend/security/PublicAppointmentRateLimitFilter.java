@@ -23,6 +23,7 @@ public final class PublicAppointmentRateLimitFilter extends OncePerRequestFilter
                                     FilterChain chain) throws ServletException, IOException {
         String path = request.getRequestURI().substring(request.getContextPath().length());
         if (path.equals("/api/appointments") || path.startsWith("/api/appointments/")) {
+            response.setHeader("Cache-Control", "no-store");
             // Lookup is a POST but does not modify data. Keep it in the read bucket.
             boolean read = "GET".equals(request.getMethod())
                     || "HEAD".equals(request.getMethod())
@@ -33,7 +34,6 @@ public final class PublicAppointmentRateLimitFilter extends OncePerRequestFilter
                 response.setStatus(429);
                 response.setContentType("application/json");
                 response.setCharacterEncoding("UTF-8");
-                response.setHeader("Cache-Control", "no-store");
                 response.getWriter().write("{\"message\":\"Too many appointment requests. Please try again later.\"}");
                 return;
             }
